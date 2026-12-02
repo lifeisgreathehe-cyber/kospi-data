@@ -136,6 +136,10 @@ def ecos(stat, item1, item2="", start="197101", cache=None):
     return new
 
 
+def pick(s, fallback):
+    return s if s is not None else fallback
+
+
 def first_ok(name, tries):
     for label, fn in tries:
         try:
@@ -184,19 +188,19 @@ def main():
     cols["core"] = yoy(core) if core is not None else keep("core")
     for col, sid in [("sticky_core", "CORESTICKM159SFRBATL"), ("sticky", "STICKCPIM159SFRBATL"),
                      ("flex", "FLEXCPIM159SFRBATL")]:
-        cols[col] = first_ok(col, [(f"FRED {sid}", lambda sid=sid: fred(sid))]) or keep(col)
+        cols[col] = pick(first_ok(col, [(f"FRED {sid}", lambda sid=sid: fred(sid))]), keep(col))
     xs_ids = ["CRESTKCPIXSLTRM159SFRBATL", "STKCPIXSHLTRM159SFRBATL", "CORESTICKXSHLTRM159SFRBATL"]
     found = [i for i in discover_fred("sticky price consumer price index less shelter") if "SFRBATL" in i]
     print("  discovered:", found)
     xs_ids = [i for i in found if "159" in i] + xs_ids
-    cols["sticky_xs"] = first_ok("sticky_xs", [(f"FRED {i}", lambda i=i: fred(i)) for i in xs_ids]) or keep("sticky_xs")
+    cols["sticky_xs"] = pick(first_ok("sticky_xs", [(f"FRED {i}", lambda i=i: fred(i)) for i in xs_ids]), keep("sticky_xs"))
 
-    cols["ff"] = first_ok("ff", [("FRED FEDFUNDS", lambda: fred("FEDFUNDS"))]) or keep("ff")
-    cols["us1y"] = first_ok("us1y", [("FRED GS1", lambda: fred("GS1"))]) or keep("us1y")
-    cols["us2y"] = first_ok("us2y", [("FRED GS2", lambda: fred("GS2"))]) or keep("us2y")
+    cols["ff"] = pick(first_ok("ff", [("FRED FEDFUNDS", lambda: fred("FEDFUNDS"))]), keep("ff"))
+    cols["us1y"] = pick(first_ok("us1y", [("FRED GS1", lambda: fred("GS1"))]), keep("us1y"))
+    cols["us2y"] = pick(first_ok("us2y", [("FRED GS2", lambda: fred("GS2"))]), keep("us2y"))
     cols["us10y"] = first_ok("us10y", [("FRED GS10", lambda: fred("GS10")),
                                        ("Yahoo ^TNX", lambda: yahoo("^TNX"))]) or keep("us10y")
-    cols["rec"] = first_ok("rec", [("FRED USREC", lambda: fred("USREC"))]) or keep("rec")
+    cols["rec"] = pick(first_ok("rec", [("FRED USREC", lambda: fred("USREC"))]), keep("rec"))
 
     # ---- leading indicators
     cols["cli_us"] = first_ok("cli_us", [("OECD SDMX USA", lambda: oecd_cli("USA")),
