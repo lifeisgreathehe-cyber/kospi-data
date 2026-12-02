@@ -140,7 +140,7 @@ def pick(s, fallback):
     return s if s is not None else fallback
 
 
-def first_ok(name, tries):
+def first_ok(name, tries, fb=None):
     for label, fn in tries:
         try:
             s = fn()
@@ -151,8 +151,8 @@ def first_ok(name, tries):
             print(f"  {name:12s} x {label}: too short", flush=True)
         except Exception as e:  # noqa
             print(f"  {name:12s} x {label}: {str(e)[:160]}", flush=True)
-    LOG[name] = "FAILED"
-    return None
+    LOG[name] = "FAILED" if fb is None else "FAILED (kept previous)"
+    return fb
 
 
 def yoy(s):
@@ -199,22 +199,22 @@ def main():
     cols["us1y"] = pick(first_ok("us1y", [("FRED GS1", lambda: fred("GS1"))]), keep("us1y"))
     cols["us2y"] = pick(first_ok("us2y", [("FRED GS2", lambda: fred("GS2"))]), keep("us2y"))
     cols["us10y"] = first_ok("us10y", [("FRED GS10", lambda: fred("GS10")),
-                                       ("Yahoo ^TNX", lambda: yahoo("^TNX"))]) or keep("us10y")
+                                       ("Yahoo ^TNX", lambda: yahoo("^TNX"))], keep("us10y"))
     cols["rec"] = pick(first_ok("rec", [("FRED USREC", lambda: fred("USREC"))]), keep("rec"))
 
     # ---- leading indicators
     cols["cli_us"] = first_ok("cli_us", [("OECD SDMX USA", lambda: oecd_cli("USA")),
-                                         ("FRED USALOLITOAASTSAM", lambda: fred("USALOLITOAASTSAM"))]) or keep("cli_us")
+                                         ("FRED USALOLITOAASTSAM", lambda: fred("USALOLITOAASTSAM"))], keep("cli_us"))
     cols["cli_kr"] = first_ok("cli_kr", [("OECD SDMX KOR", lambda: oecd_cli("KOR")),
-                                         ("FRED KORLOLITOAASTSAM", lambda: fred("KORLOLITOAASTSAM"))]) or keep("cli_kr")
+                                         ("FRED KORLOLITOAASTSAM", lambda: fred("KORLOLITOAASTSAM"))], keep("cli_kr"))
     cols["cli_oecd"] = first_ok("cli_oecd", [("OECD SDMX G20", lambda: oecd_cli("G20")),
-                                             ("OECD SDMX OECD", lambda: oecd_cli("OECD"))]) or keep("cli_oecd")
+                                             ("OECD SDMX OECD", lambda: oecd_cli("OECD"))], keep("cli_oecd"))
 
     # ---- stock indices
     cols["spx"] = first_ok("spx", [("Yahoo ^GSPC", lambda: yahoo("^GSPC")),
-                                   ("FRED SP500", lambda: fred("SP500"))]) or keep("spx")
+                                   ("FRED SP500", lambda: fred("SP500"))], keep("spx"))
     cols["ixic"] = first_ok("ixic", [("Yahoo ^IXIC", lambda: yahoo("^IXIC")),
-                                     ("FRED NASDAQCOM", lambda: fred("NASDAQCOM"))]) or keep("ixic")
+                                     ("FRED NASDAQCOM", lambda: fred("NASDAQCOM"))], keep("ixic"))
     ks = first_ok("kospi_y", [("Yahoo ^KS11", lambda: yahoo("^KS11"))])
     if os.path.exists("data/kospi_daily.csv"):  # our own daily file is the freshest source
         d = pd.read_csv("data/kospi_daily.csv", parse_dates=["date"]).set_index("date")["Close"]
@@ -238,10 +238,10 @@ def main():
                                    ("FRED KORCPIALLMINMEI", lambda: fred("KORCPIALLMINMEI"))])
     cols["kr_cpi_idx"] = kcpi if kcpi is not None else keep("kr_cpi_idx")
     cols["kr_xp"] = first_ok("kr_xp", [("ECOS 402Y014 *AA/D", lambda: ecos("402Y014", "*AA", "D",
-                                                                            cache=keep("kr_xp")))]) or keep("kr_xp")
+                                                                            cache=keep("kr_xp")))], keep("kr_xp"))
     cols["kr_xp_dram"] = first_ok("kr_xp_dram", [("ECOS 402Y014 30911201AA/D",
                                                   lambda: ecos("402Y014", "30911201AA", "D", start="199001",
-                                                               cache=keep("kr_xp_dram")))]) or keep("kr_xp_dram")
+                                                               cache=keep("kr_xp_dram")))], keep("kr_xp_dram"))
 
     df = pd.DataFrame({k: v for k, v in cols.items() if v is not None})
     df = df[df.index >= "1960-01-01"].sort_index()
