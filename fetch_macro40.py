@@ -64,8 +64,9 @@ def dbnomics(series_code):
 
 
 def yahoo(sym):
+    """Daily history resampled to month-end (Yahoo's monthly bars start only in 1985)."""
     import yfinance as yf
-    df = yf.download(sym, start="1927-01-01", interval="1mo", progress=False, auto_adjust=False, threads=False)
+    df = yf.download(sym, start="1927-01-01", interval="1d", progress=False, auto_adjust=False, threads=False)
     if df is None or df.empty:
         raise RuntimeError("empty")
     if isinstance(df.columns, pd.MultiIndex):
@@ -131,6 +132,7 @@ def ecos(stat, item1, item2="", start="197101", cache=None):
         p = q + 1
         time.sleep(0.2)
     new = pd.Series(out, dtype="float64")
+    print(f"    ECOS {stat}/{item1}/{item2}: {len(new)} rows", flush=True)
     if len(have):
         new = pd.concat([have[~have.index.isin(new.index)], new]).sort_index()
     return new
@@ -239,9 +241,13 @@ def main():
     cols["kr_cpi_idx"] = kcpi if kcpi is not None else keep("kr_cpi_idx")
     cols["kr_xp"] = first_ok("kr_xp", [("ECOS 402Y014 *AA/D", lambda: ecos("402Y014", "*AA", "D",
                                                                             cache=keep("kr_xp")))], keep("kr_xp"))
-    cols["kr_xp_dram"] = first_ok("kr_xp_dram", [("ECOS 402Y014 30911201AA/D",
-                                                  lambda: ecos("402Y014", "30911201AA", "D", start="199001",
-                                                               cache=keep("kr_xp_dram")))], keep("kr_xp_dram"))
+    dram_tries = [(f"ECOS {st} 30911201AA/D", lambda st=st: ecos(st, "30911201AA", "D", start="199001",
+                                                               cache=keep("kr_xp_dram")))
+                  for st in ("402Y016", "402Y014")]
+    cols["kr_xp_dram"] = first_ok("kr_xp_dram", dram_tries, keep("kr_xp_dram"))
+    cols["kr_xp_it"] = first_ok("kr_xp_it", [(f"ECOS {st} 309AA/D", lambda st=st: ecos(st, "309AA", "D", start="197101",
+                                                                                     cache=keep("kr_xp_it")))
+                                            for st in ("402Y014", "402Y016")], keep("kr_xp_it"))
 
     df = pd.DataFrame({k: v for k, v in cols.items() if v is not None})
     df = df[df.index >= "1960-01-01"].sort_index()
@@ -251,6 +257,8 @@ def main():
         df["kr_xp_yoy"] = yoy(df["kr_xp"])
     if "kr_xp_dram" in df:
         df["kr_dram_yoy"] = yoy(df["kr_xp_dram"])
+    if "kr_xp_it" in df:
+        df["kr_it_yoy"] = yoy(df["kr_xp_it"])
     df = df.dropna(how="all").round(4)
     df.index.name = "month"
     df.index = df.index.strftime("%Y-%m")
