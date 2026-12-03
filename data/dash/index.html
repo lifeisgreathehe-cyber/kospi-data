@@ -1,0 +1,2139 @@
+<meta name="dash-one-writer">
+<style>
+  .kd { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); max-width: 82rem; margin-inline: auto; }
+  .kd-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .kd-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .kd-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); margin: 0; max-width: 70ch; }
+  .kd-take { font-size: var(--cds-font-size-heading); margin: 0; max-width: 70ch; line-height: 1.5; }
+  .kd b { font-weight: 600; }
+  .kd-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .kd-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .kd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--cds-gap-md); }
+  .kd-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--cds-gap-md); }
+  .kd-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .kd-card h3 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .kd-since { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.5; }
+  .kd-since b { color: var(--color-fg); font-weight: 600; }
+  .kd-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; line-height: 1.5; }
+  .kd-stance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--cds-gap-lg); align-items: center; }
+  .kd-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: calc(var(--cds-font-size-title) * 1.5); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kd-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); letter-spacing: .02em; }
+  .kd-val { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .kd-unit { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); margin-left: .2em; }
+  .kd-pill { display: inline-flex; align-items: center; gap: .4em; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; width: fit-content; }
+  .kd-pill::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--color-fg-muted); }
+  .kd-pill.pos { color: var(--color-ok); } .kd-pill.pos::before { background: var(--color-ok); }
+  .kd-pill.neg { color: var(--color-bad); } .kd-pill.neg::before { background: var(--color-bad); }
+  .kd-pill.neu { color: var(--color-warn); } .kd-pill.neu::before { background: var(--color-warn); }
+  .kd-rule { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.5; border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-sm); }
+  .kd-chart { position: relative; min-height: 260px; width: 100%; }
+  .kd-chart.tall { min-height: 320px; }
+  .kd-chart.xtall { min-height: 500px; }
+  .kd-details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-sm); }
+  .kd-ev { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; height: 1.4em; padding: 0 0.25em; border-radius: 0.7em; font-size: var(--cds-font-size-caption); font-weight: 600; color: var(--color-panel); }
+  .kd-chart svg { display: block; overflow: visible; }
+  .kd-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .kd-legend span { display: inline-flex; align-items: center; gap: .35em; }
+  .kd-sw { width: 14px; height: 3px; border-radius: 2px; background: var(--color-fg-muted); display: inline-block; }
+  .kd-sw.box { height: 10px; width: 10px; opacity: .35; }
+  .kd-sw.dashed { background: none; border-top: 2px dashed var(--cds-chart-reference); height: 0; }
+  .kd-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
+  .kd-tip .d { color: var(--cds-text-secondary); margin-bottom: 2px; white-space: normal; width: max-content; max-width: 22rem; }
+  .kd-tip .r { display: flex; align-items: center; gap: .4em; }
+  .kd-tip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .kd-range { display: flex; gap: var(--cds-gap-xs); flex-wrap: wrap; }
+  .kd-range button { font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 12px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+  .kd-range button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .kd-range button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .kd-tablewrap { overflow-x: auto; }
+  .kd table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+  .kd th, .kd td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; line-height: 1.5; }
+  .kd th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+  .kd td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kd td a { color: inherit; }
+  .kd-rules td:first-child { white-space: nowrap; font-weight: var(--cds-font-weight-medium); }
+  .kd ul.kd-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-body); line-height: 1.55; max-width: 75ch; }
+  .kd-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+  .kd-tabs button { font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 12px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; text-align: left; }
+  .kd-tabs button[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
+  .kd-tabs button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .kd-mk { display: inline-block; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; }
+  .kd-mk.buy { border-bottom: 10px solid var(--color-ok); }
+  .kd-mk.sell { border-top: 10px solid var(--color-bad); }
+  .kd-scroll { max-height: 22rem; overflow: auto; }
+  .kd-scroll th { position: sticky; top: 0; background: var(--color-panel); }
+  td.buy { color: var(--color-ok); } td.sell { color: var(--color-bad); }
+  td.why { font-size: var(--cds-font-size-caption); min-width: 18rem; color: var(--cds-text-secondary); }
+  .kd-panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--cds-gap-md); }
+  .kd-panel { display: flex; flex-direction: column; gap: 2px; min-width: 0; border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-sm); }
+  .kd-panel .t { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+  .kd-panel .s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .kd-panel .c { position: relative; min-height: 170px; }
+  [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+  [data-dash-source-state=empty] { color: transparent; }
+  .kd-fail { display: flex; align-items: center; justify-content: center; gap: .5em; min-height: inherit; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .kd-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+</style>
+
+<div class="kd">
+  <header class="kd-head">
+    <h1 class="kd-title" id="top">KOSPI 변곡점 대시보드</h1>
+    <p class="kd-sub">김영익 교수가 쓰는 세 가지 축(수출, 경기선행지수, 경제 규모 대비 시가총액)을 공개 통계로 재현하고, 신호 다섯 개와 이동평균 추세 신호 하나를 하나의 점수로 묶었습니다. 기준월 <b data-draw="asof" data-source="latest" data-field="month" data-row="0">—</b>.</p>
+    <p class="kd-take" data-stance="pos" hidden>종합 점수 <b data-draw="score" data-source="latest" data-field="score" data-row="0">—</b>점으로 <b>비중 확대</b> 구간입니다. 경기 선행 신호와 밸류에이션이 함께 주식에 우호적입니다.</p>
+    <p class="kd-take" data-stance="neu" hidden>종합 점수 <b data-draw="score" data-source="latest" data-field="score" data-row="0">—</b>점으로 <b>중립</b> 구간입니다. 신호가 엇갈려 방향 확인이 더 필요합니다.</p>
+    <p class="kd-take" data-stance="neg" hidden>종합 점수 <b data-draw="score" data-source="latest" data-field="score" data-row="0">—</b>점으로 <b>비중 축소</b> 구간입니다. 수출은 아직 강하지만 선행지수가 꺾였고 시가총액이 경제 규모에 비해 크게 앞서 있습니다.</p>
+  </header>
+
+  <section class="kd-sec" aria-labelledby="h-signal">
+    <h2 class="kd-h2" id="h-signal">현재 신호</h2>
+    <div class="kd-card">
+      <div class="kd-stance">
+        <div>
+          <div class="kd-label">종합 점수 (−6 ~ +6)</div>
+          <div class="kd-big" data-draw="score" data-source="latest" data-field="score" data-row="0">—</div>
+        </div>
+        <div>
+          <div class="kd-label">판단</div>
+          <div class="kd-val" data-draw="stance" data-source="latest" data-field="stance" data-row="0">—</div>
+        </div>
+        <div>
+          <div class="kd-label">김영익식 주식 비중 가이드</div>
+          <div class="kd-val"><span data-draw="weight" data-source="latest" data-field="weight" data-row="0">—</span><span class="kd-unit">%</span></div>
+        </div>
+      </div>
+      <p class="kd-rule">점수가 <b data-draw="const" data-k="scoreHi">—</b> 이상이면 비중 확대(주식 <b data-draw="const" data-k="wHi">—</b>%), <b data-draw="const" data-k="scoreLo">—</b> 이하이면 비중 축소(주식 <b data-draw="const" data-k="wLo">—</b>%), 그 사이는 중립(주식 <b data-draw="const" data-k="wMid">—</b>%)입니다. 비중 수치는 김영익 교수가 말한 "선행지수 상승기 60% 안팎, 하락기 20% 안팎" 규칙을 옮긴 것입니다.</p>
+    </div>
+
+    <div class="kd-tiles">
+      <div class="kd-card" id="t-exp">
+        <div class="kd-label">① 수출 증가율 (전년동월비, 3개월 평균)</div>
+        <div class="kd-val"><span data-draw="num1" data-source="latest" data-field="exp_yoy3" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="pill" data-source="latest" data-field="exp_label" data-row="0" data-sig="exp_sig">—</span>
+        <p class="kd-rule">플러스이면서 3개월 전보다 높으면 +1, 마이너스이면서 낮아지면 −1. 정점에서 꺾이는 순간이 경고입니다.</p>
+      </div>
+      <div class="kd-card" id="t-lead">
+        <div class="kd-label">② 통계청 선행지수 순환변동치</div>
+        <div class="kd-val" data-draw="num1" data-source="latest" data-field="lead" data-row="0">—</div>
+        <span class="kd-pill" data-draw="pill" data-source="latest" data-field="lead_label" data-row="0" data-sig="lead_sig">—</span>
+        <p class="kd-rule">2개월 전보다 오르면 +1, 내리면 −1. 김영익 교수가 주식 비중을 바꾸는 핵심 기준입니다. 최근 12개월 고점은 <b data-draw="text" data-source="latest" data-field="lead_peak_month" data-row="0">—</b>.</p>
+      </div>
+      <div class="kd-card" id="t-cli">
+        <div class="kd-label">③ OECD 경기선행지수 (한국)</div>
+        <div class="kd-val" data-draw="num2" data-source="latest" data-field="cli" data-row="0">—</div>
+        <span class="kd-pill" data-draw="pill" data-source="latest" data-field="cli_phase" data-row="0" data-sig="cli_sig">—</span>
+        <p class="kd-rule">OECD 4국면: 100 위·상승 확장(+1), 100 위·하락 둔화(−1), 100 아래·하락 수축(−1), 100 아래·상승 회복(+1).</p>
+      </div>
+      <div class="kd-card" id="t-buf">
+        <div class="kd-label">④ 시가총액 / 명목GDP (KRX 전체)</div>
+        <div class="kd-val"><span data-draw="num0" data-source="latest" data-field="buffett" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="pill" data-source="latest" data-field="buf_label" data-row="0" data-sig="buf_sig">—</span>
+        <p class="kd-rule">당시까지의 장기 평균 대비 표준편차(z) <b data-draw="num1" data-source="latest" data-field="buf_z" data-row="0">—</b>. z가 +<b data-draw="const" data-k="z">—</b> 넘으면 고평가(−1), −<b data-draw="const" data-k="z">—</b> 밑이면 저평가(+1).</p>
+      </div>
+      <div class="kd-card" id="t-trend">
+        <div class="kd-label">⑥ 이동평균 추세 (전략 A~D)</div>
+        <div class="kd-val" data-draw="num1s" data-source="latest" data-field="trend_sig" data-row="0">—</div>
+        <span class="kd-pill" data-draw="pill" data-source="latest" data-field="trend_label" data-row="0" data-sig="trend_sig">—</span>
+        <p class="kd-rule">아래 "보유를 이긴 이동평균 전략" 네 개가 각각 보유면 +1, 현금이면 −1. 그 평균(−1 ~ +1)을 점수에 더합니다. 넷 다 보유 +1, 둘씩 갈리면 0, 넷 다 현금 −1.</p>
+      </div>
+      <div class="kd-card" id="t-gap">
+        <div class="kd-label">⑤ 수출 대비 KOSPI 괴리</div>
+        <div class="kd-val"><span data-draw="num1s" data-source="latest" data-field="gap" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="pill" data-source="latest" data-field="gap_label" data-row="0" data-sig="gap_sig">—</span>
+        <p class="kd-rule">일평균 수출로 추정한 적정 KOSPI <b data-draw="num0" data-source="latest" data-field="fair" data-row="0">—</b>. 괴리 +<b data-draw="const" data-k="gapHi">—</b>% 초과 고평가(−1), <b data-draw="const" data-k="gapLo">—</b>% 미만 저평가(+1).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-cpi">
+    <h2 class="kd-h2" id="h-cpi">물가 경고: 한국·미국 소비자물가 30년과 주가에 영향을 준 레벨</h2>
+    <p class="kd-sub">소비자물가 전년동월비를 1995년부터 그렸습니다. 점선은 과거에 넘어섰을 때 주가가 약했던 레벨이고, 동그라미 숫자는 1년 넘게 그 아래에 있다가 새로 넘어선 달입니다. 주가 반응은 발표가 나오는 다음 달부터 잰 OECD 주가지수(월평균) 수익률입니다.</p>
+    <div class="kd-card" id="cpi-alert">
+      <div class="kd-label">지금 경고</div>
+      <ul class="kd-list" data-draw="cpiAlert" data-source="cpi_latest"></ul>
+      <p class="kd-rule">레벨을 넘으면 <b>돌파</b>, 레벨 아래 <b data-draw="cpiConst" data-k="near">—</b>%p 안이면 <b>바로 아래</b>, 그러면서 3개월 전보다 올랐으면 <b>접근</b>으로 표시합니다. 매달 새 물가가 발표되면 자동으로 다시 판정합니다.</p>
+    </div>
+    <div class="kd-tiles">
+      <div class="kd-card" id="t-cpi-kr">
+        <div class="kd-label">한국 소비자물가 (전년동월비)</div>
+        <div class="kd-val"><span data-draw="cpi_num1" data-source="cpi_latest" data-field="value" data-where="country=한국">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="cpiPill" data-source="cpi_latest" data-field="state" data-where="country=한국">—</span>
+        <p class="kd-rule"><b data-draw="cpi_text" data-source="cpi_latest" data-field="month" data-where="country=한국">—</b> 기준, 3개월 전 대비 <b data-draw="cpi_num1s" data-source="cpi_latest" data-field="chg3" data-where="country=한국">—</b>%p. 레벨: 2.5% 주의, 3% 경고. 한국은행 목표는 2%입니다.</p>
+      </div>
+      <div class="kd-card" id="t-cpi-us">
+        <div class="kd-label">미국 소비자물가 (전년동월비)</div>
+        <div class="kd-val"><span data-draw="cpi_num1" data-source="cpi_latest" data-field="value" data-where="country=미국">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="cpiPill" data-source="cpi_latest" data-field="state" data-where="country=미국">—</span>
+        <p class="kd-rule"><b data-draw="cpi_text" data-source="cpi_latest" data-field="month" data-where="country=미국">—</b> 기준, 3개월 전 대비 <b data-draw="cpi_num1s" data-source="cpi_latest" data-field="chg3" data-where="country=미국">—</b>%p. 레벨: 3% 주의, 4% 경고, 5% 위험. 연준 목표는 2%입니다.</p>
+      </div>
+    </div>
+    <div class="kd-card">
+      <h3 id="h-cpi-kr">한국 소비자물가 1995년~</h3>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>한국 CPI 전년비</span><span><i class="kd-sw dashed"></i>2.5%·3% 레벨, 2% 목표</span><span><i class="kd-ev" style="background: var(--color-bad)">3</i>레벨 새로 돌파(노랑은 주의 레벨)</span></div>
+      <div class="kd-chart tall" data-draw="chCpiKr" data-source="cpi_rows cpi_events"></div>
+      <p class="kd-note">점을 가리키면 그 달 물가와 다음 달부터 12개월 KOSPI·미국 주가 수익률이 나옵니다.</p>
+    </div>
+    <div class="kd-card">
+      <h3 id="h-cpi-us">미국 소비자물가 1995년~</h3>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="1"></i>미국 CPI 전년비</span><span><i class="kd-sw dashed"></i>3%·4%·5% 레벨, 2% 목표</span><span><i class="kd-ev" style="background: var(--color-bad)">4</i>레벨 새로 돌파</span></div>
+      <div class="kd-chart tall" data-draw="chCpiUs" data-source="cpi_rows cpi_events"></div>
+    </div>
+    <div class="kd-card" id="cpi-levels">
+      <h3>레벨 위에 있을 때 다음 12개월 주가</h3>
+      <p class="kd-note">그 레벨 이상이던 모든 달에서 다음 달부터 12개월 수익률을 평균했습니다. 비교 기준은 1995년 이후 전체 달의 평균입니다. 표본이 겹치는 달이 많아 통계적 검정은 아닙니다.</p>
+      <div class="kd-tablewrap">
+        <table data-source="cpi_levels" data-row-key="key">
+          <thead><tr><th data-field="country">나라</th><th data-field="level_txt">레벨</th><th data-field="months">해당 달 수</th><th data-field="kr12">KOSPI 12개월 평균</th><th data-field="kr_neg">KOSPI 하락 확률</th><th data-field="us12">미국 주가 12개월 평균</th><th data-field="us_neg">미국 주가 하락 확률</th></tr></thead>
+          <tbody data-draw="cpiLevelRows"></tbody>
+        </table>
+      </div>
+      <p class="kd-rule">전체 평균: KOSPI <b data-draw="num1s" data-source="cpi_base" data-field="kr12" data-row="0">—</b>%, 미국 주가 <b data-draw="num1s" data-source="cpi_base" data-field="us12" data-row="0">—</b>% (12개월).</p>
+    </div>
+    <div class="kd-card" id="cpi-events">
+      <h3>레벨을 새로 넘어선 달과 그 뒤 주가</h3>
+      <p class="kd-note">1년 넘게 레벨 아래에 있다가 처음 넘어선 달만 셉니다. 최대 낙폭은 다음 12개월 안에서 KOSPI가 출발점 대비 가장 낮았던 지점입니다.</p>
+      <div class="kd-tablewrap kd-scroll">
+        <table data-source="cpi_events" data-row-key="key">
+          <thead><tr><th data-field="month">달</th><th data-field="country">나라</th><th data-field="level_txt">레벨</th><th data-field="value">물가</th><th data-field="kr6">KOSPI 6개월</th><th data-field="kr12">KOSPI 12개월</th><th data-field="kr_dd">KOSPI 최대 낙폭</th><th data-field="us6">미국 6개월</th><th data-field="us12">미국 12개월</th></tr></thead>
+          <tbody data-draw="cpiEventRows"></tbody>
+        </table>
+      </div>
+      <p class="kd-rule">눈에 띄는 것: 한국 물가가 3%를 새로 넘은 2000.07, 2007.10, 2021.10 세 번 모두 KOSPI와 미국 주가가 12개월 뒤 낮았습니다. 한국은 물가가 높은 상태 자체보다 넘어서는 순간이 위험했고, 5% 이상에서는 오히려 외환위기 뒤 반등이 섞여 평균이 높습니다. 미국 물가는 3%를 넘는 것만으로는 약하지 않았지만, 4% 이상에 머문 달들은 그 뒤 12개월 두 시장 모두 평균이 마이너스였습니다. 2026년 5월에는 한국 3%, 미국 4%를 함께 넘었습니다.</p>
+    </div>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-hist">
+    <div style="display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center;justify-content:space-between">
+      <h2 class="kd-h2" id="h-hist">신호의 역사</h2>
+      <div class="kd-range" role="group" aria-label="기간">
+        <button type="button" data-range="60" aria-pressed="false">5년</button>
+        <button type="button" data-range="120" aria-pressed="false">10년</button>
+        <button type="button" data-range="0" aria-pressed="true">전체</button>
+      </div>
+    </div>
+    <div class="kd-card" id="c-score">
+      <h3>KOSPI와 종합 점수 국면</h3>
+      <p class="kd-note">KOSPI 월말 지수(로그 눈금) 뒤에 그 달의 판단을 색으로 깔았습니다. 녹색은 비중 확대, 빨강은 비중 축소 구간입니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw box" data-tone="ok"></i>비중 확대</span><span><i class="kd-sw box" data-tone="bad"></i>비중 축소</span></div>
+      <div class="kd-chart tall" data-draw="chScore" data-source="signals"></div>
+    </div>
+    <div class="kd-grid">
+      <div class="kd-card" id="c-exp">
+        <h3>① 수출 증가율과 KOSPI 등락률</h3>
+        <p class="kd-note">둘 다 전년동월비(%). 수출은 3개월 평균, KOSPI는 월말 기준입니다.</p>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="1"></i>수출 증가율</span><span><i class="kd-sw" data-c="0"></i>KOSPI 등락률</span></div>
+        <div class="kd-chart" data-draw="chExp" data-source="signals"></div>
+      </div>
+      <div class="kd-card" id="c-lead">
+        <h3>②③ 경기선행지수</h3>
+        <p class="kd-note">점선은 기준선 100입니다. 두 지수가 함께 꺾이는 시점이 과거 KOSPI 고점 부근이었습니다.</p>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="2"></i>통계청 순환변동치</span><span><i class="kd-sw" data-c="3"></i>OECD CLI</span></div>
+        <div class="kd-chart" data-draw="chLead" data-source="signals"></div>
+      </div>
+      <div class="kd-card" id="c-buf">
+        <h3>④ 시가총액 / 명목GDP</h3>
+        <p class="kd-note">KRX 상장주식 전체 시가총액을 직전 4개 분기 명목GDP 합으로 나눴습니다. 점선은 전체 기간 평균, 음영은 ±1 표준편차입니다.</p>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="4"></i>시총/GDP</span><span><i class="kd-sw dashed"></i>평균</span></div>
+        <div class="kd-chart" data-draw="chBuf" data-source="signals"></div>
+      </div>
+      <div class="kd-card" id="c-gap">
+        <h3>⑤ KOSPI와 수출 기반 적정 KOSPI</h3>
+        <p class="kd-note">일평균 수출(평일 기준, 3개월 평균)에 로그 회귀한 적정치입니다. 로그 눈금입니다.</p>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="1"></i>수출 기반 적정 KOSPI</span></div>
+        <div class="kd-chart" data-draw="chGap" data-source="signals"></div>
+      </div>
+    </div>
+    <div class="kd-card" id="c-ma">
+      <h3>KOSPI와 50일·200일 이동평균선 (월말 기준 근사)</h3>
+      <p class="kd-note">일별 지수를 받을 수 없어 월말 지수로 근사했습니다. 200일선은 10개월 이동평균(약 210거래일), 50일선은 2.5개월 가중 이동평균(최근 2개월 + 그 전 달 절반, 약 52거래일)입니다. 9월 말 KOSPI는 200일선보다 <b data-draw="num1s" data-source="latest" data-field="ma_l_gap" data-row="0">—</b>%, 50일선보다 <b data-draw="num1s" data-source="latest" data-field="ma_s_gap" data-row="0">—</b>% 위치에 있습니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="1"></i>50일선 근사</span><span><i class="kd-sw" data-c="6"></i>200일선 근사</span></div>
+      <div class="kd-chart tall" data-draw="chMa" data-source="signals"></div>
+    </div>
+    <div class="kd-grid">
+      <div class="kd-card" id="c-pbr-band">
+        <h3>KOSPI PBR 밴드</h3>
+        <p class="kd-note">KOSPI 월말 지수와, 그 달의 주당순자산(BPS = KOSPI ÷ PBR)에 일정 배수를 곱한 선입니다. 지수가 어느 배수 선 근처에 있는지로 순자산 대비 비싸고 싼 정도를 봅니다. 로그 눈금입니다.</p>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-tone="muted"></i>PBR <b data-draw="pbrBands">—</b>배 선</span></div>
+        <div class="kd-chart tall" data-draw="chPbrBand" data-source="signals"></div>
+      </div>
+      <div class="kd-card" id="c-pbr">
+        <h3>KOSPI PBR 추이</h3>
+        <p class="kd-note">점선은 전체 기간 평균, 음영은 ±1 표준편차입니다. 현재 PBR <b data-draw="num2" data-source="latest" data-field="pbr" data-row="0">—</b>배, 평균 <b data-draw="num2" data-source="latest" data-field="pbr_mean" data-row="0">—</b>배, z값 <b data-draw="num1" data-source="latest" data-field="pbr_z" data-row="0">—</b>입니다.</p>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="5"></i>PBR</span><span><i class="kd-sw dashed"></i>평균</span></div>
+        <div class="kd-chart tall" data-draw="chPbr" data-source="signals"></div>
+      </div>
+    </div>
+    <div class="kd-grid">
+      <div class="kd-card" id="c-lag">
+        <h3>누가 먼저 움직이나: 수출 증가율 vs KOSPI 등락률</h3>
+        <p class="kd-note">음수 시차는 KOSPI가 수출보다 그만큼 먼저 움직인다는 뜻입니다. 막대가 가장 높은 시차가 두 지표의 평균적인 선후 관계입니다.</p>
+        <div class="kd-chart" data-draw="chLag" data-source="leadlag"></div>
+        <p class="kd-note">최고 상관 시차 <b data-draw="text" data-source="leadlag_best" data-field="lag_label" data-row="0">—</b>, 상관계수 <b data-draw="num2" data-source="leadlag_best" data-field="corr" data-row="0">—</b>. 일평균 수출 수준과 KOSPI의 상관계수(2005년 이후)는 <b data-draw="num2" data-source="latest" data-field="level_corr" data-row="0">—</b>입니다.</p>
+      </div>
+      <div class="kd-card" id="c-howto">
+        <h3>변곡점을 읽는 순서</h3>
+        <ul class="kd-list">
+          <li><b>고점 경고</b>: 선행지수 순환변동치와 OECD CLI가 함께 꺾이고, 시총/GDP가 평균보다 크게 높고, 수출 증가율이 정점을 지나면 비중을 줄입니다.</li>
+          <li><b>저점 신호</b>: 선행지수가 바닥에서 돌아서고(OECD 회복 국면), 수출 증가율 하락이 멈추며, 시총/GDP가 평균 아래로 내려오면 비중을 늘립니다.</li>
+          <li><b>시차</b>: 위 막대처럼 KOSPI는 수출보다 몇 달 먼저 움직입니다. 수출은 타이밍보다 적정 수준을 재는 닻으로 쓰고, 타이밍은 선행지수 방향으로 봅니다.</li>
+          <li><b>장단기 구분</b>: 김영익 교수도 중장기(GDP·M2·수출 대비 수준)와 단기(HP 필터 추세 대비 괴리)를 나눠 봅니다. 중장기 고평가 속 단기 반등은 바닥 신호로 보지 않습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-strat">
+    <h2 class="kd-h2" id="h-strat">보유를 이긴 이동평균 전략</h2>
+    <p class="kd-sub">2006년 1월부터 월말 종가로 판단하고 다음 달에 적용했습니다. 2006~15년과 2016~26년 두 구간에서 모두 지속 보유보다 높았던 전략 네 개입니다. 현금 기간에는 연 <b data-draw="const" data-k="cashPct">—</b>% 이자, 매매 1회 <b data-draw="const" data-k="costPct">—</b>% 비용을 반영했고 배당은 빠져 있습니다.</p>
+    <div class="kd-card">
+      <div class="kd-tablewrap">
+        <table data-source="strat_summary" data-row-key="id">
+          <thead><tr><th data-field="name">전략</th><th data-field="total">누적 배수</th><th data-field="cagr">연평균(%)</th><th data-field="mdd">최대낙폭(%)</th><th data-field="trades">매매 횟수</th><th data-field="now">9월 말 상태</th></tr></thead>
+          <tbody data-draw="stratRows" data-source="strat_summary"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="kd-tabs" role="group" aria-label="전략 선택">
+      <button type="button" data-strat="A" aria-pressed="true">A. 선행지수↓ + 6개월선 이탈</button>
+      <button type="button" data-strat="B" aria-pressed="false">B. 선행지수↓ + 10개월선(≈200일) 이탈</button>
+      <button type="button" data-strat="C" aria-pressed="false">C. 3개월선(≈60일) 하락 전환</button>
+      <button type="button" data-strat="D" aria-pressed="false">D. 10개월선(≈200일) 하락 전환</button>
+    </div>
+    <div class="kd-card" id="c-strat">
+      <h3>KOSPI와 매매 신호</h3>
+      <p class="kd-note" data-strat-note="A">통계청 선행지수 순환변동치가 2개월 전보다 낮고 KOSPI가 6개월 이동평균 아래이면 매도, 둘 중 하나라도 풀리면 다시 매수합니다.</p>
+      <p class="kd-note" data-strat-note="B" hidden>선행지수 순환변동치가 2개월 전보다 낮고 KOSPI가 10개월 이동평균 아래이면 매도, 둘 중 하나라도 풀리면 다시 매수합니다.</p>
+      <p class="kd-note" data-strat-note="C" hidden>3개월 이동평균이 전달보다 낮아지면 매도, 다시 오르면 매수합니다. 가격이 아니라 선의 기울기를 봅니다.</p>
+      <p class="kd-note" data-strat-note="D" hidden>10개월 이동평균이 전달보다 낮아지면 매도, 다시 오르면 매수합니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="6"></i><span data-draw="maLabel">기준 이동평균선</span></span><span><i class="kd-mk buy"></i>매수 신호</span><span><i class="kd-mk sell"></i>매도 신호</span><span><i class="kd-sw box" data-tone="bad"></i>현금 보유 기간</span></div>
+      <div class="kd-chart tall" data-draw="chStrat" data-source="strategies"></div>
+    </div>
+    <div class="kd-card" id="c-strat-2y">
+      <h3>2년 단위로 나눠 본 매매 신호</h3>
+      <p class="kd-note">위에서 고른 전략의 신호를 2년씩 끊어 확대했습니다. 각 칸의 세로축은 그 구간에 맞춘 로그 눈금이고, 칸마다 같은 기간의 지속 보유와 전략 수익률을 함께 적었습니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="6"></i><span data-draw="maLabel2">기준 이동평균선</span></span><span><i class="kd-mk buy"></i>매수</span><span><i class="kd-mk sell"></i>매도</span><span><i class="kd-sw box" data-tone="bad"></i>현금 보유</span></div>
+      <div class="kd-panels" data-draw="chStrat2y" data-source="strategies"></div>
+    </div>
+    <div class="kd-grid">
+      <div class="kd-card" id="c-eq">
+        <h3>누적 수익: 전략 vs 지속 보유</h3>
+        <p class="kd-note">보이는 기간의 첫 달을 1로 맞춘 누적 배수입니다. 로그 눈금입니다.</p>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="2"></i>선택한 전략</span><span><i class="kd-sw" data-tone="muted"></i>지속 보유</span></div>
+        <div class="kd-chart" data-draw="chEq" data-source="strategies"></div>
+      </div>
+      <div class="kd-card" id="c-siglist">
+        <h3>신호 목록</h3>
+        <p class="kd-note">선택한 전략의 매수·매도 신호를 최근 순으로 보여줍니다. 신호는 그 달 말 종가 기준이며, 마지막 열에 신호가 나온 이유와 그때의 수치를 적었습니다. 차트의 ▲▼ 표시에 마우스를 올려도 같은 이유가 보입니다.</p>
+        <div class="kd-tablewrap kd-scroll">
+          <table data-source="strat_signals" data-row-key="id">
+            <thead><tr><th data-field="month">신호월</th><th data-field="type">신호</th><th data-field="kospi">KOSPI</th><th data-field="ret">직전 신호 이후 KOSPI(%)</th><th data-field="reason">신호 이유</th></tr></thead>
+            <tbody data-draw="sigRows" data-source="strat_signals"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-daily">
+    <h2 class="kd-h2" id="h-daily">일간 추세: 50일선·200일선과 이격도</h2>
+    <p class="kd-sub">GitHub Actions가 매 거래일 장 마감 뒤 받아 오는 KOSPI 일간 종가(<span data-draw="text" data-source="daily_latest" data-field="first" data-row="0">—</span>부터)로 계산했습니다. 마지막 거래일은 <b data-draw="text" data-source="daily_latest" data-field="date" data-row="0">—</b>입니다. 위 월말 근사 이동평균은 그대로 두고, 여기서는 실제 일간 값을 보여 줍니다.</p>
+    <div class="kd-tiles">
+      <div class="kd-card">
+        <div class="kd-label">KOSPI 종가</div>
+        <div class="kd-val"><span data-draw="num0" data-source="daily_latest" data-field="close" data-row="0">—</span></div>
+        <p class="kd-rule">전일 대비 <b data-draw="num1s" data-source="daily_latest" data-field="chg1" data-row="0">—</b>%, 20거래일 전 대비 <b data-draw="num1s" data-source="daily_latest" data-field="chg20" data-row="0">—</b>%.</p>
+      </div>
+      <div class="kd-card">
+        <div class="kd-label">50일 이격도 (종가 ÷ 50일선)</div>
+        <div class="kd-val"><span data-draw="num1" data-source="daily_latest" data-field="disp" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="dPill" data-field="disp_label" data-sig="disp_sig">—</span>
+        <p class="kd-since" data-draw="sinceTxt" data-source="daily_latest" data-field="disp_since_txt">—</p>
+        <p class="kd-rule">이은택은 50일 이격도 130%를 과열 신호로 봤습니다. 2000년 이후 130%를 넘은 것은 2026년 5월 한 번뿐이었고, 그 뒤 60거래일 −19.5%, 120거래일 −31.2%였습니다. 한 번뿐이라 통계로 검증된 기준은 아닙니다.</p>
+      </div>
+      <div class="kd-card">
+        <div class="kd-label">50일선 · 200일선</div>
+        <div class="kd-val"><span data-draw="num0" data-source="daily_latest" data-field="m50" data-row="0">—</span> · <span data-draw="num0" data-source="daily_latest" data-field="m200" data-row="0">—</span></div>
+        <span class="kd-pill" data-draw="dPill" data-field="ma_label" data-sig="ma_sig">—</span>
+        <p class="kd-since" data-draw="sinceTxt" data-source="daily_latest" data-field="ma_since_txt">—</p>
+        <p class="kd-rule">종가는 200일선보다 <b data-draw="num1s" data-source="daily_latest" data-field="vs200" data-row="0">—</b>% 위치입니다. 일간 200일선 이탈 시 현금 전략은 2004년 이후 연 5.7%로 보유 8.7%보다 낮아 매매 신호로는 쓰지 않습니다.</p>
+      </div>
+      <div class="kd-card">
+        <div class="kd-label">52주 고점 대비</div>
+        <div class="kd-val"><span data-draw="num1s" data-source="daily_latest" data-field="dd" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <p class="kd-rule">고점은 <b data-draw="text" data-source="daily_latest" data-field="peak_date" data-row="0">—</b>의 <b data-draw="num0" data-source="daily_latest" data-field="peak" data-row="0">—</b>입니다. 이은택 ③의 −10% 조정 재진입 판정은 월말 값을 씁니다.</p>
+      </div>
+    </div>
+    <div class="kd-card">
+      <h3>최근 2년 KOSPI와 이동평균</h3>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="1"></i>50일선</span><span><i class="kd-sw" data-c="2"></i>200일선</span></div>
+      <div class="kd-chart tall" data-draw="chDaily" data-source="daily"></div>
+    </div>
+    <div class="kd-card">
+      <h3>50일 이격도</h3>
+      <p class="kd-note">점선은 100%(50일선과 같음)와 130%(과열 기준)입니다.</p>
+      <div class="kd-chart" data-draw="chDisp" data-source="daily"></div>
+    </div>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-cta">
+    <h2 class="kd-h2" id="h-cta">나스닥100 CTA 포지셔닝 (추정)</h2>
+    <p class="kd-sub">골드만삭스의 'CTA Positioning in NDX Index'는 공개되지 않아, 추세추종 펀드(CTA)가 쓰는 방식을 공개 데이터로 재현한 추정치입니다. 나스닥100 일간 종가로 1·3·6개월 추세 신호를 만들고 변동성 15%를 목표로 규모를 조절한 뒤, 골드만 차트의 눈금(10억 달러)에 맞췄습니다. 골드만 차트에서 읽은 27개 지점과의 상관계수는 0.96입니다. 마지막 거래일은 <b data-draw="text" data-source="cta_latest" data-field="date" data-row="0">—</b>입니다.</p>
+    <div class="kd-tiles">
+      <div class="kd-card" id="t-cta-pos">
+        <div class="kd-label">추정 CTA 포지션 (10억 달러)</div>
+        <div class="kd-val"><span data-draw="num1s" data-source="cta_latest" data-field="est_bn" data-row="0">—</span></div>
+        <span class="kd-pill" data-draw="ctaPill" data-source="cta_latest" data-field="label" data-sig="sig">—</span>
+        <p class="kd-since" data-draw="sinceTxt" data-source="cta_latest" data-field="since_txt">—</p>
+        <p class="kd-rule">2016년 11월 이후 하위 <b data-draw="num1" data-source="cta_latest" data-field="pct" data-row="0">—</b>% 수준입니다. 이 기간 최저는 <b data-draw="text" data-source="cta_latest" data-field="min_date" data-row="0">—</b>의 <b data-draw="num1s" data-source="cta_latest" data-field="min_bn" data-row="0">—</b>입니다. 5거래일 전 대비 <b data-draw="num1s" data-source="cta_latest" data-field="chg5" data-row="0">—</b>.</p>
+      </div>
+      <div class="kd-card" id="t-cta-sig">
+        <div class="kd-label">추세 신호 1 · 3 · 6개월</div>
+        <div class="kd-val"><span data-draw="num2s" data-source="cta_latest" data-field="s1m" data-row="0">—</span> · <span data-draw="num2s" data-source="cta_latest" data-field="s3m" data-row="0">—</span> · <span data-draw="num2s" data-source="cta_latest" data-field="s6m" data-row="0">—</span></div>
+        <p class="kd-rule">각 기간 수익률을 변동성으로 나눈 값입니다. +1이 최대 매수, −1이 최대 매도입니다. 셋이 모두 −1이면 더 팔 여력이 적어, 이후 반등 때 되사는 물량이 커질 수 있습니다.</p>
+      </div>
+      <div class="kd-card" id="t-cta-flip">
+        <div class="kd-label">신호 전환 가격 (NDX)</div>
+        <div class="kd-val"><span data-draw="num0" data-source="cta_latest" data-field="close" data-row="0">—</span></div>
+        <p class="kd-rule">현재 지수입니다. 1개월 신호는 <b data-draw="num0" data-source="cta_latest" data-field="flip_1m" data-row="0">—</b>(<b data-draw="num1s" data-source="cta_latest" data-field="d1m" data-row="0">—</b>%), 3개월은 <b data-draw="num0" data-source="cta_latest" data-field="flip_3m" data-row="0">—</b>(<b data-draw="num1s" data-source="cta_latest" data-field="d3m" data-row="0">—</b>%), 6개월은 <b data-draw="num0" data-source="cta_latest" data-field="flip_6m" data-row="0">—</b>(<b data-draw="num1s" data-source="cta_latest" data-field="d6m" data-row="0">—</b>%)를 넘으면 방향이 바뀝니다. 각각 21·63·126거래일 전 종가라 매일 움직입니다.</p>
+      </div>
+      <div class="kd-card" id="t-cta-cftc">
+        <div class="kd-label">CFTC 레버리지 펀드 순포지션 (10억 달러)</div>
+        <div class="kd-val"><span data-draw="num1s" data-source="cftc_latest" data-field="lev_net_bn" data-row="0">—</span></div>
+        <p class="kd-rule">미국 선물거래위원회가 매주 내는 나스닥100 선물(E-mini·Micro 합산) 보고서입니다. <b data-draw="text" data-source="cftc_latest" data-field="date" data-row="0">—</b> 기준 미결제약정의 <b data-draw="num1s" data-source="cftc_latest" data-field="lev_net_pct_oi" data-row="0">—</b>%, 전주 대비 <b data-draw="num1s" data-source="cftc_latest" data-field="chg" data-row="0">—</b>입니다. CTA 외 헤지펀드의 차익거래가 섞여 주마다 크게 흔들리므로 보조 지표로만 봅니다.</p>
+      </div>
+    </div>
+    <div class="kd-card" id="c-cta">
+      <h3>추정 CTA 포지션 (2016년 11월 이후)</h3>
+      <p class="kd-note">점선은 0과 골드만 차트의 하단선(약 −3.9)입니다. 2005년 이후 추정치가 이 선 아래로 처음 내려간 12번 중 10번은 60거래일 뒤 나스닥100이 더 높았고, 중앙값은 +9.1%였습니다. 2006년 5월(−7.8%)과 2022년 1월(−1.6%)은 하락이 이어졌습니다.</p>
+      <div class="kd-chart tall" data-draw="chCta" data-source="cta_ndx"></div>
+    </div>
+    <div class="kd-card" id="c-cftc">
+      <h3>CFTC 레버리지 펀드 순포지션 (주간)</h3>
+      <div class="kd-chart" data-draw="chCftc" data-source="cftc_ndx"></div>
+    </div>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-lee">
+    <h2 class="kd-h2" id="h-lee">이은택 관점: 그가 반복해서 쓰는 판단 기준</h2>
+    <p class="kd-sub">KB증권 이은택 연구원의 2020~2026년 리포트·인터뷰를 읽고, 반복해서 나오는 판단 기준을 KOSIS 데이터로 하나씩 검증했습니다. 그의 논리대로 "재고 사이클이 꺾이면 비중을 절반으로, 물가까지 3%를 넘어 금리로 구해 줄 수 없으면 전부 현금으로" 두되, 그가 반복해서 말한 "경기 사이클이 살아 있으면 10% 이상 조정은 매수 기회"를 더했습니다. 단, 물가가 3%를 넘고 美 10년물이 오르는 중(그가 말한 외통수 방향)이면 사지 않습니다. 이 규칙이 2006년 이후 연 12.8%로 지속 보유(8.0%)와 이전 규칙(11.4%)을 모두 이겼고, 2006~2015년과 2016년 이후 두 구간에서도 앞섰습니다. 최대낙폭은 −24%로 지속 보유(−49%)의 절반입니다.</p>
+    <div class="kd-card">
+      <h3>그의 판단 틀 다섯 가지</h3>
+      <ul class="kd-list">
+        <li><b>이익이 주가를 끈다.</b> 12개월 선행 EPS가 반등을 시작하면 시장은 추세적으로 오르고, "올해 주가를 설명하는 것은 내년 이익 성장률"이라고 봅니다(2023.02, 2023.05). 반도체 이익률의 방향을 핵심 변수로 꼽습니다(2026.08).</li>
+        <li><b>경기·재고 사이클.</b> 매크로에서는 ISM 제조업지수를 가장 중시하고(2026.08), 평균 40개월의 재고 순환(키친 사이클)으로 국면을 나눕니다. 2021년 7월 코스피 고점이 제조업 사이클 고점과 일치했다고 설명합니다(2023.05).</li>
+        <li><b>금리의 추세적 상승이 강세장을 끝낸다.</b> 1929년, 1970년대, 2000년의 버블 붕괴에는 모두 추세적 금리 상승이 있었다고 봅니다. 미국 10년물 5.0~5.3% 돌파와 주거비 제외 근원물가 3% 초과가 겹치면 "외통수"라고 했습니다(2026.08). 단순한 유가 충격은 되돌릴 수 있는 것으로 구분합니다.</li>
+        <li><b>고점은 맞힐 수 없다.</b> 고점·저점 예측 매매는 "불가능에 가깝다"며, 이격도 같은 객관적 지표로 탐욕과 공포를 제어하라고 합니다. 버블 막판에는 쏠림이 심해지고, 쏠림이 깨지는 순간이 붕괴의 시작이라고 봅니다(2026.06, 2026.08).</li>
+        <li><b>강세장의 조정은 매수 기회.</b> 10% 이상 큰 조정은 보통 해마다 한 번, 강세장이 본격화되면 두 번 오며, 경기 사이클이 끝나지 않았다면 매수 기회라고 봅니다(2025.11). 단기 과열은 50일선 이격도 130%로 판단하고, 닿으면 1~3주 안에 조정이 왔으며 50일선 부근까지 내려오면 나눠 사라고 했습니다(2026.05). 급락에는 투매를 피하고 과열에는 비중을 줄이는 역발상을 권합니다(2026.08).</li>
+        <li><b>침체 바닥은 이익 하향 중에 온다.</b> 경기침체 바닥은 예외 없이 "이익 추정치 하향 + 밸류에이션 급등"에서 나타났고, 심리가 최악일 때가 저점이었다고 봅니다(2020.05).</li>
+      </ul>
+    </div>
+    <div class="kd-tiles">
+      <div class="kd-card" id="t-lee">
+        <div class="kd-label">현재 판정 (<span data-draw="text" data-source="lee_latest" data-field="month" data-row="0">—</span> 말, 거시 지표는 <span data-draw="text" data-source="lee_latest" data-field="data_month" data-row="0">—</span>)</div>
+        <div class="kd-val"><span class="kd-pill" data-draw="leePill" data-source="lee_latest" data-field="state" data-sig="state_sig">—</span></div>
+        <p class="kd-since" data-draw="sinceTxt" data-source="lee_latest" data-field="pos_since_txt">—</p>
+        <p class="kd-rule">재고가 줄어드는 국면이면 100%, 재고가 쌓이기 시작하면 50%, 재고가 쌓이면서 물가가 3%를 넘거나 금리 상승과 물가 3% 초과가 겹치면 0%입니다. 다만 KOSPI가 12개월 고점보다 10% 이상 빠져 있고 물가 3% 초과와 美 10년물 상승이 겹치지 않으면 100%로 되돌립니다. 마지막 변경은 <b data-draw="text" data-source="lee_latest" data-field="last_sig_month" data-row="0">—</b> <b data-draw="text" data-source="lee_latest" data-field="last_sig_type" data-row="0">—</b>입니다.</p>
+      </div>
+      <div class="kd-card" id="t-lee-inv">
+        <div class="kd-label">① 재고 사이클: 제조업 재고율 3개월 평균의 전년 대비 변화</div>
+        <div class="kd-val"><span data-draw="num1s" data-source="lee_latest" data-field="inv3y" data-row="0">—</span><span class="kd-unit">p</span></div>
+        <span class="kd-pill" data-draw="leePill" data-source="lee_latest" data-field="inv_label" data-sig="inv_sig">—</span>
+        <p class="kd-since" data-draw="sinceTxt" data-source="lee_latest" data-field="inv_since_txt">—</p>
+        <p class="kd-rule">재고율(재고 ÷ 출하)이 1년 전보다 높으면 재고가 쌓이는 하강 국면으로 봅니다. ISM 재고·신규주문 해석을 한국 통계로 옮긴 것입니다.</p>
+      </div>
+      <div class="kd-card" id="t-lee-ri">
+        <div class="kd-label">② 금리·물가: 대출금리 6개월 변화와 美 소비자물가</div>
+        <div class="kd-val"><span data-draw="num2s" data-source="lee_latest" data-field="rate6" data-row="0">—</span><span class="kd-unit">%p</span> · <span data-draw="num1" data-source="lee_latest" data-field="cpi" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="leePill" data-source="lee_latest" data-field="ri_label" data-sig="ri_sig">—</span>
+        <p class="kd-since" data-draw="sinceTxt" data-source="lee_latest" data-field="ri_since_txt">—</p>
+        <p class="kd-rule">美 물가가 <b data-draw="const" data-k="leeCpi">—</b>%를 넘으면 연준이 금리로 경기를 받쳐 주기 어렵다고 봅니다. 금리가 6개월 사이 +<b data-draw="const" data-k="leeRate">—</b>%p 이상 오르면서 물가도 3%를 넘으면 그 자체로 0%입니다. 그가 보는 주거비 제외 근원물가는 KOSIS에 없어 미국 전체 소비자물가로 대신했습니다. 이 단계에서는 은행 대기업 대출금리를 쓰고, 美 10년물은 ③에서 씁니다(10년물로 바꿔도 결과가 비슷했습니다). 유가로 오른 물가는 그가 "되돌릴 수 있다"고 본 부분이라 전체 물가가 실제보다 위험을 크게 보일 수 있습니다.</p>
+      </div>
+    </div>
+    <div class="kd-tiles">
+      <div class="kd-card" id="t-lee-re">
+        <div class="kd-label">③ 10% 조정 재진입: KOSPI 12개월 고점 대비</div>
+        <div class="kd-val"><span data-draw="num1s" data-source="lee_latest" data-field="dd" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="leePill" data-source="lee_latest" data-field="re_label" data-sig="re_sig">—</span>
+        <p class="kd-since" data-draw="sinceTxt" data-source="lee_latest" data-field="re_since_txt">—</p>
+        <p class="kd-rule">−10% 이하로 빠지면 매수 기회로 보고 100%로 되돌립니다. 아래 외통수 조건이 켜져 있으면 되돌리지 않습니다.</p>
+      </div>
+      <div class="kd-card" id="t-lee-nw">
+        <div class="kd-label">④ 외통수 방향: 美 10년물(<span data-draw="text" data-source="lee_latest" data-field="data_month" data-row="0">—</span>)과 6개월 변화</div>
+        <div class="kd-val"><span data-draw="num2" data-source="lee_latest" data-field="y" data-row="0">—</span><span class="kd-unit">%</span> · <span data-draw="num2s" data-source="lee_latest" data-field="y6" data-row="0">—</span><span class="kd-unit">%p</span></div>
+        <span class="kd-pill" data-draw="leePill" data-source="lee_latest" data-field="nw_label" data-sig="nw_sig">—</span>
+        <p class="kd-since" data-draw="sinceTxt" data-source="lee_latest" data-field="nw_since_txt">—</p>
+        <p class="kd-rule">美 물가 3% 초과와 10년물 6개월 상승이 겹치면 조정이 와도 사지 않습니다. 그는 10년물이 5.0~5.3%를 추세적으로 넘으면 "되돌릴 수 없다"고 했습니다. <span data-draw="text" data-source="lee_latest" data-field="month" data-row="0">—</span> 10년물은 <b data-draw="num2" data-source="lee_latest" data-field="y_now" data-row="0">—</b>%로, 다음 달 판정에 반영됩니다.</p>
+      </div>
+    </div>
+    <div class="kd-card" id="c-lee">
+      <h3>KOSPI와 이은택 기준 비중 변경</h3>
+      <p class="kd-note">빨간 음영은 주식 0%, 회색 음영은 50%였던 달입니다. ▲는 비중 확대, ▼는 비중 축소입니다. 거시 지표는 발표 시차를 고려해 한 달 전 값을 씁니다. ▲▼에 마우스를 올리면 신호 이유가 나옵니다. 로그 눈금입니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-mk buy"></i>비중 확대</span><span><i class="kd-mk sell"></i>비중 축소</span><span><i class="kd-sw box" data-tone="muted"></i>주식 50%</span><span><i class="kd-sw box" data-tone="bad"></i>주식 0%</span></div>
+      <div class="kd-chart tall" data-draw="chLee" data-source="lee_check"></div>
+    </div>
+    <div class="kd-card" id="c-lee-ind">
+      <h3>두 신호의 추이와 경고 시점</h3>
+      <p class="kd-note">재고율 전년 대비 변화(p)와 美 소비자물가(%)입니다. 점선은 기준선 0과 3%입니다. 번호 표시는 위 ①②④ 칸의 경고가 새로 켜진 달이고(금 = ②의 금리 상승 + 물가 3% 동시 경고), 위에서 내려오는 빨간 점선(▼)은 그 결과 주식 비중을 줄인 달입니다. 빨간 음영은 주식 0%, 회색 음영은 50%였던 달입니다. 날짜는 판정이 반영된 달(지표 발표 한 달 뒤)입니다. 마우스를 올리면 그 달에 켜져 있던 경고가 나옵니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="2"></i>재고율 전년비(p)</span><span><i class="kd-sw" data-c="4"></i>美 소비자물가(%)</span><span><i class="kd-ev" style="background:var(--color-bad)">1</i>재고 쌓이기 시작</span><span><i class="kd-ev" style="background:var(--color-warn, #b26b00)">2</i>물가 3% 돌파</span><span><i class="kd-ev" style="background:var(--color-bad)">금</i>금리↑ + 물가 3%↑</span><span><i class="kd-ev" style="background:#7a3e9d">4</i>외통수(물가 3%↑ + 10년물↑)</span><span><i class="kd-mk sell"></i>비중 축소</span></div>
+      <div class="kd-chart xtall" data-draw="chLeeInd" data-source="lee_check"></div>
+      <p class="kd-note">아래는 같은 시간축의 KOSPI 월말 지수(로그 눈금)입니다. 번호는 위 차트와 같은 달에 찍었고, 위쪽 글씨는 경고가 켜진 날짜(빨강 ▼은 그 달 비중 축소)와 그 달 말 KOSPI, 아래쪽 초록 글씨(▲)는 비중 확대 날짜와 KOSPI입니다. 날짜는 판정이 반영된 달입니다.</p>
+      <div class="kd-chart tall" data-draw="chLeeIndK" data-source="lee_check"></div>
+      <details class="kd-details">
+        <summary>경고·비중 변경 일지 (날짜와 그날 KOSPI)</summary>
+        <div class="kd-tablewrap">
+          <table data-source="lee_check" data-row-key="month">
+            <thead><tr><th>날짜(반영 달)</th><th>KOSPI(월말)</th><th>새로 켜진 경고</th><th>비중</th><th>이후 6개월 KOSPI(%)</th></tr></thead>
+            <tbody data-draw="leeLogRows" data-source="lee_check"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+    <div class="kd-grid">
+      <div class="kd-card" id="c-lee-eq">
+        <h3>누적 배수: 이은택 기준 vs 지속 보유</h3>
+        <p class="kd-note">2006년 1월 1을 기준으로 한 누적 배수입니다. 각 판정 뒤 6개월 KOSPI 평균 등락률은 100%일 때 <b data-draw="num1s" data-source="lee_latest" data-field="off_avg" data-row="0">—</b>%(<b data-draw="num0" data-source="lee_latest" data-field="off_n" data-row="0">—</b>개월), 50%일 때 <b data-draw="num1s" data-source="lee_latest" data-field="half_avg" data-row="0">—</b>%(<b data-draw="num0" data-source="lee_latest" data-field="half_n" data-row="0">—</b>개월), 0%일 때 <b data-draw="num1s" data-source="lee_latest" data-field="on_avg" data-row="0">—</b>%(<b data-draw="num0" data-source="lee_latest" data-field="on_n" data-row="0">—</b>개월)였습니다.</p>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="6"></i>이은택 기준</span><span><i class="kd-sw" data-tone="muted"></i>지속 보유</span></div>
+        <div class="kd-chart tall" data-draw="chLeeEq" data-source="lee_check"></div>
+      </div>
+    </div>
+    <div class="kd-card" id="c-lee-tests">
+      <h3>그의 지표를 하나씩 검증한 결과</h3>
+      <p class="kd-note">각 지표가 켜지면 현금(연 2.5%), 꺼지면 KOSPI 보유로 바꿔 계산했습니다. 거시 지표는 발표 시차 때문에 한 달 늦춰 썼습니다. "두 구간 모두 우위"는 2006~2015년과 2016년 이후를 따로 봐도 지속 보유보다 연평균 수익률이 높았다는 뜻입니다. 기준값은 몇 가지를 비교해 정했으므로 과거에 맞춘 면이 있습니다.</p>
+      <div class="kd-tablewrap">
+        <table data-source="lee_tests" data-row-key="id">
+          <thead><tr><th data-field="name">규칙 (켜지면 현금)</th><th data-field="src">그의 글</th><th data-field="cagr">연평균(%)</th><th data-field="mdd">최대낙폭(%)</th><th data-field="cagr1">2006~15(%)</th><th data-field="cagr2">2016~(%)</th><th data-field="cash">평균 현금 비중(%)</th><th data-field="beats">판정</th></tr></thead>
+          <tbody data-draw="leeTestRows" data-source="lee_tests"></tbody>
+        </table>
+      </div>
+      <p class="kd-note">그가 가장 중시하는 실적 추정치(12개월 선행 EPS)와 반도체 이익률, 쏠림 지표는 KOSIS에 없어 검증하지 못했습니다. 이격도 과열은 그의 말대로 고점 신호로는 쓸모가 없었습니다(월말 10개월선 기준). 그가 쓰는 50일선 이격도 130%는 일별 지수가 필요해 이 대시보드의 월별 데이터로는 재현하지 못했습니다. 10년물 5% 수준만으로 파는 규칙(L11)은 2006년처럼 강세장 중에도 5%를 넘은 적이 있어 보유보다 못했습니다.</p>
+    </div>
+    <div class="kd-card">
+      <h3>읽은 자료</h3>
+      <div class="kd-tablewrap">
+        <table>
+          <thead><tr><th>날짜</th><th>자료</th><th>핵심</th></tr></thead>
+          <tbody>
+            <tr><td class="n">2026.06.29</td><td><a href="https://v.daum.net/v/20260629062018175" target="_blank" rel="noopener">한경비즈니스, 코스피 1만 시대</a></td><td>랠리 후반부일수록 상승 탄력과 함께 시장이 더 예민해짐.</td></tr>
+            <tr><td class="n">2026.05.25</td><td><a href="https://magazine.hankyung.com/business/article/202605210942b" target="_blank" rel="noopener">한경비즈니스, 강세장 종료 신호</a></td><td>50일선 이격도 130%(5/14 131%) 뒤 1~3주 내 조정, 50일선 부근 분할 매수. 120년간 버블 붕괴 3번 모두 금리 상승. 유가 임계점 WTI 120달러. 3~6개월 내 붕괴 가능성 희박.</td></tr>
+            <tr><td class="n">2026.05.14</td><td><a href="https://kbthink.com/securities-view.html?docId=20260513162711583K" target="_blank" rel="noopener">KB 주식전략, 코스피 10,500</a></td><td>목표 7,500 → 10,500. 2026년 코스피 영업이익 919조원(3배). 추정치 상향이 지수보다 빨라 밸류 부담 완화.</td></tr>
+            <tr><td class="n">2026.08.18</td><td><a href="https://www.etoday.co.kr/news/view/2615449" target="_blank" rel="noopener">이투데이, 하반기 전략 '중력의 법칙'</a></td><td>금리는 중력. 근원물가(주거비 제외) 3% 초과와 美 10년물 5.0~5.3% 돌파가 겹치면 "외통수". 붕괴 신호 전까지 강세장 유효.</td></tr>
+            <tr><td class="n">2026.08.05</td><td><a href="https://www.hankyung.com/article/202608055683i" target="_blank" rel="noopener">한국경제 인터뷰</a></td><td>AI 버블 후반부, W자 바닥. ISM 제조업지수를 가장 중시, 반도체 이익률 추적. 추세적 금리 상승이 강세장 붕괴의 가장 큰 원인.</td></tr>
+            <tr><td class="n">2026.06.03</td><td><a href="https://www.economicsignal.co.kr/news/articleView.html?idxno=631" target="_blank" rel="noopener">경제시그널</a></td><td>10년물 5%와 근원물가 3% 재돌파가 분기점. 쏠림이 깨지는 순간이 붕괴의 시작.</td></tr>
+            <tr><td class="n">2026.05.14</td><td><a href="https://news.bizwatch.co.kr/article/market/2026/05/14/0002" target="_blank" rel="noopener">비즈워치</a></td><td>목표 10,500. 실적 전망 상향이 지수보다 빠름. 경기 사이클 붕괴나 금리 급등이 있어야 랠리가 멈춤.</td></tr>
+            <tr><td class="n">2025.11.09</td><td><a href="https://v.daum.net/v/20251109172213985" target="_blank" rel="noopener">서울경제 인터뷰</a></td><td>10% 이상 조정은 보통 연 1회, 강세장 본격화 땐 연 2회. 경기 사이클이 안 끝났으면 큰 조정은 매수 기회. 조정 때 이익 증가 속도를 봄. 2026년 목표 5,000.</td></tr>
+            <tr><td class="n">2025.10.30</td><td><a href="https://kr.investing.com/news/stock-market-news/article-93CH-1690724" target="_blank" rel="noopener">인베스팅닷컴</a></td><td>2026년 5,000 전망. EPS와 PER 동반 상승, 재고 확충 사이클, ISM 56~58.</td></tr>
+            <tr><td class="n">2025.01.06</td><td><a href="https://www.econovill.com/news/articleView.html?idxno=679180" target="_blank" rel="noopener">이코노믹리뷰</a></td><td>연준 인하 후 ISM 급등 가능성. 1999년처럼 급등 뒤 물가 3.8%에서 버블 붕괴.</td></tr>
+            <tr><td class="n">2024.07.09</td><td><a href="https://www.valley.town/space/@timocy/articles/668ceee5192e9fd6533235a7" target="_blank" rel="noopener">블로그 요약 (이그전 주간)</a></td><td>실업률 상승·소비 둔화가 침체로 갈 가능성 낮음. 침체 우려 → 금리 하락 → P/E 상승 패턴. 투자 사이클은 꺾이지 않음.</td></tr>
+            <tr><td class="n">2023.05.26</td><td><a href="https://rdata.kbsec.com/pdf_data/20230526141715480K.pdf" target="_blank" rel="noopener">KB 2023 하반기 전망</a></td><td>키친 사이클(40개월), 2021.7 고점 = 제조업 고점. EPS 반등 → 실적장세. 인플레 시대엔 금리 하락이 주가 상승.</td></tr>
+            <tr><td class="n">2023.02.28</td><td><a href="https://rdata.kbsec.com/pdf_data/20230228171556277K.pdf" target="_blank" rel="noopener">KB 3월 전략</a></td><td>12개월 선행 EPS 반등이 추세 상승의 출발. 고물가 시대엔 고용보다 금리가 시장을 설명. P/E 13배 저항.</td></tr>
+            <tr><td class="n">2022.10.31</td><td><a href="https://rdata.kbsec.com/pdf_data/20221031161537130K.pdf" target="_blank" rel="noopener">KB 11월 전략</a></td><td>실적이 우려보다 견조하면 과매도 뒤 반등. 반등 초기엔 낙폭과대부터.</td></tr>
+            <tr><td class="n">2020.11.04</td><td><a href="https://edaily.co.kr/News/Read?mediaCodeNo=257&amp;newsId=01531766625962440" target="_blank" rel="noopener">이데일리</a></td><td>ISM 신규주문 67.9, 고객 재고 10년래 최저 → 강력한 재고 축적 사이클.</td></tr>
+            <tr><td class="n">2020.05.22</td><td><a href="https://rdata.kbsec.com/pdf_data/20200522105429683K.pdf" target="_blank" rel="noopener">KB 주식전략</a></td><td>침체 바닥은 이익 하향 + 밸류 급등. 실업률 고점 뒤 장기 랠리. 부정적 뉴스 심리 최고치 = 주가 저점.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="kd-note">네이버 블로그(egzion)는 이 환경에서 접속이 막혀, 다른 블로그 요약과 기사로 보강했습니다. 2026년 하반기 전략 리포트 요약(밸리타운)은 유료라 제목과 "강세장 뷰 유지"만 확인했습니다.</p>
+    </div>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-lee40">
+    <h2 class="kd-h2" id="h-lee40">이은택 2027 전망 반영: 인플레이션 "외통수" 경보와 40년 검증</h2>
+    <p class="kd-sub">KB증권 「Gravity Rules」(2026.05.29), 「Gravity's Rabbit Hole」(2026.11.10)과 11월 27일 KBS 라디오 방송을 읽고, 그가 말한 판단 기준을 1960년 이후 공개 통계로 재현했습니다. 핵심은 하나입니다. 조정은 늘 오지만, 연준이 물가 때문에 피벗(긴축 중단·인하)을 못 할 때만 조정이 붕괴로 커진다는 것입니다.</p>
+    <p class="kd-take" id="l40-take">1985년 이후 미국 지수(S&amp;P 500·나스닥) 조정 중 시작 때 美 물가가 3% 이상이던 <b data-draw="num0" data-source="m40_sum" data-field="us_hi_n" data-row="0">—</b>번은 <b data-draw="num0" data-source="m40_sum" data-field="us_hi_c" data-row="0">—</b>번(<b data-draw="num0" data-source="m40_sum" data-field="us_hi_p" data-row="0">—</b>%)이 −30% 넘는 붕괴로 커졌고, 3% 미만이던 <b data-draw="num0" data-source="m40_sum" data-field="us_lo_n" data-row="0">—</b>번은 <b data-draw="num0" data-source="m40_sum" data-field="us_lo_c" data-row="0">—</b>번(<b data-draw="num0" data-source="m40_sum" data-field="us_lo_p" data-row="0">—</b>%)만 그랬습니다. KOSPI는 3% 이상일 때 <b data-draw="num0" data-source="m40_sum" data-field="kr_hi_p" data-row="0">—</b>%, 3% 미만일 때 <b data-draw="num0" data-source="m40_sum" data-field="kr_lo_p" data-row="0">—</b>%였습니다. 1997년 외환위기, 2002년, 2018년처럼 한국 자체 요인의 하락은 美 물가 경보로 잡히지 않으므로, KOSPI에는 기존 재고 사이클 판정과 함께 씁니다.</p>
+    <div class="kd-card" id="c-lee40-compare">
+      <h3>방송과 보고서 비교: 무엇이 같고 무엇이 새로 나왔나</h3>
+      <ul class="kd-list">
+        <li><b>같은 결론.</b> 두 자료 모두 "남은 마지막 퍼즐은 인플레이션"이고, 물가는 단기(1개월) 신중, 중기(3~5개월) 낙관, 장기(6~12개월) 의심으로 봅니다. 증시는 중기 반등 뒤 2027년 하반기에 "절망"을 만날 수 있다고 합니다.</li>
+        <li><b>방송에서 더 구체적으로 말한 것 ① 피벗 가능 여부.</b> 1990년 이후 나스닥이 30~50% 폭락한 네 번은 모두 물가가 연준 목표(2%)의 두 배 안팎이라 피벗을 못 했고, 20~30%에서 멈춘 경우는 물가가 1~2%대라 연준이 시장을 살렸다고 했습니다. 아래 산점도와 변곡점 표가 이 주장을 1985년 이후 데이터로 검증합니다.</li>
+        <li><b>② 사이렌.</b> 물가가 예상보다 높게 나와 긴축 확률(1년물)은 뛰는데 10년물이 오히려 고점에서 떨어지면, 시장이 "수요가 꺾일 때까지 긴축"을 받아들였다는 뜻이라 "팔고 도망가는 게 정석"이라고 했습니다. 2000년 1~3월과 2026년 10월(10년물 5.3% → 4.8~4.9%)을 예로 들었습니다.</li>
+        <li><b>③ 경계 해제 조건.</b> 반도체 가격이 美 IT 물가에 2~3개월 뒤 반영되므로, 12월 물가(1월 발표)부터 안정되면 경계를 꺼도 된다고 했습니다. 물가의 높고 낮음은 절대 수준보다 컨센서스 대비로 판단합니다.</li>
+        <li><b>보고서에만 있는 것.</b> 해상 운임(탱커 병목) 해소, 반도체 채찍효과와 P/E 3배 논리, 한국 장기채와 우량 크레딧 7%, 유로존·서울 부동산 경계. 「Gravity Rules」는 버블 붕괴 신호로 "10년물 5.0~5.3% 돌파(10~20년래 고점) + 주거비 제외 근원 끈적한 물가 3% 중반"을 제시했습니다.</li>
+      </ul>
+      <p class="kd-note">방송 자막은 자동 받아쓰기라 일부 단어가 틀려 있습니다(예: "신물 금리" = 10년물 금리). 보고서의 블룸버그 컨센서스·BPI, LSEG 12개월 선행 EPS, 실러 CAPE, AI 회사채 금리·CDS는 공개 출처가 없어 넣지 못했고, 공개 통계로 같은 뜻을 재현할 수 있는 것만 썼습니다.</p>
+    </div>
+    <div class="kd-card">
+      <h3>정교화한 판단 규칙</h3>
+      <ul class="kd-list">
+        <li><b>피벗 여력(美 소비자물가 전년비).</b> 2.5% 미만 여유, 3.5% 미만 제한, 3.5% 이상 불가. 방송의 "목표의 두 배"를 월간 데이터로 검증해 정한 선입니다.</li>
+        <li><b>추세적 긴축.</b> 연준 기준금리가 6개월 사이 0.2%p 넘게 올랐거나, 美 10년물·2년물이 직전 5년 최고치를 넘었을 때(「Gravity Rules」의 "역사적 고점 돌파").</li>
+        <li><b>사이렌.</b> 물가 3% 이상에서 1년물이 3개월 새 0.15%p 이상 오르는데 10년물은 6개월 고점보다 0.15%p 이상 내렸을 때. 금리는 그달 월평균, 물가는 가장 최근 발표치를 씁니다.</li>
+        <li><b>경보 단계.</b> 피벗 불가 + (긴축 또는 사이렌) → 주식 0%. 물가 3% 이상이거나 사이렌 → 50%. 그 밖엔 100%.</li>
+        <li><b>기존 이은택 기준과 합치기(T4).</b> 경보가 0%면 재고 사이클과 상관없이 0%. 그리고 기존의 "10% 조정이면 매수" 재진입은 경보가 100%일 때, 즉 연준이 피벗할 수 있을 때만 합니다. 2008년 1~7월, 2011년 8~12월, 2021년 11월·2022년 1월의 물타기가 이 조건으로 걸러졌습니다.</li>
+      </ul>
+    </div>
+    <div class="kd-tiles">
+      <div class="kd-card" id="t-l40-state">
+        <div class="kd-label">외통수 경보 (<span data-draw="text" data-source="m40_latest" data-field="month" data-row="0">—</span> 금리 기준)</div>
+        <div class="kd-val"><span class="kd-pill" data-draw="m40Pill" data-source="m40_latest" data-field="state" data-sig="state_sig">—</span></div>
+        <p class="kd-since" data-draw="sinceTxt" data-source="m40_latest" data-field="v2_since">—</p>
+        <p class="kd-since" data-draw="sinceTxt" data-source="m40_latest" data-field="sig_last">—</p>
+        <div class="kd-label">정교화 규칙(T4) KOSPI 비중 (<span data-draw="text" data-source="m40_latest" data-field="t4_month" data-row="0">—</span>)</div>
+        <div class="kd-val"><span class="kd-pill" data-draw="m40Pill" data-source="m40_latest" data-field="t4" data-sig="t4_sig">—</span></div>
+        <p class="kd-since" data-draw="sinceTxt" data-source="m40_latest" data-field="t4_last">—</p>
+      </div>
+      <div class="kd-card" id="t-l40-room">
+        <div class="kd-label">① 피벗 여력: 美 소비자물가 (<span data-draw="text" data-source="m40_latest" data-field="cpi_m" data-row="0">—</span>)</div>
+        <div class="kd-val"><span data-draw="num1" data-source="m40_latest" data-field="cpi" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="m40Pill" data-source="m40_latest" data-field="room" data-sig="room_sig">—</span>
+        <p class="kd-rule">근원 <b data-draw="num1" data-source="m40_latest" data-field="core" data-row="0">—</b>%, 주거비 제외 끈적한 물가 <b data-draw="num1" data-source="m40_latest" data-field="sx" data-row="0">—</b>%(애틀랜타 연은). 보고서의 위험선은 끈적한 근원물가 3% 중반입니다.</p>
+      </div>
+      <div class="kd-card" id="t-l40-rate">
+        <div class="kd-label">② 추세적 긴축: 기준금리 · 美 10년물</div>
+        <div class="kd-val"><span data-draw="num2" data-source="m40_latest" data-field="ff" data-row="0">—</span><span class="kd-unit">%</span> · <span data-draw="num2" data-source="m40_latest" data-field="y10" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <span class="kd-pill" data-draw="m40Pill" data-source="m40_latest" data-field="rate_label" data-sig="rate_sig">—</span>
+        <p class="kd-since" data-draw="sinceTxt" data-source="m40_latest" data-field="rate_since">—</p>
+      </div>
+      <div class="kd-card" id="t-l40-sir">
+        <div class="kd-label">③ 사이렌: 1년물 3개월 변화 · 10년물 6개월 고점 대비</div>
+        <div class="kd-val"><span data-draw="num2s" data-source="m40_latest" data-field="y1_3" data-row="0">—</span><span class="kd-unit">%p</span> · <span data-draw="num2s" data-source="m40_latest" data-field="y10off" data-row="0">—</span><span class="kd-unit">%p</span></div>
+        <span class="kd-pill" data-draw="m40Pill" data-source="m40_latest" data-field="sir_label" data-sig="sir_sig">—</span>
+        <p class="kd-since" data-draw="sinceTxt" data-source="m40_latest" data-field="sir_since">—</p>
+      </div>
+      <div class="kd-card" id="t-l40-cli">
+        <div class="kd-label">④ 호황이 물가를 낳는다: 美 경기선행지수 (<span data-draw="text" data-source="m40_latest" data-field="cli_m" data-row="0">—</span>)</div>
+        <div class="kd-val"><span data-draw="num2" data-source="m40_latest" data-field="cli" data-row="0">—</span> · <span data-draw="num2s" data-source="m40_latest" data-field="cli6" data-row="0">—</span><span class="kd-unit">6개월</span></div>
+        <span class="kd-pill" data-draw="m40Pill" data-source="m40_latest" data-field="cli_label" data-sig="cli_sig">—</span>
+        <p class="kd-rule">1960년 이후 경기선행지수 수준은 9개월 뒤 물가 상승률의 1년 변화와 가장 잘 맞았습니다(상관 0.48). 그의 "장기는 의심"의 근거입니다.</p>
+      </div>
+      <div class="kd-card" id="t-l40-xp">
+        <div class="kd-label">⑤ 수출가격: 한국 수출물가 · DRAM (전년비, <span data-draw="text" data-source="m40_latest" data-field="xp_m" data-row="0">—</span>)</div>
+        <div class="kd-val"><span data-draw="num1s" data-source="m40_latest" data-field="xp" data-row="0">—</span><span class="kd-unit">%</span> · <span data-draw="num0" data-source="m40_latest" data-field="dram" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <p class="kd-rule">반도체 수출가격은 2~3개월 뒤 美 PC·소프트웨어 물가로 넘어간다고 봅니다. DRAM 가격 상승률이 꺾여야 美 근원물가가 내려오고 "경계 해제"가 가능합니다.</p>
+      </div>
+    </div>
+    <div class="kd-range" data-l40 role="group" aria-label="차트 기간">
+      <button type="button" data-from="1960-01" aria-pressed="true">1960년~</button>
+      <button type="button" data-from="1985-01" aria-pressed="false">1985년~</button>
+      <button type="button" data-from="2000-01" aria-pressed="false">2000년~</button>
+      <button type="button" data-from="2015-01" aria-pressed="false">2015년~</button>
+    </div>
+    <div class="kd-card" id="c-l40-spx">
+      <h3>S&amp;P 500 (1960~)과 외통수 경보, 고점·저점</h3>
+      <p class="kd-note">빨간 음영은 경보 0%, 회색 음영은 50%인 달입니다. 위쪽 빨간 글씨는 <b>매도 시그널</b>(경보가 처음 0%로 떨어짐), 아래쪽 초록 글씨는 <b>매수 시그널</b>(그 뒤 처음 100%로 돌아옴)이고, 날짜는 실행한 달(판정 다음 달 말, 물가 발표 후)이며 숫자는 그 달 말 지수입니다. 속이 빈 △▽는 15% 이상 하락기의 고점(연도)과 저점(낙폭), 주황 점은 사이렌이 울린 달입니다. 로그 눈금입니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>S&amp;P 500 월말</span><span><i class="kd-sw box" data-tone="bad"></i>경보 0%</span><span><i class="kd-sw box" data-tone="muted"></i>경보 50%</span><span><i class="kd-sw" style="background: var(--color-bad); width: 9px; height: 9px; border-radius: 50%"></i>매도 시그널</span><span><i class="kd-sw" style="background: var(--color-ok); width: 9px; height: 9px; border-radius: 50%"></i>매수 시그널</span><span>▽ 고점 · △ 저점</span></div>
+      <div class="kd-chart tall" data-draw="c40Spx" data-source="m40 m40_eps m40_sig"></div>
+    </div>
+    <div class="kd-card" id="c-l40-kospi">
+      <h3>KOSPI (1981~)와 같은 경보</h3>
+      <p class="kd-note">매도·매수 시그널은 美 물가·금리로 정하므로 S&amp;P 500과 같은 달이고, 숫자는 그 달 말 KOSPI입니다. KOSPI는 20% 이상 하락기를 표시했습니다. 1996년 이전은 OECD 한국 주가지수를 KOSPI 수준으로 환산했습니다. 한국 고유 위기(1997년 외환위기 등)는 美 물가·금리 경보로 잡히지 않습니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI 월말</span><span><i class="kd-sw box" data-tone="bad"></i>경보 0%</span><span><i class="kd-sw box" data-tone="muted"></i>경보 50%</span><span><i class="kd-sw" style="background: var(--color-bad); width: 9px; height: 9px; border-radius: 50%"></i>매도 시그널</span><span><i class="kd-sw" style="background: var(--color-ok); width: 9px; height: 9px; border-radius: 50%"></i>매수 시그널</span><span>▽ 고점 · △ 저점</span></div>
+      <div class="kd-chart tall" data-draw="c40Kospi" data-source="m40 m40_eps m40_sig"></div>
+    </div>
+    <div class="kd-card" id="c-l40-sig">
+      <h3>매도·매수 시그널 일지: 날짜와 그날 지수</h3>
+      <p class="kd-note">경보가 처음 0%로 떨어진 달이 매도, 그 뒤 처음 100%로 돌아온 달이 매수입니다(50% 단계를 오가는 것은 제외). 판정 달의 美 물가는 다음 달 중순에 발표되므로 실행은 판정 다음 달 말 종가로 잡았고, 지수는 그 종가입니다. "다음 신호까지"는 실행 종가에서 다음 반대 신호의 실행 종가(마지막 신호는 최신 값)까지의 변화로, 초록은 적중(매도 뒤 하락·매수 뒤 상승), 빨강은 빗나감입니다. "그 사이 최대 하락"은 실행 종가 대비 다음 신호 전까지의 가장 낮은 월말 값으로, 매도 뒤라면 피한 하락, 매수 뒤라면 견뎌야 했던 하락입니다. 1981년 이전 KOSPI는 없습니다.</p>
+      <div class="kd-tablewrap">
+        <table data-source="m40_sig" data-row-key="id">
+          <thead><tr><th data-field="side_label">신호</th><th data-field="month">판정 달</th><th data-field="exec">실행</th><th data-field="spx">S&amp;P 500</th><th data-field="kospi">KOSPI</th><th data-field="why">근거</th><th data-field="spx_chg">다음 신호까지 S&amp;P(%)</th><th data-field="spx_low">그 사이 S&amp;P 최대 하락(%)</th><th data-field="kospi_chg">다음 신호까지 KOSPI(%)</th><th data-field="kospi_low">그 사이 KOSPI 최대 하락(%)</th><th>결과</th></tr></thead>
+          <tbody data-draw="t40Sig" data-source="m40_sig"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="kd-card" id="c-l40-pivot">
+      <h3>조정이 시작될 때 물가가 높으면 붕괴로 커졌다</h3>
+      <p class="kd-note">점 하나가 1985년 이후 한 번의 조정입니다(S&amp;P 500 10%, 나스닥·KOSPI 15% 이상). 가로축은 조정이 시작된 달 직전에 발표된 美 소비자물가, 세로축은 결국 내려간 최종 낙폭입니다. 테두리가 진한 점은 6개월 안에 연준이 금리를 내린 경우이고, 숫자는 고점 연도입니다. 붉은 바탕은 물가 3% 이상입니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>S&amp;P 500</span><span><i class="kd-sw" data-c="2"></i>나스닥</span><span><i class="kd-sw" data-c="1"></i>KOSPI</span></div>
+      <div class="kd-chart tall" data-draw="c40Pivot" data-source="m40_pivot"></div>
+    </div>
+    <div class="kd-card" id="c-l40-eps">
+      <h3>변곡점마다 신호가 작동했나</h3>
+      <p class="kd-note">"고점 전 경보"는 고점 전 12개월 동안 경보가 가장 높았던 단계와 처음 켜진 시점입니다. "가설"은 지수가 고점에서 10% 빠진 달 직전에 발표된 물가가 3% 이상이면 −30% 이상 붕괴, 3% 미만이면 조정에 그친다는 방송의 주장과 맞았는지입니다. "금리 인하"는 고점 3개월 전부터 저점 사이 연준이 6개월 기준 0.25%p 이상 내린 첫 달입니다.</p>
+      <div class="kd-tablewrap">
+        <table data-source="m40_eps" data-row-key="id">
+          <thead><tr><th data-field="idx">지수</th><th data-field="peak">고점</th><th data-field="trough">저점</th><th data-field="dd">낙폭(%)</th><th data-field="cpi_pk">고점 美 물가(%)</th><th data-field="cpi_hit">10% 하락 때 美 물가(%)</th><th data-field="ff6_pk">기준금리 6개월(%p)</th><th data-field="hi_pre">금리 5년 고점</th><th data-field="sir_near">사이렌(±6개월)</th><th data-field="verdict">고점 전 경보</th><th data-field="crash">결과</th><th data-field="fit">가설</th><th data-field="cut">금리 인하</th><th data-field="cpi_tr">저점 美 물가(%)</th></tr></thead>
+          <tbody data-draw="t40Eps" data-source="m40_eps"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="kd-card" id="c-l40-cpi">
+      <h3>물가: 美 소비자물가·근원·주거비 제외 끈적한 물가</h3>
+      <p class="kd-note">점선은 2%, 3%, 3.5%입니다. 세로 점선은 S&amp;P 500이 20% 이상 빠진 고점, 회색 음영은 美 경기침체(NBER)입니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>소비자물가</span><span><i class="kd-sw" data-c="1"></i>근원물가</span><span><i class="kd-sw" data-c="3"></i>주거비 제외 끈적한 물가</span></div>
+      <div class="kd-chart tall" data-draw="c40Cpi" data-source="m40 m40_eps"></div>
+    </div>
+    <div class="kd-card" id="c-l40-rate">
+      <h3>금리: 기준금리와 美 1·2·10년물</h3>
+      <p class="kd-note">빨간 점은 10년물이 직전 5년 최고치를 넘은 달, 주황 점(1년물 위)은 사이렌입니다. 세로 점선은 S&amp;P 500 20% 하락기의 고점입니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="4"></i>기준금리</span><span><i class="kd-sw" data-c="2"></i>1년물</span><span><i class="kd-sw" data-c="1"></i>2년물</span><span><i class="kd-sw" data-c="0"></i>10년물</span></div>
+      <div class="kd-chart tall" data-draw="c40Rate" data-source="m40 m40_eps"></div>
+    </div>
+    <div class="kd-card" id="c-l40-cli">
+      <h3>경기선행지수가 9개월 뒤 물가를 끌어올린다</h3>
+      <p class="kd-note">OECD 美 경기선행지수(100 = 장기 추세)를 9개월 앞당겨 그렸습니다. 선행지수가 100 위에 있으면 9개월쯤 뒤 물가 상승률이 1년 전보다 높아지는 경향이 있습니다. 보고서 그림 36을 재현한 것입니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="2"></i>경기선행지수 − 100 (9개월 전)</span><span><i class="kd-sw" data-c="0"></i>물가 상승률 1년 변화(%p)</span></div>
+      <div class="kd-chart tall" data-draw="c40Cli" data-source="m40"></div>
+    </div>
+    <div class="kd-card" id="c-l40-kr">
+      <h3>수출가격: 한국 수출물가와 한·미 소비자물가</h3>
+      <p class="kd-note">한국은행 수출물가지수(달러 기준, 1971~) 전년비입니다. 세계 교역 가격의 온도계라 美 물가보다 먼저 움직이는 경우가 많습니다. 축은 −30~60%로 잘랐습니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>수출물가 전년비</span><span><i class="kd-sw" data-c="1"></i>한국 소비자물가</span><span><i class="kd-sw" data-c="4"></i>美 소비자물가</span></div>
+      <div class="kd-chart tall" data-draw="c40Kr" data-source="m40"></div>
+    </div>
+    <div class="kd-card" id="c-l40-dram">
+      <h3>반도체: DRAM·전자기기 수출가격</h3>
+      <p class="kd-note">보고서 그림 34·35의 "한국 반도체 수출가격 → 美 PC·소프트웨어 물가" 연결고리의 앞쪽입니다(1991~). 축은 −80~200%로 잘랐습니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="3"></i>DRAM</span><span><i class="kd-sw" data-c="0"></i>컴퓨터·전자·광학기기</span></div>
+      <div class="kd-chart tall" data-draw="c40Dram" data-source="m40"></div>
+    </div>
+    <div class="kd-card" id="c-l40-t4">
+      <h3>정교화 규칙(T4) KOSPI 비중 (2006~)</h3>
+      <p class="kd-note">빨간 음영은 주식 0%, 회색 음영은 50%입니다. 아래 초록 글씨는 비중 확대, 위 빨간 글씨는 축소 시그널로, 날짜와 그 달 말 KOSPI, 바뀐 비중을 적었습니다. 마우스를 올리면 이유가 나옵니다.</p>
+      <div class="kd-chart tall" data-draw="c40T4" data-source="lee_v2"></div>
+    </div>
+    <div class="kd-card" id="c-l40-bt">
+      <h3>규칙의 과거 성과</h3>
+      <p class="kd-note">현금 연 2.5%, 거래비용 0.1%, 배당 제외 가격지수 기준입니다. 외통수 경보만 쓰는 규칙은 지표를 두 달 늦춰 반영했습니다. 기준값(3%, 3.5%, 0.15%p)은 몇 가지를 비교해 고른 것이라 과거 성과는 실제보다 좋게 보일 수 있습니다.</p>
+      <div class="kd-tablewrap">
+        <table data-source="m40_bt" data-row-key="id">
+          <thead><tr><th data-field="idx">지수</th><th data-field="period">기간</th><th data-field="rule">규칙</th><th data-field="cagr">연평균(%)</th><th data-field="mdd">최대낙폭(%)</th><th data-field="hold_cagr">보유 연평균(%)</th><th data-field="hold_mdd">보유 최대낙폭(%)</th><th data-field="cash">평균 현금(%)</th><th data-field="trades">변경 횟수</th></tr></thead>
+          <tbody data-draw="t40Bt" data-source="m40_bt"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="kd-note">출처: FRED(美 소비자물가·근원물가, 애틀랜타 연은 끈적한·유연한 물가, 기준금리, 국채 1·2·10년물, NBER 경기침체), OECD(경기선행지수, 한국 주가지수), 한국은행 ECOS(소비자물가, 수출물가지수 총지수·컴퓨터전자광학기기·DRAM), Yahoo Finance(S&amp;P 500·나스닥·KOSPI). 저장소 kospi-data의 GitHub Actions가 매일 06:10에 다시 받습니다.</p>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-kim">
+    <h2 class="kd-h2" id="h-kim">김영익 교수의 최근 발언과 수치</h2>
+    <p class="kd-sub">언론 보도에서 확인한 내용만 옮겼습니다. 대시보드 수치와 기준 시점·데이터 범위가 달라 숫자가 정확히 일치하지는 않습니다(예: 교수의 버핏지수는 코스피만, 이 대시보드는 KRX 전체 시가총액).</p>
+    <div class="kd-card">
+      <div class="kd-tablewrap">
+        <table data-source="kim_views" data-row-key="id">
+          <thead><tr><th data-field="id">번호</th><th data-field="date">발언일</th><th data-field="topic">주제</th><th data-field="view">내용</th><th data-field="source">출처</th></tr></thead>
+          <tbody data-draw="kimRows" data-source="kim_views"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-macro">
+    <div style="display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center;justify-content:space-between">
+      <h2 class="kd-h2" id="h-macro">원자재·환율 20년 추이</h2>
+      <div class="kd-range" data-mx role="group" aria-label="원자재·환율 기간">
+        <button type="button" data-mxr="1" aria-pressed="false">1년</button>
+        <button type="button" data-mxr="5" aria-pressed="false">5년</button>
+        <button type="button" data-mxr="10" aria-pressed="false">10년</button>
+        <button type="button" data-mxr="0" aria-pressed="true">20년</button>
+      </div>
+    </div>
+    <p class="kd-sub">GitHub Actions가 매 거래일 Yahoo Finance에서 근월물 선물·환율 종가를 받아 옵니다(<span data-draw="mxText" data-source="macro_meta" data-field="first" data-row="0">—</span>~<b data-draw="mxText" data-source="macro_meta" data-field="last" data-row="0">—</b>). 원화 교차환율은 원/달러에 유로·위안·엔의 달러 환율을 곱하거나 나눠 계산했습니다.</p>
+    <h3 class="kd-h2" id="h-mx-rel" style="font-size:var(--cds-font-size-body)">상대 성과: 표시 기간 시작 = 100</h3>
+    <div class="kd-grid">
+      <div class="kd-card" id="c-mx-rel-c">
+        <h3>원자재</h3>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>WTI 원유</span><span><i class="kd-sw" data-c="1"></i>브렌트유</span><span><i class="kd-sw" data-c="2"></i>천연가스 (헨리허브)</span><span><i class="kd-sw" data-c="3"></i>금</span><span><i class="kd-sw" data-c="4"></i>은</span><span><i class="kd-sw" data-c="5"></i>구리</span><span><i class="kd-sw" data-c="6"></i>알루미늄</span></div>
+        <div class="kd-chart tall" data-draw="mxRel" data-g="c" data-source="macro"></div>
+        <p class="kd-note">세로축은 로그 눈금입니다. 기간 첫날 값이 없는 품목(알루미늄 등)은 첫 관측일을 100으로 둡니다.</p>
+      </div>
+      <div class="kd-card" id="c-mx-rel-f">
+        <h3>환율</h3>
+        <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>원/달러</span><span><i class="kd-sw" data-c="1"></i>원/유로</span><span><i class="kd-sw" data-c="2"></i>원/위안</span><span><i class="kd-sw" data-c="3"></i>원/100엔</span><span><i class="kd-sw" data-c="4"></i>엔/달러</span></div>
+        <div class="kd-chart tall" data-draw="mxRel" data-g="f" data-source="macro"></div>
+        <p class="kd-note">원/외화는 오르면 원화 약세, 엔/달러는 오르면 엔화 약세입니다.</p>
+      </div>
+    </div>
+    <h3 class="kd-h2" id="h-mx-com" style="font-size:var(--cds-font-size-body)">원자재 가격</h3>
+    <div class="kd-grid">
+      <div class="kd-card" id="c-mx-wti">
+        <h3>WTI 원유 <span class="kd-unit">달러/배럴</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=wti">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="wti" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=wti">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=wti">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=wti">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=wti">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=wti">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=wti">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=wti">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=wti">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=wti">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=wti">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-brent">
+        <h3>브렌트유 <span class="kd-unit">달러/배럴</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=brent">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="brent" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=brent">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=brent">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=brent">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=brent">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=brent">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=brent">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=brent">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=brent">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=brent">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=brent">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-natgas">
+        <h3>천연가스 (헨리허브) <span class="kd-unit">달러/MMBtu</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=natgas">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="natgas" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=natgas">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=natgas">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=natgas">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=natgas">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=natgas">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=natgas">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=natgas">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=natgas">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=natgas">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=natgas">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-gold">
+        <h3>금 <span class="kd-unit">달러/온스</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=gold">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="gold" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=gold">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=gold">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=gold">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=gold">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=gold">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=gold">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=gold">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=gold">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=gold">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=gold">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-silver">
+        <h3>은 <span class="kd-unit">달러/온스</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=silver">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="silver" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=silver">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=silver">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=silver">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=silver">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=silver">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=silver">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=silver">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=silver">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=silver">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=silver">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-copper">
+        <h3>구리 <span class="kd-unit">달러/파운드</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=copper">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="copper" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=copper">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=copper">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=copper">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=copper">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=copper">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=copper">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=copper">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=copper">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=copper">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=copper">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-aluminum">
+        <h3>알루미늄 <span class="kd-unit">달러/톤</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=aluminum">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="aluminum" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=aluminum">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=aluminum">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=aluminum">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=aluminum">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=aluminum">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=aluminum">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=aluminum">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=aluminum">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=aluminum">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=aluminum">—</span>)</p>
+        <p class="kd-note">COMEX 알루미늄 선물은 2020년 전까지 거래가 드물어, 그 이전은 IMF 월평균 가격(LME 기준)입니다.</p>
+      </div>
+    </div>
+    <h3 class="kd-h2" id="h-mx-fx" style="font-size:var(--cds-font-size-body)">환율</h3>
+    <div class="kd-grid">
+      <div class="kd-card" id="c-mx-usdkrw">
+        <h3>원/달러 <span class="kd-unit">원</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=usdkrw">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="usdkrw" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=usdkrw">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=usdkrw">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=usdkrw">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=usdkrw">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=usdkrw">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=usdkrw">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=usdkrw">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=usdkrw">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=usdkrw">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=usdkrw">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-eurkrw">
+        <h3>원/유로 <span class="kd-unit">원</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=eurkrw">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="eurkrw" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=eurkrw">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=eurkrw">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=eurkrw">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=eurkrw">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=eurkrw">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=eurkrw">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=eurkrw">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=eurkrw">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=eurkrw">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=eurkrw">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-cnykrw">
+        <h3>원/위안 <span class="kd-unit">원</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=cnykrw">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="cnykrw" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=cnykrw">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=cnykrw">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=cnykrw">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=cnykrw">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=cnykrw">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=cnykrw">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=cnykrw">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=cnykrw">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=cnykrw">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=cnykrw">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-jpykrw100">
+        <h3>원/100엔 <span class="kd-unit">원</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=jpykrw100">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="jpykrw100" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=jpykrw100">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=jpykrw100">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=jpykrw100">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=jpykrw100">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=jpykrw100">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=jpykrw100">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=jpykrw100">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=jpykrw100">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=jpykrw100">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=jpykrw100">—</span>)</p>
+      </div>
+      <div class="kd-card" id="c-mx-usdjpy">
+        <h3>엔/달러 <span class="kd-unit">엔</span></h3>
+        <div class="kd-val"><span data-draw="mxNum" data-source="macro_latest" data-field="last" data-where="key=usdjpy">—</span></div>
+        <div class="kd-chart" style="min-height:220px" data-draw="mxChart" data-k="usdjpy" data-source="macro"></div>
+        <p class="kd-since"><span data-draw="mxDate" data-source="macro_latest" data-field="date" data-where="key=usdjpy">—</span> · 1개월 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1m" data-where="key=usdjpy">—</b> · 1년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg1y" data-where="key=usdjpy">—</b> · 5년 <b data-draw="mxPct" data-source="macro_latest" data-field="chg5y" data-where="key=usdjpy">—</b> · <span data-draw="mxYear" data-source="macro_latest" data-field="first_date" data-where="key=usdjpy">—</span>년 이후 <b data-draw="mxPct" data-source="macro_latest" data-field="chg_all" data-where="key=usdjpy">—</b></p>
+        <p class="kd-since">기간 최고 <b data-draw="mxNum" data-source="macro_latest" data-field="max" data-where="key=usdjpy">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="max_date" data-where="key=usdjpy">—</span>) · 최저 <b data-draw="mxNum" data-source="macro_latest" data-field="min" data-where="key=usdjpy">—</b> (<span data-draw="mxDate" data-source="macro_latest" data-field="min_date" data-where="key=usdjpy">—</span>)</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-ism">
+    <h2 class="kd-h2" id="h-ism">미국 ISM 제조업·서비스 PMI (20년)</h2>
+    <p class="kd-sub">미국 공급관리협회(ISM)가 매달 첫 영업일(제조업)과 셋째 영업일(서비스)에 내는 구매관리자지수와 구성항목입니다. 50보다 높으면 전달보다 좋아졌다는 응답이 많다는 뜻(확장), 낮으면 위축입니다. 마지막 달은 제조업 <b data-draw="ismMonth" data-source="ism_latest" data-field="m_month" data-row="0">—</b>, 서비스 <b data-draw="ismMonth" data-source="ism_latest" data-field="s_month" data-row="0">—</b>입니다.</p>
+    <div class="kd-tiles">
+      <div class="kd-card" id="t-ism-m">
+        <div class="kd-label">제조업 PMI</div>
+        <div class="kd-val"><span data-draw="num1" data-source="ism_latest" data-field="m_pmi" data-row="0">—</span></div>
+        <span class="kd-pill" data-draw="ismPill" data-source="ism_latest" data-field="m_state" data-sig="m_sig">—</span>
+        <p class="kd-rule">전월 대비 <b data-draw="num1s" data-source="ism_latest" data-field="m_pmi_chg" data-row="0">—</b>이며, <b data-draw="text" data-source="ism_latest" data-field="m_runtxt" data-row="0">—</b>입니다.</p>
+      </div>
+      <div class="kd-card" id="t-ism-s">
+        <div class="kd-label">서비스 PMI</div>
+        <div class="kd-val"><span data-draw="num1" data-source="ism_latest" data-field="s_pmi" data-row="0">—</span></div>
+        <span class="kd-pill" data-draw="ismPill" data-source="ism_latest" data-field="s_state" data-sig="s_sig">—</span>
+        <p class="kd-rule">전월 대비 <b data-draw="num1s" data-source="ism_latest" data-field="s_pmi_chg" data-row="0">—</b>이며, <b data-draw="text" data-source="ism_latest" data-field="s_runtxt" data-row="0">—</b>입니다.</p>
+      </div>
+      <div class="kd-card" id="t-ism-spread">
+        <div class="kd-label">제조업 신규주문 − 재고</div>
+        <div class="kd-val"><span data-draw="num1s" data-source="ism_latest" data-field="spread" data-row="0">—</span></div>
+        <p class="kd-rule">주문이 재고보다 빨리 늘면 생산을 늘려야 해 보통 PMI보다 몇 달 앞서 움직입니다. 전월 대비 <b data-draw="num1s" data-source="ism_latest" data-field="spread_chg" data-row="0">—</b>, 20년 평균은 <b data-draw="num1s" data-source="ism_latest" data-field="spread_avg" data-row="0">—</b>입니다.</p>
+      </div>
+      <div class="kd-card" id="t-ism-prices">
+        <div class="kd-label">제조업 가격 · 서비스 가격</div>
+        <div class="kd-val"><span data-draw="num1" data-source="ism_latest" data-field="m_prices" data-row="0">—</span> · <span data-draw="num1" data-source="ism_latest" data-field="s_prices" data-row="0">—</span></div>
+        <p class="kd-rule">원자재·서비스 가격이 오른다는 응답의 비중입니다. 60을 넘으면 물가 압력이 강한 구간으로 봅니다. 제조업 가격은 20년 중 상위 <b data-draw="num0" data-source="ism_latest" data-field="m_prices_pct" data-row="0">—</b>% 수준입니다.</p>
+      </div>
+    </div>
+    <div class="kd-card" id="c-ism">
+      <h3>제조업·서비스 PMI</h3>
+      <p class="kd-note">점선은 50입니다. 서비스 PMI(종합지수)는 2008년 1월부터 발표됐습니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>제조업 PMI</span><span><i class="kd-sw" data-c="1"></i>서비스 PMI</span></div>
+      <div class="kd-chart tall" data-draw="chIsm" data-source="ism"></div>
+    </div>
+    <div class="kd-card" id="c-ism-spread">
+      <h3>제조업 신규주문 − 재고와 제조업 PMI</h3>
+      <p class="kd-note">점선은 0입니다. 왼쪽 눈금은 둘 다 포인트입니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="2"></i>신규주문 − 재고</span><span><i class="kd-sw" data-c="0"></i>제조업 PMI − 50</span></div>
+      <div class="kd-chart" data-draw="chIsmSpread" data-source="ism"></div>
+    </div>
+    <div class="kd-card" id="c-ism-m">
+      <h3>제조업 구성항목</h3>
+      <p class="kd-note">PMI는 신규주문·생산·고용·공급자 배송·재고 다섯 항목의 평균입니다. 공급자 배송은 배송이 느려질수록 높아지고, 고객 재고는 50보다 낮을수록 고객의 재고가 부족하다는 뜻입니다.</p>
+      <div class="kd-panels">
+        <div class="kd-panel" id="p-ism-m_neword">
+          <div class="t">신규주문</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_neword">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_neword">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_neword">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_neword" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-m_prod">
+          <div class="t">생산</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_prod">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_prod">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_prod">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_prod" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-m_emp">
+          <div class="t">고용</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_emp">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_emp">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_emp">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_emp" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-m_supdel">
+          <div class="t">공급자 배송</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_supdel">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_supdel">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_supdel">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_supdel" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-m_inv">
+          <div class="t">재고</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_inv">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_inv">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_inv">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_inv" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-m_cusinv">
+          <div class="t">고객 재고</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_cusinv">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_cusinv">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_cusinv">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_cusinv" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-m_prices">
+          <div class="t">가격</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_prices">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_prices">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_prices">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_prices" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-m_backlog">
+          <div class="t">수주잔고</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_backlog">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_backlog">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_backlog">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_backlog" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-m_exp">
+          <div class="t">신규 수출주문</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_exp">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_exp">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_exp">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_exp" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-m_imp">
+          <div class="t">수입</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=m_imp">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=m_imp">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=m_imp">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="m_imp" data-source="ism"></div>
+        </div>
+      </div>
+    </div>
+    <div class="kd-card" id="c-ism-s">
+      <h3>서비스 구성항목</h3>
+      <p class="kd-note">서비스 PMI는 사업활동·신규주문·고용·공급자 배송 네 항목의 평균입니다. 재고 체감은 50보다 높으면 재고가 너무 많다는 응답이 많다는 뜻입니다. 2008년 이전 서비스 PMI는 사업활동 지수가 대표 지수였습니다.</p>
+      <div class="kd-panels">
+        <div class="kd-panel" id="p-ism-s_busact">
+          <div class="t">사업활동</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_busact">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_busact">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_busact">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_busact" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-s_neword">
+          <div class="t">신규주문</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_neword">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_neword">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_neword">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_neword" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-s_emp">
+          <div class="t">고용</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_emp">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_emp">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_emp">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_emp" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-s_supdel">
+          <div class="t">공급자 배송</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_supdel">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_supdel">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_supdel">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_supdel" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-s_inv">
+          <div class="t">재고</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_inv">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_inv">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_inv">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_inv" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-s_prices">
+          <div class="t">가격</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_prices">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_prices">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_prices">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_prices" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-s_backlog">
+          <div class="t">수주잔고</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_backlog">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_backlog">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_backlog">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_backlog" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-s_exp">
+          <div class="t">신규 수출주문</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_exp">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_exp">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_exp">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_exp" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-s_imp">
+          <div class="t">수입</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_imp">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_imp">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_imp">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_imp" data-source="ism"></div>
+        </div>
+        <div class="kd-panel" id="p-ism-s_invsent">
+          <div class="t">재고 체감</div>
+          <div class="s">최근 <b data-draw="ismCell" data-source="ism_table" data-field="cur" data-where="id=s_invsent">—</b> · 전월 대비 <span data-draw="ismCell" data-source="ism_table" data-field="chg" data-where="id=s_invsent">—</span> · 20년 평균 <span data-draw="ismCell" data-source="ism_table" data-field="avg" data-where="id=s_invsent">—</span></div>
+          <div class="c" data-draw="ismPanel" data-key="s_invsent" data-source="ism"></div>
+        </div>
+      </div>
+    </div>
+    <div class="kd-card" id="c-ism-table">
+      <h3>최근 달 한눈에 보기</h3>
+      <div class="kd-tablewrap kd-scroll">
+        <table data-source="ism_table" data-row-key="id">
+          <thead><tr><th data-field="fam">부문</th><th data-field="name">항목</th><th data-field="cur">최근</th><th data-field="prev">전월</th><th data-field="chg">변화</th><th data-field="y1">1년 전</th><th data-field="avg">20년 평균</th><th data-field="pct">20년 백분위</th></tr></thead>
+          <tbody data-draw="ismRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <details class="kd-note" id="d-ism">
+      <summary>데이터를 어떻게 모았나</summary>
+      <p class="kd-note">ISM은 과거 시계열을 유료로 판매하고, 미국 연준 데이터베이스(FRED)도 2016년에 ISM 지표를 내렸습니다. 그래서 ISM이 매달 공개한 보고서 원문(웹 아카이브에 남은 ISM 사이트와 PR Newswire 보도자료)의 '한눈에 보기' 표를 읽어 이어 붙였습니다. 각 보고서는 그달과 전달 값을 함께 싣기 때문에 그달 보고서가 없으면 다음 달 보고서의 전월 값을 씁니다. ISM은 매년 1월 계절조정 계수를 바꿔 과거 값을 조금씩 고치는데, 여기 값은 발표 당시 값이라 지금 ISM 자료와 0.1~1포인트 다를 수 있습니다. 새 달은 GitHub Actions가 발표일 무렵 매일 확인해 자동으로 더합니다. S&amp;P Global 미국 PMI는 원자료가 유료이고 공개 경로가 막혀 있어 넣지 않았습니다.</p>
+    </details>
+  </section>
+
+  <section class="kd-sec" aria-labelledby="h-method">
+    <h2 class="kd-h2" id="h-method">데이터와 한계</h2>
+    <div class="kd-card">
+      <ul class="kd-list">
+        <li>모든 원자료는 국가통계포털(KOSIS)에서 받았습니다: 관세청 수출입총괄(수출금액), 통계청 경기종합지수 10차(선행지수 순환변동치), OECD 종합선행지표(한국), 한국거래소 KRX 상장주식 총괄(시가총액)과 코스피 지수(월말)와 코스피 PBR, 한국은행 국민계정(명목GDP, 원계열), 한국은행 통화금융통계(예금은행 대기업 대출금리, 신규취급액 기준), 통계청 광업제조업동향조사(제조업 재고율), OECD 주요 단기 경제 지표(미국 소비자물가 전년비, 미국 경기선행지수).</li><li>제조업 재고율은 2008·2013·2018·2023년 지수 개편이 있었습니다. 전년 대비 변화만 쓰지만 개편 전후 비교에는 주의가 필요합니다. 미국 물가는 2025년 10월 값이 비어 있어 직전 달 값으로 채웠습니다.</li>
+        <li>일평균 수출은 월 수출액을 평일 수로 나눈 근사치입니다. 산업부 발표의 조업일수(공휴일 반영)와 조금 다릅니다.</li>
+        <li>시총/GDP의 평균·표준편차는 각 시점까지의 자료만 써서(확장 창) 과거 신호에 미래 정보가 섞이지 않게 했습니다. 수출 회귀식은 김영익 교수처럼 전체 기간으로 추정해 과거 괴리에는 사후 정보가 들어 있습니다.</li>
+        <li>명목GDP는 2024년 기준년 개편이 있었고 최신 분기는 속보치입니다. 서로 다른 통계표를 비율로 결합했으므로 표 간 정의 차이에 주의가 필요합니다.</li>
+        <li>김영익 교수가 함께 보는 시가총액/M2, 고객예탁금 비율, 뉴스심리지수, HP 필터 괴리는 이 대시보드에 아직 없습니다. 교수의 최근 수치는 위 표에서 확인할 수 있습니다.</li>
+        <li>원자재·환율은 Yahoo Finance(근월물 선물 연결 종가, 환율 종가)에서 받고, 2020년 이전 알루미늄은 IMF 월평균 가격(DBnomics)을 씁니다. 하루만 튀었다 돌아오는 잘못된 시세는 걸러 냅니다. 근월물 교체일에는 선물 가격이 계단처럼 움직일 수 있고, 2020년 4월 WTI 마이너스 가격은 로그 눈금을 위해 뺐습니다.</li>
+        <li>투자 권유가 아니라 지표 해석을 돕는 참고 자료입니다.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+window.KD = (() => {
+  const CONST = { scoreHi: 2, scoreLo: -2, wHi: 60, wMid: 40, wLo: 20, z: 1, gapHi: 20, gapLo: -10, pbrBands: [0.8, 1.0, 1.2, 1.5, 2.0], cashPct: 2.5, costPct: 0.1, leeRate: 0.25, leeCpi: 3 };
+  const st = { range: 0, strat: 'A' };
+  const parseM = (s) => new Date((s.length > 7 ? s : s + '-01') + 'T00:00:00Z');
+  const fM = d3.utcFormat('%Y.%m');
+  const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || null;
+  const fail = (el, s) => { el.replaceChildren(); if (s === 'error' || s === 'connect' || s === 'declined') { const d = document.createElement('div'); d.className = 'kd-fail'; d.textContent = 'Failed to load'; el.append(d); } };
+  const slice = (rows) => st.range ? rows.slice(-st.range) : rows;
+
+  function line(el, rows, opt) {
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth || 600); let H = opt.height || 240;
+    const pts = rows.map((r) => ({ ...r, _d: parseM(r.month) }));
+    const vals = [];
+    opt.series.forEach((s) => pts.forEach((p) => { const v = p[s.key]; if (v != null && isFinite(v)) vals.push(v); }));
+    (opt.refs || []).forEach((r) => vals.push(r.y));
+    if (opt.band) pts.forEach((p) => { const a = opt.band(p); if (a) { vals.push(a[0], a[1]); } });
+    if (!vals.length) return;
+    let lo = d3.min(vals), hi = d3.max(vals);
+    if (opt.log) { lo = lo * 0.92; hi = hi * 1.08; } else { const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad; }
+    const y = (opt.log ? d3.scaleLog() : d3.scaleLinear()).domain([lo, hi]);
+    const yTicks = opt.log ? y.ticks(5).filter((t, i, a) => a.length <= 6 || [1, 2, 5].includes(+String(t)[0])) : y.ticks(5);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img');
+    const meas = svg.append('g').attr('font-size', 'var(--cds-font-size-caption)');
+    let ml = 0; yTicks.forEach((t) => { const tx = meas.append('text').text(opt.yFmt(t)); ml = Math.max(ml, tx.node().getComputedTextLength()); });
+    meas.remove();
+    const m = { t: 8, r: opt.series.some((s) => s.endLabel) ? 40 : 12, b: 24, l: opt.ml || Math.ceil(ml) + 10 };
+    const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p._d)).range([m.l, W - m.r]);
+    // 시그널 깃발: 날짜·지수 라벨을 위(sell)·아래(buy) 띠에 겹치지 않게 쌓는다
+    const FL = [], FB = 27, FG = opt.flagGap || 56, FH = opt.flagHalf || 26, lvn = { sell: 0, buy: 0 };
+    ['sell', 'buy'].forEach((side) => {
+      const ends = [];
+      (opt.flags || []).filter((f) => f.side === side).map((f) => ({ ...f, p: pts.find((q) => q.month === f.month) })).filter((f) => f.p && f.p[f.key] != null)
+        .sort((u, v) => u.p._d - v.p._d).forEach((f) => {
+          const fx = Math.min(Math.max(x(f.p._d), m.l + FH), W - m.r - FH); f.lx = fx;
+          let k = ends.findIndex((e) => fx - e > FG); if (k < 0) k = ends.length < (opt.flagLevels || 6) ? ends.length : ends.indexOf(Math.min(...ends));
+          ends[k] = fx; f.lv = k; FL.push(f); lvn[side] = Math.max(lvn[side], k + 1);
+        });
+    });
+    H += (lvn.sell + lvn.buy) * FB; m.t += lvn.sell * FB; m.b += lvn.buy * FB;
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
+    y.range([H - m.b, m.t]);
+    const g = svg.append('g');
+    if (opt.shade) {
+      const tone = { 1: 'var(--color-ok)', '-1': 'var(--color-bad)', half: 'var(--cds-chart-muted)' };
+      let i = 0;
+      while (i < pts.length) {
+        const s = opt.shade(pts[i]); let j = i;
+        while (j + 1 < pts.length && opt.shade(pts[j + 1]) === s) j++;
+        if (tone[s]) {
+          const x0 = x(pts[i]._d), x1 = j + 1 < pts.length ? x(pts[j + 1]._d) : W - m.r;
+          g.append('rect').attr('x', x0).attr('y', m.t).attr('width', Math.max(1, x1 - x0)).attr('height', H - m.b - m.t).style('fill', tone[s]).attr('opacity', 0.13);
+        }
+        i = j + 1;
+      }
+    }
+    if (opt.band) {
+      const bp = pts.filter((p) => opt.band(p));
+      g.append('path').datum(bp).attr('d', d3.area().x((p) => x(p._d)).y0((p) => y(opt.band(p)[0])).y1((p) => y(opt.band(p)[1]))).style('fill', 'var(--cds-chart-muted)').attr('opacity', 0.25);
+    }
+    yTicks.forEach((t) => {
+      g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
+      g.append('text').attr('x', m.l - 6).attr('y', y(t)).attr('dy', '0.32em').attr('text-anchor', 'end').style('fill', 'var(--color-fg-muted)').attr('font-size', 'var(--cds-font-size-caption)').text(opt.yFmt(t));
+    });
+    const span = (pts[pts.length - 1]._d - pts[0]._d) / 31536e6;
+    const xt = x.ticks(Math.max(2, Math.min(8, Math.floor((W - m.l) / 80))));
+    xt.forEach((t) => g.append('text').attr('x', x(t)).attr('y', H - m.b + 18).attr('text-anchor', 'middle').style('fill', 'var(--color-fg-muted)').attr('font-size', 'var(--cds-font-size-caption)').text(span > 3 ? d3.utcFormat('%Y')(t) : d3.utcFormat('%y.%m')(t)));
+    g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    (opt.refs || []).forEach((r) => g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(r.y)).attr('y2', y(r.y)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3'));
+    opt.series.forEach((s) => {
+      const ln = d3.line().defined((p) => p[s.key] != null && isFinite(p[s.key])).x((p) => x(p._d)).y((p) => y(p[s.key]));
+      const col = s.muted ? 'var(--cds-chart-muted)' : dash.colors[s.c];
+      g.append('path').datum(pts).attr('d', ln).attr('fill', 'none').style('stroke', col).attr('stroke-width', s.muted ? 1.25 : 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
+      const last = [...pts].reverse().find((p) => p[s.key] != null);
+      if (last && !s.muted) g.append('circle').attr('cx', x(last._d)).attr('cy', y(last[s.key])).attr('r', 3.5).style('fill', col);
+      if (last && s.endLabel) g.append('text').attr('x', x(last._d) + 4).attr('y', y(last[s.key])).attr('dy', '0.32em').style('fill', 'var(--color-fg-muted)').attr('font-size', 'var(--cds-font-size-caption)').text(s.endLabel);
+    });
+    (opt.markers || []).forEach((mk) => {
+      const p = pts.find((q) => q.month === mk.month); if (!p) return;
+      const cx = x(p._d), cy = y(p.kospi);
+      const path = mk.type > 0 ? `M${cx},${cy + 6} l-6,10 l12,0 z` : `M${cx},${cy - 6} l-6,-10 l12,0 z`;
+      g.append('path').attr('d', path).style('fill', mk.type > 0 ? 'var(--color-ok)' : 'var(--color-bad)').style('stroke', 'var(--color-panel)').attr('stroke-width', 1);
+    });
+    (opt.vlines || []).forEach((v) => {
+      const p = pts.find((q) => q.month === v.month); if (!p) return;
+      const cx = x(p._d);
+      g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', m.t + 12).attr('y2', H - m.b).style('stroke', 'var(--color-bad)').attr('stroke-width', 1).attr('stroke-dasharray', '2 4').attr('opacity', 0.45);
+      g.append('path').attr('d', `M${cx},${m.t + 12} l-6,-10 l12,0 z`).style('fill', 'var(--color-bad)');
+    });
+    const stack = {};
+    (opt.points || []).forEach((pt) => {
+      const p = pts.find((q) => q.month === pt.month); if (!p || p[pt.key] == null) return;
+      const cx = x(p._d), cy = y(p[pt.key]); const k = pt.month + pt.key; const n = stack[k] = (stack[k] || 0) + 1;
+      g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 4.5).style('fill', pt.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
+      const ty = cy - 10 - (n - 1) * 17;
+      g.append('rect').attr('x', cx - 9).attr('y', ty - 12).attr('width', 18).attr('height', 15).attr('rx', 7.5).style('fill', pt.color);
+      g.append('text').attr('x', cx).attr('y', ty).attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 600).style('fill', 'var(--color-panel)').text(pt.label);
+    });
+    FL.forEach((f) => {
+      const cx = x(f.p._d), cy = y(f.p[f.key]), sell = f.side === 'sell', col = f.color || (sell ? 'var(--color-bad)' : 'var(--color-ok)');
+      const ly = sell ? 14 + f.lv * FB : H - m.b + 30 + f.lv * FB;
+      g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', sell ? ly + 16 : cy).attr('y2', sell ? cy : ly - 10).style('stroke', col).attr('stroke-width', 1).attr('opacity', 0.45);
+      if (!opt.points || !f.noDot) g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 3).style('fill', col);
+      const t = g.append('text').attr('x', f.lx).attr('y', ly).attr('text-anchor', 'middle').attr('font-size', 10.5);
+      t.append('tspan').attr('x', f.lx).style('fill', col).attr('font-weight', 600).text(f.l1);
+      t.append('tspan').attr('x', f.lx).attr('dy', '1.1em').style('fill', 'var(--color-fg)').text(f.l2);
+    });
+    const hl = g.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    const dots = opt.series.map((s) => g.append('circle').attr('r', 4).style('fill', dash.colors[s.c]).attr('opacity', 0));
+    const tip = document.createElement('div'); tip.className = 'kd-tip'; tip.hidden = true; el.append(tip);
+    const bis = d3.bisector((p) => p._d).center;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev); const p = pts[bis(pts, x.invert(mx))]; if (!p) return;
+        hl.attr('x1', x(p._d)).attr('x2', x(p._d)).attr('opacity', 1);
+        tip.replaceChildren();
+        const d = document.createElement('div'); d.className = 'd'; d.textContent = (opt.dFmt || fM)(p._d) + (opt.tipExtra ? ' · ' + opt.tipExtra(p) : ''); tip.append(d);
+        opt.series.forEach((s, i) => {
+          const v = p[s.key]; const ok = v != null && isFinite(v);
+          dots[i].attr('cx', x(p._d)).attr('cy', ok ? y(v) : 0).attr('opacity', ok ? 1 : 0);
+          const r = document.createElement('div'); r.className = 'r';
+          const sw = document.createElement('i'); sw.style.background = s.muted ? 'var(--cds-chart-muted)' : dash.colors[s.c];
+          const t = document.createElement('span'); t.textContent = `${s.name} ${ok ? opt.tipFmt(v) : '—'}`;
+          r.append(sw, t); tip.append(r);
+        });
+        tip.hidden = false;
+        const scale = el.clientWidth / W, px = x(p._d) * scale, tw = tip.offsetWidth;
+        tip.style.left = Math.min(Math.max(0, px + 12 + tw > el.clientWidth ? px - tw - 12 : px + 12), Math.max(0, el.clientWidth - tw)) + 'px';
+        tip.style.top = '4px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; hl.attr('opacity', 0); dots.forEach((d) => d.attr('opacity', 0)); });
+  }
+  return { CONST, st, line, fail, slice, parseM, fM };
+})();
+</script>
+
+<script>
+dash.calc('daily', {
+  title: '일간 이동평균·이격도',
+  description: 'KOSPI 일간 종가로 50일·200일 단순이동평균, 50일 이격도(종가÷50일선×100), 52주(252거래일) 고점 대비 하락률을 계산합니다.',
+  inputs: ['kospi_daily'],
+  fn: (kospi_daily) => {
+    const R = kospi_daily.map((r) => ({ date: r.date, close: +r.close })).filter((r) => isFinite(r.close) && r.close > 0);
+    let s50 = 0, s200 = 0; const dq = [];
+    return R.map((r, i) => {
+      s50 += r.close; s200 += r.close;
+      if (i >= 50) s50 -= R[i - 50].close; if (i >= 200) s200 -= R[i - 200].close;
+      while (dq.length && R[dq[dq.length - 1]].close <= r.close) dq.pop(); dq.push(i); if (dq[0] <= i - 252) dq.shift();
+      const m50 = i >= 49 ? s50 / 50 : null, m200 = i >= 199 ? s200 / 200 : null;
+      return { date: r.date, close: r.close, m50, m200, disp: m50 ? r.close / m50 * 100 : null, dd: (r.close / R[dq[0]].close - 1) * 100, peak: R[dq[0]].close, peak_date: R[dq[0]].date };
+    });
+  }
+});
+
+dash.calc('daily_latest', {
+  title: '일간 최신 상태',
+  description: '마지막 거래일의 종가, 등락률, 50·200일선, 이격도 판정(130% 이상 과열, 90% 이하 과매도), 이동평균 배열 판정입니다.',
+  inputs: ['daily'],
+  fn: (daily) => {
+    const n = daily.length, r = daily[n - 1];
+    const ds = r.disp >= 130 ? 1 : r.disp <= 90 ? -1 : 0;
+    const up = r.close > r.m200, gold = r.m50 > r.m200;
+    const fd = (d) => d.slice(0, 4) + '.' + d.slice(5, 7) + '.' + d.slice(8);
+    const run = (f) => { let k = n - 1; const v = f(daily[k]); while (k > 0 && daily[k - 1].m200 != null && f(daily[k - 1]) === v) k--; return { d: daily[k].date, n: n - k }; };
+    const zone = (x) => (x.disp >= 130 ? 1 : x.disp <= 90 ? -1 : 0);
+    const z = run(zone), u = run((x) => x.close > x.m200), gc = run((x) => x.m50 > x.m200);
+    const disp_since_txt = (ds > 0 ? '130% 이상(과열)' : ds < 0 ? '90% 이하(과매도)' : '90~130%') + `: <b>${fd(z.d)}</b>부터 · <b>${z.n}거래일째</b>`;
+    const ma_since_txt = `${up ? '200일선 돌파' : '200일선 이탈'}: <b>${fd(u.d)}</b>부터 (${u.n}거래일째) · ${gold ? '골든크로스' : '데드크로스'}: <b>${fd(gc.d)}</b>`;
+    return [{ ...r, disp_since_txt, ma_since_txt, first: daily[0].date, chg1: (r.close / daily[n - 2].close - 1) * 100, chg20: (r.close / daily[n - 21].close - 1) * 100, vs200: (r.close / r.m200 - 1) * 100,
+      disp_label: ds > 0 ? '과열 (130% 이상)' : ds < 0 ? '과매도 (90% 이하)' : '보통', disp_sig: ds > 0 ? -1 : ds < 0 ? 1 : 0,
+      ma_label: (up ? '200일선 위' : '200일선 아래') + ' · ' + (gold ? '정배열(50>200)' : '역배열(50<200)'), ma_sig: up && gold ? 1 : !up && !gold ? -1 : 0 }];
+  }
+});
+
+dash.calc('signals', {
+  title: '월별 신호 계산',
+  description: '수출 증가율, 선행지수 방향, 월말 기준 이동평균선(50일·200일 근사), 이동평균 전략 4개로 만든 추세 신호, OECD 국면, 시총/GDP와 그 z값, 수출 기반 적정 KOSPI와 괴리, 종합 점수를 달마다 계산합니다.',
+  inputs: ['kr_monthly', 'kr_gdp_q'],
+  fn: (kr_monthly, kr_gdp_q) => {
+    const R = kr_monthly.map((r) => ({ month: r.month, kospi: +r.kospi, mcap: +r.mcap_tn_krw, exp: +r.exports_musd, lead: +r.lead_cycle, cli: +r.oecd_cli, pbr: r.kospi_pbr === '' || r.kospi_pbr == null ? null : +r.kospi_pbr }));
+    const Q = kr_gdp_q.map((q) => ({ q: q.quarter, v: +q.gdp_tn_krw }));
+    const weekdays = (y, m) => { let n = 0; const dmax = new Date(Date.UTC(y, m, 0)).getUTCDate(); for (let d = 1; d <= dmax; d++) { const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); if (w > 0 && w < 6) n++; } return n; };
+    const ttmGdp = (y, m) => { let j = Q.findIndex((q) => q.q === `${y}-Q${Math.ceil(m / 3)}`); if (j < 0) j = Q.length - 1; return j >= 3 ? Q[j].v + Q[j - 1].v + Q[j - 2].v + Q[j - 3].v : null; };
+    R.forEach((r, i) => {
+      const y = +r.month.slice(0, 4), m = +r.month.slice(5, 7);
+      r.daily = r.exp / weekdays(y, m) / 100; // 억 달러/일
+      r.exp_yoy = i >= 12 ? (r.exp / R[i - 12].exp - 1) * 100 : null;
+      r.kospi_yoy = i >= 12 ? (r.kospi / R[i - 12].kospi - 1) * 100 : null;
+      r.exp_yoy3 = i >= 14 ? (r.exp_yoy + R[i - 1].exp_yoy + R[i - 2].exp_yoy) / 3 : null;
+      r.daily3 = i >= 2 ? (r.daily + R[i - 1].daily + R[i - 2].daily) / 3 : null;
+      const g = ttmGdp(y, m); r.buffett = g ? r.mcap / g * 100 : null;
+      r.ma_s = i >= 2 ? (r.kospi + R[i - 1].kospi + 0.5 * R[i - 2].kospi) / 2.5 : null; // 50일선 근사
+      r.ma_l = i >= 9 ? R.slice(i - 9, i + 1).reduce((a, q) => a + q.kospi, 0) / 10 : null; // 200일선 근사
+    });
+    // 수출 기반 적정 KOSPI: ln(KOSPI) = a + b·ln(일평균 수출 3개월 평균), 2005년 이후 추정
+    const fit = R.filter((r) => r.month >= '2005-01' && r.daily3);
+    const xs = fit.map((r) => Math.log(r.daily3)), ys = fit.map((r) => Math.log(r.kospi));
+    const mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+    const b = xs.reduce((s, x, k) => s + (x - mx) * (ys[k] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0), a = my - b * mx;
+    const bufs = [];
+    R.forEach((r, i) => {
+      r.fair = r.daily3 ? Math.exp(a + b * Math.log(r.daily3)) : null;
+      r.gap = r.fair ? (r.kospi / r.fair - 1) * 100 : null;
+      if (r.buffett != null) bufs.push(r.buffett);
+      if (bufs.length >= 36) { const mu = bufs.reduce((s, v) => s + v, 0) / bufs.length; const sd = Math.sqrt(bufs.reduce((s, v) => s + (v - mu) ** 2, 0) / bufs.length); r.buf_mean = mu; r.buf_sd = sd; r.buf_z = (r.buffett - mu) / sd; } else { r.buf_z = null; }
+      const p3 = R[i - 3], p2 = R[i - 2], p1 = R[i - 1];
+      r.exp_sig = r.exp_yoy3 == null || !p3 || p3.exp_yoy3 == null ? null : r.exp_yoy3 > 0 && r.exp_yoy3 > p3.exp_yoy3 ? 1 : r.exp_yoy3 < 0 && r.exp_yoy3 < p3.exp_yoy3 ? -1 : 0;
+      r.exp_label = r.exp_sig == null ? null : r.exp_yoy3 > 0 ? (r.exp_sig === 1 ? '증가 가속' : '증가 둔화') : (r.exp_sig === -1 ? '감소 심화' : '감소 완화');
+      r.lead_sig = p2 ? Math.sign(Math.round((r.lead - p2.lead) * 10)) : null;
+      r.lead_label = r.lead_sig == null ? null : r.lead_sig > 0 ? '상승' : r.lead_sig < 0 ? '하락' : '보합';
+      const d = p1 ? r.cli - p1.cli : null;
+      r.cli_phase = d == null ? null : r.cli >= 100 ? (d > 0 ? '확장' : '둔화') : (d > 0 ? '회복' : '수축');
+      r.cli_sig = d == null ? null : d > 0 ? 1 : -1;
+      r.buf_sig = r.buf_z == null ? null : r.buf_z > 1 ? -1 : r.buf_z < -1 ? 1 : 0;
+      r.buf_label = r.buf_sig == null ? null : r.buf_sig < 0 ? '고평가' : r.buf_sig > 0 ? '저평가' : '평균 범위';
+      r.gap_sig = r.gap == null ? null : r.gap > 20 ? -1 : r.gap < -10 ? 1 : 0;
+      r.gap_label = r.gap_sig == null ? null : r.gap_sig < 0 ? '수출 대비 고평가' : r.gap_sig > 0 ? '수출 대비 저평가' : '적정 범위';
+      // ⑥ 추세: 이동평균 전략 A~D의 보유(+1)/현금(−1)을 평균 (−1 ~ +1)
+      const ma = (n) => (i >= n - 1 ? R.slice(i - n + 1, i + 1).reduce((a2, q) => a2 + q.kospi, 0) / n : null);
+      const maP = (n) => (i >= n ? R.slice(i - n, i).reduce((a2, q) => a2 + q.kospi, 0) / n : null);
+      const leadDn = p2 && r.lead < p2.lead;
+      if (i >= 10) {
+        const st4 = [leadDn && r.kospi < ma(6) ? -1 : 1, leadDn && r.kospi < ma(10) ? -1 : 1, ma(3) >= maP(3) ? 1 : -1, ma(10) >= maP(10) ? 1 : -1];
+        r.trend_sig = st4.reduce((a2, v) => a2 + v, 0) / 4;
+        r.trend_n = st4.filter((v) => v > 0).length;
+      } else { r.trend_sig = null; r.trend_n = null; }
+      r.trend_label = r.trend_sig == null ? null : `4개 중 ${r.trend_n}개 보유 신호`;
+      const sigs = [r.exp_sig, r.lead_sig, r.cli_sig, r.buf_sig, r.gap_sig, r.trend_sig];
+      r.score = sigs.every((s) => s != null) ? sigs.reduce((s, v) => s + v, 0) : null;
+      r.stance_code = r.score == null ? null : r.score >= 2 ? 1 : r.score <= -2 ? -1 : 0;
+    });
+    return R.map((r) => ({ month: r.month, kospi: r.kospi, kospi_yoy: r.kospi_yoy, exp_yoy: r.exp_yoy, exp_yoy3: r.exp_yoy3, daily3: r.daily3, fair: r.fair, gap: r.gap, lead: r.lead, cli: r.cli, pbr: r.pbr, ma_s: r.ma_s, ma_l: r.ma_l, ma_s_gap: r.ma_s ? (r.kospi / r.ma_s - 1) * 100 : null, ma_l_gap: r.ma_l ? (r.kospi / r.ma_l - 1) * 100 : null, bps: r.pbr ? r.kospi / r.pbr : null, buffett: r.buffett, buf_mean: r.buf_mean ?? null, buf_sd: r.buf_sd ?? null, buf_z: r.buf_z, exp_sig: r.exp_sig, exp_label: r.exp_label, lead_sig: r.lead_sig, lead_label: r.lead_label, cli_sig: r.cli_sig, cli_phase: r.cli_phase, buf_sig: r.buf_sig, buf_label: r.buf_label, gap_sig: r.gap_sig, gap_label: r.gap_label, trend_sig: r.trend_sig, trend_n: r.trend_n, trend_label: r.trend_label, score: r.score, stance_code: r.stance_code }));
+  }
+});
+
+dash.calc('latest', {
+  title: '최신 신호 요약',
+  description: '가장 최근 달의 신호와 종합 판단, 최근 12개월 선행지수 고점 월, 일평균 수출과 KOSPI의 상관계수, PBR의 전체 기간 평균·표준편차입니다.',
+  inputs: ['signals'],
+  fn: (signals) => {
+    const r = signals[signals.length - 1];
+    const last12 = signals.slice(-12);
+    const peak = last12.reduce((p, s) => (s.lead > p.lead ? s : p), last12[0]);
+    const xs = signals.filter((s) => s.month >= '2005-01' && s.daily3 != null);
+    const n = xs.length, mx = xs.reduce((a, s) => a + s.daily3, 0) / n, my = xs.reduce((a, s) => a + s.kospi, 0) / n;
+    const cov = xs.reduce((a, s) => a + (s.daily3 - mx) * (s.kospi - my), 0), vx = xs.reduce((a, s) => a + (s.daily3 - mx) ** 2, 0), vy = xs.reduce((a, s) => a + (s.kospi - my) ** 2, 0);
+    const stance = r.score >= 2 ? '비중 확대' : r.score <= -2 ? '비중 축소' : '중립';
+    const weight = r.score >= 2 ? 60 : r.score <= -2 ? 20 : 40;
+    const pb = signals.filter((s) => s.pbr != null).map((s) => s.pbr);
+    const pm = pb.reduce((a, v) => a + v, 0) / pb.length, psd = Math.sqrt(pb.reduce((a, v) => a + (v - pm) ** 2, 0) / pb.length);
+    return [{ ...r, stance, weight, lead_peak_month: peak.month, level_corr: cov / Math.sqrt(vx * vy), pbr_mean: pm, pbr_sd: psd, pbr_z: r.pbr != null ? (r.pbr - pm) / psd : null }];
+  }
+});
+
+dash.calc('leadlag', {
+  title: '수출과 KOSPI 시차 상관',
+  description: '수출 증가율(전년동월비)과 시차를 둔 KOSPI 등락률의 상관계수입니다. 음수 시차는 KOSPI가 먼저 움직인 경우입니다.',
+  inputs: ['signals'],
+  fn: (signals) => {
+    const out = [];
+    for (let lag = -6; lag <= 6; lag++) {
+      const pr = [];
+      signals.forEach((s, i) => { const t = signals[i + lag]; if (s.exp_yoy != null && t && t.kospi_yoy != null) pr.push([s.exp_yoy, t.kospi_yoy]); });
+      const n = pr.length, mx = pr.reduce((a, p) => a + p[0], 0) / n, my = pr.reduce((a, p) => a + p[1], 0) / n;
+      const c = pr.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / Math.sqrt(pr.reduce((a, p) => a + (p[0] - mx) ** 2, 0) * pr.reduce((a, p) => a + (p[1] - my) ** 2, 0));
+      out.push({ lag, corr: c, lag_label: lag < 0 ? `KOSPI가 ${-lag}개월 선행` : lag > 0 ? `수출이 ${lag}개월 선행` : '동행' });
+    }
+    return out;
+  }
+});
+
+dash.calc('lee_check', {
+  title: '이은택 기준: 재고 사이클, 금리·물가, 10% 조정 재진입',
+  description: '한 달 늦춘 제조업 재고율(3개월 평균의 전년 대비 변화), 대출금리 6개월 변화, 미국 소비자물가로 주식 비중을 100%·50%·0%로 정하고, KOSPI가 12개월 고점보다 10% 이상 빠졌는데 美 물가 3% 초과와 美 10년물 6개월 상승이 겹치지 않으면 100%로 되돌립니다. 누적 배수는 2006년 1월부터 계산합니다(현금 연 2.5%, 매매 0.1%).',
+  inputs: ['kr_monthly'],
+  fn: (kr_monthly) => {
+    const LAG = 1, INV = 0, RATE = 0.25, CPI = 3, DD = -0.10, CASH = 0.025, COST = 0.001, START = '2006-01';
+    const R = kr_monthly.map((r) => ({ month: r.month, kospi: +r.kospi, inv: +r.inv_ratio, rate: +r.loan_rate, cpi: +r.us_cpi_yoy, uscli: +r.us_cli, y: +r.us10y }));
+    const m3 = (i) => (i >= 2 ? (R[i].inv + R[i - 1].inv + R[i - 2].inv) / 3 : null);
+    R.forEach((r, i) => { r.inv3 = m3(i); });
+    R.forEach((r, i) => { r.inv3y = i >= 14 ? r.inv3 - R[i - 12].inv3 : null; r.rate6 = i >= 6 ? r.rate - R[i - 6].rate : null; r.uscli3 = i >= 3 ? r.uscli - R[i - 3].uscli : null; r.y6 = i >= 6 ? r.y - R[i - 6].y : null; r.dd = r.kospi / Math.max(...R.slice(Math.max(0, i - 11), i + 1).map((q) => q.kospi)) - 1; });
+    const i0 = R.findIndex((r) => r.month === START);
+    let eq = 1, eh = 1, prev = null;
+    const out = [];
+    for (let i = i0; i < R.length; i++) {
+      const r = R[i], q = R[i - LAG];
+      if (i > i0) { const g = r.kospi / R[i - 1].kospi; eh *= g; eq *= prev * g + (1 - prev) * (1 + CASH / 12); }
+      const inv_f = q.inv3y > INV;
+      const inf_f = q.cpi > CPI;
+      const ri_f = q.rate6 >= RATE && inf_f;
+      const base = (inv_f && inf_f) || ri_f ? 0 : inv_f ? 0.5 : 1;
+      const nw_f = inf_f && q.y6 > 0;
+      const re_f = base < 1 && r.dd <= DD && !nw_f;
+      const pos = re_f ? 1 : base;
+      const sig = prev != null && pos !== prev ? (pos > prev ? 1 : -1) : 0;
+      if (sig) eq *= 1 - COST * Math.abs(pos - prev);
+      const sgn = (v, d) => (v >= 0 ? '+' : '') + v.toFixed(d);
+      const nums = `재고율 ${sgn(q.inv3y, 1)}p, 대출금리 6개월 ${sgn(q.rate6, 2)}%p, 美 물가 ${q.cpi.toFixed(1)}%, 美 10년물 ${q.y.toFixed(2)}%(6개월 ${sgn(q.y6, 2)}%p), 12개월 고점 대비 ${sgn(r.dd * 100, 0)}%`;
+      const reason = re_f ? '12개월 고점 대비 10% 이상 조정, 물가·10년물 동반 상승 아님 → 매수 기회' : pos === 0 ? (ri_f && !(inv_f && inf_f) ? '금리 상승과 물가 3% 초과가 겹침' : '재고가 쌓이는데 물가도 3%를 넘음') : pos === 0.5 ? '재고가 쌓이기 시작했지만 물가는 3% 이하' : '재고가 줄어드는 회복 국면';
+      const why = sig ? `주식 ${prev * 100}% → ${pos * 100}%. ${reason}: ${nums}` : null;
+      out.push({ month: r.month, data_month: q.month, kospi: r.kospi, inv3y: q.inv3y, rate6: q.rate6, cpi: q.cpi, rate: q.rate, uscli3: q.uscli3, y: q.y, y_now: r.y, y6: q.y6, dd: r.dd * 100, base, nw_f: nw_f ? 1 : 0, re_f: re_f ? 1 : 0, inv_f: inv_f ? 1 : 0, inf_f: inf_f ? 1 : 0, ri_f: ri_f ? 1 : 0, pos, pos_pct: pos * 100, sig, why, reason, eq_L: eq, eq_H: eh, fwd6: i + 6 < R.length ? (R[i + 6].kospi / r.kospi - 1) * 100 : null });
+      prev = pos;
+    }
+    return out;
+  }
+});
+
+dash.calc('lee_tests', {
+  title: '이은택 지표별 검증',
+  description: '그의 글에 나오는 지표를 하나씩 "켜지면 현금" 규칙으로 바꿔, 2006년 이후 전체·전반(2006~2015)·후반(2016~)의 연평균 수익률과 최대낙폭을 지속 보유와 비교합니다. 거시 지표는 발표 시차를 고려해 한 달 늦춰 씁니다.',
+  inputs: ['kr_monthly'],
+  fn: (kr_monthly) => {
+    const LAG = 1, CASH = 0.025, COST = 0.001;
+    const R = kr_monthly.map((r) => ({ month: r.month, kospi: +r.kospi, inv: +r.inv_ratio, rate: +r.loan_rate, cpi: +r.us_cpi_yoy, uscli: +r.us_cli, lead: +r.lead_cycle, y: +r.us10y }));
+    R.forEach((r, i) => { r.inv3 = i >= 2 ? (R[i].inv + R[i - 1].inv + R[i - 2].inv) / 3 : null; r.k10 = i >= 9 ? R.slice(i - 9, i + 1).reduce((a, q) => a + q.kospi, 0) / 10 : null; });
+    R.forEach((r, i) => { r.inv3y = i >= 14 ? r.inv3 - R[i - 12].inv3 : null; r.rate6 = i >= 6 ? r.rate - R[i - 6].rate : null; r.cpi3 = i >= 3 ? r.cpi - R[i - 3].cpi : null; r.uscli3 = i >= 3 ? r.uscli - R[i - 3].uscli : null; r.lead6 = i >= 6 ? r.lead - R[i - 6].lead : null; r.y6 = i >= 6 ? r.y - R[i - 6].y : null; r.dd = r.kospi / Math.max(...R.slice(Math.max(0, i - 11), i + 1).map((q) => q.kospi)) - 1; });
+    const M = (i) => R[i - LAG];
+    const tier = (q) => { const L1 = q.inv3y > 0, inf = q.cpi > 3; return (L1 && inf) || (q.rate6 >= 0.25 && inf) ? 0 : L1 ? 0.5 : 1; };
+    const rules = [
+      { id: 'L1', name: '재고 사이클 하강 (재고율 전년비 상승)', src: '키친 사이클·제조업 고점 (2023.05)', f: (i) => M(i).inv3y > 0 },
+      { id: 'L2', name: '금리 상승 + 美 물가 3% 초과', src: '"외통수" 조건 (2026.08)', f: (i) => M(i).rate6 >= 0.25 && M(i).cpi > 3 },
+      { id: 'L3', name: '美 물가만 3% 초과', src: '인플레 재발 (2026.06·08)', f: (i) => M(i).cpi > 3 },
+      { id: 'L9', name: '재고 사이클 하강 + 美 물가 3% 초과 동시', src: '침체에 연준이 못 돕는 국면', f: (i) => M(i).inv3y > 0 && M(i).cpi > 3 },
+      { id: 'T2', name: '채택: 단계별 비중 + 10% 조정 재진입', src: 'T에 "사이클이 살아 있으면 10% 조정은 매수 기회" (2025.11) 추가', w: (i) => { const q = M(i), p = tier(q); return p < 1 && R[i].dd <= -0.10 && !(q.cpi > 3 && q.y6 > 0) ? 1 : p; } },
+      { id: 'T', name: '이전 채택: 단계별 비중 (100·50·0%)', src: 'L1 → 50%, L2 또는 L9 → 0%', w: (i) => tier(M(i)) },
+      { id: 'L10', name: '美 10년물 6개월 상승 + 美 물가 3% 초과', src: '"추세적 금리 상승" + 인플레 (2026.08)', f: (i) => M(i).y6 > 0 && M(i).cpi > 3 },
+      { id: 'L11', name: '美 10년물 5% 이상', src: '10년물 5.0~5.3% 돌파 (2026.06·08)', f: (i) => M(i).y >= 5 },
+      { id: 'L4', name: '美 경기선행지수 3개월 하락 (ISM 대용)', src: 'ISM을 가장 중시 (2026.08)', f: (i) => M(i).uscli3 < 0 },
+      { id: 'L5', name: '금리만 6개월 +0.5%p 이상', src: '추세적 금리 상승 (2026.08)', f: (i) => M(i).rate6 >= 0.5 },
+      { id: 'L7', name: '이격도 과열 (10개월선 +25% 이상)', src: '이격도로 탐욕 제어 (2026.08)', f: (i) => R[i].k10 && R[i].kospi / R[i].k10 - 1 > 0.25 },
+      { id: 'L8', name: '국내 선행지수 6개월 −1p', src: '경기 사이클 붕괴 (2026.05)', f: (i) => M(i).lead6 <= -1 },
+    ];
+    const run = (f, a, b) => {
+      let eq = 1, pk = 1, mdd = 0, pos = 1, tr = 0, cash = 0;
+      for (let i = a; i < b; i++) { const p = f(i); if (i > a && p !== pos) { tr++; eq *= 1 - COST * Math.abs(p - pos); } pos = p; cash += 1 - p; eq *= p * (R[i + 1].kospi / R[i].kospi) + (1 - p) * (1 + CASH / 12); pk = Math.max(pk, eq); mdd = Math.min(mdd, eq / pk - 1); }
+      return { cagr: (eq ** (12 / (b - a)) - 1) * 100, mdd: mdd * 100, tr, cash: (cash / (b - a)) * 100 };
+    };
+    const a = R.findIndex((r) => r.month === '2006-01'), m = R.findIndex((r) => r.month === '2016-01'), b = R.length - 1;
+    const hold = () => 1;
+    const H = run(hold, a, b), H1 = run(hold, a, m), H2 = run(hold, m, b);
+    const out = rules.map((r) => { const w = r.w || ((i) => (r.f(i) ? 0 : 1)); const A = run(w, a, b), B = run(w, a, m), C = run(w, m, b); return { id: r.id, name: r.name, src: r.src, cagr: A.cagr, mdd: A.mdd, cagr1: B.cagr, cagr2: C.cagr, trades: A.tr, cash: A.cash, beats: B.cagr > H1.cagr && C.cagr > H2.cagr ? '두 구간 모두 우위' : A.cagr > H.cagr ? '전체만 우위' : '열위' }; });
+    out.push({ id: 'H', name: '지속 보유', src: '비교 기준', cagr: H.cagr, mdd: H.mdd, cagr1: H1.cagr, cagr2: H2.cagr, trades: 0, cash: 0, beats: '—' });
+    return out;
+  }
+});
+
+dash.calc('lee_latest', {
+  title: '이은택 기준 현재 판정',
+  description: '가장 최근 달의 재고 사이클·금리·물가 판정과 그에 따른 보유/현금 상태, 위험 신호가 켜진 달과 꺼진 달의 이후 6개월 KOSPI 평균 등락률입니다.',
+  inputs: ['lee_check'],
+  fn: (lee_check) => {
+    const last = lee_check[lee_check.length - 1];
+    const st = (rows) => { const v = rows.map((r) => r.fwd6).filter((x) => x != null); return { n: v.length, avg: v.length ? v.reduce((x, y) => x + y, 0) / v.length : null }; };
+    const on = st(lee_check.filter((r) => r.pos === 0)), half = st(lee_check.filter((r) => r.pos === 0.5)), off = st(lee_check.filter((r) => r.pos === 1));
+    const lastSig = [...lee_check].reverse().find((r) => r.sig);
+    const fm = (m) => m.slice(0, 4) + '년 ' + (+m.slice(5, 7)) + '월';
+    const run = (f) => { let k = lee_check.length - 1; const v = f(lee_check[k]); while (k > 0 && f(lee_check[k - 1]) === v) k--; return { r: lee_check[k], n: lee_check.length - k, cut: k === 0 }; };
+    const since = (f, data) => { const o = run(f); const m = data ? o.r.data_month : o.r.month; return `<b>${fm(m)}</b>${data ? ' 지표' : ''}부터${o.cut ? ' 이전' : ''} · <b>${o.n}개월째</b>${data ? ` (판정 반영 ${fm(o.r.month)})` : ''}`; };
+    const prevOn = (f, data) => { const k = [...lee_check.keys()].reverse().find((i) => f(lee_check[i])); if (k == null) return '2006년 이후 없음'; let j = k; while (j > 0 && f(lee_check[j - 1])) j--; const m = (r) => fm(data ? r.data_month : r.month); return j === k ? `<b>${m(lee_check[k])}</b>` : `<b>${m(lee_check[j])}~${m(lee_check[k])}</b>`; };
+    const L = last;
+    const since_txt = {
+      pos_since_txt: `주식 ${L.pos * 100}%: ${since((r) => r.pos, false)}`,
+      inv_since_txt: L.inv_f ? `경고 충족(재고 쌓임): ${since((r) => r.inv_f, true)}` : `재고 줄어드는 중: ${since((r) => r.inv_f, true)} · 마지막 경고 ${prevOn((r) => r.inv_f, true)}`,
+      ri_since_txt: (L.inf_f ? `물가 3% 초과: ${since((r) => r.inf_f, true)}` : `물가 3% 이하: ${since((r) => r.inf_f, true)} · 마지막 3% 초과 ${prevOn((r) => r.inf_f, true)}`) + ' / ' + (L.ri_f ? `금리↑·물가 동시: ${since((r) => r.ri_f, true)}` : `금리↑·물가 동시 경고 마지막 ${prevOn((r) => r.ri_f, true)}`),
+      re_since_txt: L.dd <= -10 ? `10% 조정 진입: ${since((r) => r.dd <= -10, false)}` : `10% 조정 아님 · 마지막 조정 ${prevOn((r) => r.dd <= -10, false)}`,
+      nw_since_txt: L.nw_f ? `경고 충족: ${since((r) => r.nw_f, true)}` : `외통수 아님 · 마지막 경고 ${prevOn((r) => r.nw_f, true)}`,
+    };
+    return [{ ...last, ...since_txt, state: `주식 ${last.pos * 100}%`, state_sig: last.pos === 1 ? 1 : last.pos === 0 ? -1 : 0, inv_label: last.inv_f ? '재고 쌓이는 중' : '재고 줄어드는 중', inv_sig: last.inv_f ? -1 : 1, ri_label: last.ri_f ? '금리↑·물가 3%↑ 동시' : last.inf_f ? '물가만 3% 초과' : '물가 안정', ri_sig: last.ri_f ? -1 : last.inf_f ? 0 : 1, re_label: last.re_f ? '재진입 켜짐' : last.dd <= -10 ? (last.nw_f ? '조정 중이나 물가·금리 동반 상승' : '조정 중') : '10% 조정 아님', re_sig: last.re_f ? 1 : last.dd <= -10 && last.nw_f ? -1 : 0, nw_sig: last.nw_f ? -1 : 1, nw_label: last.nw_f ? '물가 3%↑ + 10년물 상승 중' : '외통수 아님', last_sig_month: lastSig ? lastSig.month : null, last_sig_type: lastSig ? (lastSig.sig > 0 ? '비중 확대' : '비중 축소') : null, on_n: on.n, on_avg: on.avg, half_n: half.n, half_avg: half.avg, off_n: off.n, off_avg: off.avg }];
+  }
+});
+
+dash.calc('strategies', {
+  title: '이동평균 전략 백테스트',
+  description: '월말 KOSPI와 선행지수 순환변동치로 전략 A~D의 보유 여부, 매수·매도 신호, 누적 배수를 2006년 1월부터 계산합니다(현금 연 2.5%, 매매 1회 0.1%).',
+  inputs: ['kr_monthly'],
+  fn: (kr_monthly) => {
+    const CASH = 0.025, COST = 0.001, START = '2006-01';
+    const R = kr_monthly.map((r) => ({ month: r.month, kospi: +r.kospi, lead: +r.lead_cycle }));
+    const ma = (i, n) => (i >= n - 1 ? R.slice(i - n + 1, i + 1).reduce((a, q) => a + q.kospi, 0) / n : null);
+    R.forEach((r, i) => { r.ma3 = ma(i, 3); r.ma6 = ma(i, 6); r.ma10 = ma(i, 10); r.lead_dn = i >= 2 && r.lead < R[i - 2].lead; });
+    const rule = {
+      A: (i) => (R[i].lead_dn && R[i].kospi < R[i].ma6 ? 0 : 1),
+      B: (i) => (R[i].lead_dn && R[i].kospi < R[i].ma10 ? 0 : 1),
+      C: (i) => (R[i].ma3 >= R[i - 1].ma3 ? 1 : 0),
+      D: (i) => (R[i].ma10 >= R[i - 1].ma10 ? 1 : 0),
+    };
+    const f0 = (v) => Math.round(v).toLocaleString('ko-KR');
+    const pc = (a, b) => (a / b - 1) * 100;
+    const sg1 = (v) => (v >= 0 ? '+' : '') + v.toFixed(1);
+    const why = (k, i, buy) => {
+      const r = R[i], q = R[i - 1];
+      if (k === 'A' || k === 'B') {
+        const mk = k === 'A' ? 'ma6' : 'ma10', mn = k === 'A' ? '6개월선' : '10개월선';
+        const ld = `선행지수 ${r.lead.toFixed(1)}(2개월 전 ${R[i - 2].lead.toFixed(1)})`;
+        const mv = `KOSPI ${f0(r.kospi)}, ${mn} ${f0(r[mk])} 대비 ${sg1(pc(r.kospi, r[mk]))}%`;
+        if (!buy) return `선행지수 하락과 ${mn} 이탈이 겹침: ${ld}, ${mv}`;
+        const up = !r.lead_dn, above = r.kospi >= r[mk];
+        if (up && above) return `선행지수 하락 멈춤과 ${mn} 회복이 함께 나옴: ${ld}, ${mv}`;
+        if (up) return `선행지수 하락 멈춤(아직 ${mn} 아래): ${ld}, ${mv}`;
+        return `KOSPI ${mn} 회복(선행지수는 아직 하락): ${mv}, ${ld}`;
+      }
+      const mk = k === 'C' ? 'ma3' : 'ma10', mn = k === 'C' ? '3개월선' : '10개월선';
+      return `${mn} ${buy ? '상승' : '하락'} 전환: 전월 ${f0(q[mk])} → ${f0(r[mk])}(${sg1(pc(r[mk], q[mk]))}%), KOSPI ${f0(r.kospi)}`;
+    };
+    const i0 = R.findIndex((r) => r.month === START);
+    const eq = { A: 1, B: 1, C: 1, D: 1, H: 1 };
+    const prev = {};
+    const out = [];
+    for (let i = i0; i < R.length; i++) {
+      const r = R[i];
+      const row = { month: r.month, kospi: r.kospi, ma3: r.ma3, ma6: r.ma6, ma10: r.ma10 };
+      if (i > i0) {
+        const g = r.kospi / R[i - 1].kospi;
+        eq.H *= g;
+        for (const k of 'ABCD') eq[k] *= prev[k] ? g : 1 + CASH / 12;
+      }
+      for (const k of 'ABCD') {
+        const p = rule[k](i);
+        if (i > i0 && p !== prev[k]) eq[k] *= 1 - COST;
+        row['pos_' + k] = p;
+        row['sig_' + k] = i > i0 && p !== prev[k] ? (p ? 1 : -1) : 0;
+        row['why_' + k] = row['sig_' + k] ? why(k, i, p === 1) : null;
+        row['eq_' + k] = eq[k];
+        prev[k] = p;
+      }
+      row.eq_H = eq.H;
+      out.push(row);
+    }
+    return out;
+  }
+});
+
+dash.calc('strat_summary', {
+  title: '전략별 성과 요약',
+  description: '전략 A~D와 지속 보유의 누적 배수, 연평균 수익률, 최대낙폭, 매매 횟수, 마지막 달의 보유 상태입니다.',
+  inputs: ['strategies'],
+  fn: (strategies) => {
+    const names = { A: 'A. 선행지수↓ + 6개월선 이탈', B: 'B. 선행지수↓ + 10개월선 이탈', C: 'C. 3개월선 하락 전환', D: 'D. 10개월선 하락 전환', H: '지속 보유' };
+    const yrs = (strategies.length - 1) / 12;
+    return 'ABCDH'.split('').map((k) => {
+      let pk = 1, mdd = 0, trades = 0;
+      strategies.forEach((r) => { pk = Math.max(pk, r['eq_' + k]); mdd = Math.min(mdd, r['eq_' + k] / pk - 1); if (k !== 'H' && r['sig_' + k]) trades++; });
+      const last = strategies[strategies.length - 1];
+      const total = last['eq_' + k];
+      return { id: k, name: names[k], total, cagr: (total ** (1 / yrs) - 1) * 100, mdd: mdd * 100, trades: k === 'H' ? 0 : trades, now: k === 'H' ? '보유' : last['pos_' + k] ? '보유(주식)' : '현금' };
+    });
+  }
+});
+
+dash.calc('strat_signals', {
+  title: '전략별 매매 신호',
+  description: '전략 A~D의 매수·매도 신호가 난 달, 그때 KOSPI, 신호 이유, 직전 신호 이후 KOSPI 등락률입니다.',
+  inputs: ['strategies'],
+  fn: (strategies) => {
+    const out = [];
+    for (const k of 'ABCD') {
+      let last = null;
+      strategies.forEach((r) => {
+        const sg = r['sig_' + k];
+        if (!sg) return;
+        out.push({ id: k + '-' + r.month, strategy: k, month: r.month, type: sg > 0 ? '매수' : '매도', kospi: r.kospi, reason: r['why_' + k], ret: last ? (r.kospi / last - 1) * 100 : null });
+        last = r.kospi;
+      });
+    }
+    return out;
+  }
+});
+
+dash.calc('cta_latest', {
+  title: 'CTA 포지션 최신 상태',
+  description: '마지막 거래일의 추정 포지션과 1·3·6개월 신호, 2016년 11월 15일 이후 분포에서의 위치(하위 %)와 최저값, 부호가 바뀐 날, 신호 전환 가격까지의 거리(%)입니다.',
+  inputs: ['cta_ndx'],
+  fn: (cta_ndx) => {
+    const R = cta_ndx.map((r) => ({ date: r.date, close: +r.close, s1m: +r.s1m, s3m: +r.s3m, s6m: +r.s6m, est_bn: +r.est_bn, flip_1m: +r.flip_1m, flip_3m: +r.flip_3m, flip_6m: +r.flip_6m })).filter((r) => isFinite(r.est_bn));
+    const n = R.length, r = R[n - 1];
+    const H = R.filter((x) => x.date >= '2016-11-15');
+    const low = H.reduce((a, x) => (x.est_bn < a.est_bn ? x : a), H[0]);
+    const pct = (100 * H.filter((x) => x.est_bn < r.est_bn).length) / H.length;
+    const floor = -3.9;
+    let k = n - 1; const neg = r.est_bn < 0; while (k > 0 && (R[k - 1].est_bn < 0) === neg) k--;
+    const fd = (d) => d.slice(0, 4) + '.' + d.slice(5, 7) + '.' + d.slice(8);
+    const since_txt = (neg ? '순매도' : '순매수') + ` 전환: <b>${fd(R[k].date)}</b>부터 · <b>${n - k}거래일째</b>`;
+    const label = r.est_bn <= floor ? '역사적 하단 (매도 소진 구간)' : r.est_bn < 0 ? '순매도' : r.est_bn >= 10 ? '역사적 상단 (매수 과열)' : '순매수';
+    return [{ ...r, pct, min_bn: low.est_bn, min_date: fd(low.date), chg5: r.est_bn - R[n - 6].est_bn, since_txt, label,
+      sig: r.est_bn <= floor ? 1 : r.est_bn >= 10 ? -1 : 0,
+      d1m: (r.flip_1m / r.close - 1) * 100, d3m: (r.flip_3m / r.close - 1) * 100, d6m: (r.flip_6m / r.close - 1) * 100 }];
+  }
+});
+
+dash.calc('cftc_latest', {
+  title: 'CFTC 최신 주',
+  description: '최신 주 레버리지 펀드 순포지션(10억 달러), 미결제약정 대비 비중, 전주 대비 변화입니다.',
+  inputs: ['cftc_ndx'],
+  fn: (cftc_ndx) => {
+    const R = cftc_ndx.map((r) => ({ date: r.date, lev_net_bn: +r.lev_net_bn, lev_net_pct_oi: +r.lev_net_pct_oi })).filter((r) => isFinite(r.lev_net_bn));
+    const r = R[R.length - 1], p = R[R.length - 2];
+    return [{ ...r, chg: r.lev_net_bn - p.lev_net_bn }];
+  }
+});
+
+dash.calc('leadlag_best', {
+  title: '최고 상관 시차',
+  description: '시차 상관 중 상관계수가 가장 높은 시차입니다.',
+  inputs: ['leadlag'],
+  fn: (leadlag) => [leadlag.reduce((b, r) => (r.corr > b.corr ? r : b), leadlag[0])]
+});
+</script>
+
+<script>
+(() => {
+  const { CONST, st, line, fail, slice } = window.KD;
+  const fmt0 = d3.format(',.0f'), fmt1 = d3.format(',.1f'), fmt2 = d3.format('.2f'), fmt1s = d3.format('+,.1f');
+  const one = (id) => { const d = dash.data(id); return d.status === 'ok' && d.data.length ? d.data[0] : null; };
+  const num = (f) => (el) => { const r = one(el.dataset.source); const v = r && r[el.dataset.field]; el.textContent = v == null || !isFinite(v) ? '—' : f(v); };
+  dash.draw('num0', num(fmt0));
+  dash.draw('num1', num(fmt1));
+  dash.draw('num1s', num(fmt1s));
+  dash.draw('num2', num(fmt2));
+  dash.draw('text', (el) => { const r = one(el.dataset.source); const v = r && r[el.dataset.field]; el.textContent = v == null ? '—' : String(v); });
+  dash.draw('asof', (el) => { const r = one('latest'); el.textContent = r ? r.month.replace('-', '년 ') + '월' : '—'; });
+  dash.draw('score', (el) => { const r = one('latest'); el.textContent = r && r.score != null ? d3.format('+.1~f')(r.score).replace('-', '−') : '—'; });
+  dash.draw('stance', (el) => { const r = one('latest'); el.textContent = r ? r.stance : '—'; });
+  dash.draw('weight', (el) => { const r = one('latest'); el.textContent = r ? String(r.weight) : '—'; });
+  dash.draw('const', (el) => { const v = CONST[el.dataset.k]; el.textContent = v == null ? '—' : String(v); });
+  dash.draw('pill', (el) => {
+    const r = one('latest'); const s = r && r[el.dataset.sig];
+    el.textContent = r && r[el.dataset.field] != null ? r[el.dataset.field] : '—';
+    el.classList.toggle('pos', s > 0); el.classList.toggle('neg', s < 0); el.classList.toggle('neu', s === 0);
+  });
+
+  dash.onData(() => {
+    const d = dash.data('latest'); const r = d.status === 'ok' && d.data[0];
+    const code = r ? (r.score >= CONST.scoreHi ? 'pos' : r.score <= CONST.scoreLo ? 'neg' : 'neu') : null;
+    document.querySelectorAll('[data-stance]').forEach((p) => { p.hidden = p.dataset.stance !== code; });
+    document.querySelectorAll('.kd-sw[data-c]').forEach((s) => { s.style.background = dash.colors[+s.dataset.c]; });
+    document.querySelectorAll('.kd-sw[data-tone]').forEach((s) => { s.style.background = s.dataset.tone === 'ok' ? 'var(--color-ok)' : s.dataset.tone === 'muted' ? 'var(--cds-chart-muted)' : 'var(--color-bad)'; });
+  });
+
+  const rowsOr = (el, id) => { const d = dash.data(id); if (d.status !== 'ok') { fail(el, d.status); return null; } return d.data; };
+  const pct = (v) => fmt1(v) + '%';
+
+  dash.draw('chScore', (el) => {
+    const rows = rowsOr(el, 'signals'); if (!rows) return;
+    const R = slice(rows.filter((r) => r.score != null));
+    line(el, R, { height: 300, log: true, series: [{ key: 'kospi', name: 'KOSPI', c: 0 }], yFmt: fmt0, tipFmt: fmt0, shade: (p) => p.stance_code, tipExtra: (p) => `점수 ${d3.format('+.1~f')(p.score)}` });
+  });
+  dash.draw('chExp', (el) => {
+    const rows = rowsOr(el, 'signals'); if (!rows) return;
+    line(el, slice(rows.filter((r) => r.exp_yoy3 != null)), { series: [{ key: 'exp_yoy3', name: '수출', c: 1 }, { key: 'kospi_yoy', name: 'KOSPI', c: 0 }], refs: [{ y: 0 }], yFmt: (v) => fmt0(v) + '%', tipFmt: pct });
+  });
+  dash.draw('chLead', (el) => {
+    const rows = rowsOr(el, 'signals'); if (!rows) return;
+    line(el, slice(rows), { series: [{ key: 'lead', name: '통계청', c: 2 }, { key: 'cli', name: 'OECD', c: 3 }], refs: [{ y: 100 }], yFmt: fmt0, tipFmt: fmt2 });
+  });
+  dash.draw('chBuf', (el) => {
+    const rows = rowsOr(el, 'signals'); if (!rows) return;
+    const R = slice(rows.filter((r) => r.buffett != null));
+    const last = rows[rows.length - 1];
+    line(el, R, { series: [{ key: 'buffett', name: '시총/GDP', c: 4 }], refs: last.buf_mean ? [{ y: last.buf_mean }] : [], band: (p) => (last.buf_mean ? [last.buf_mean - last.buf_sd, last.buf_mean + last.buf_sd] : null), yFmt: (v) => fmt0(v) + '%', tipFmt: (v) => fmt0(v) + '%' });
+  });
+  dash.draw('chGap', (el) => {
+    const rows = rowsOr(el, 'signals'); if (!rows) return;
+    line(el, slice(rows.filter((r) => r.fair != null)), { log: true, series: [{ key: 'kospi', name: 'KOSPI', c: 0 }, { key: 'fair', name: '적정', c: 1 }], yFmt: fmt0, tipFmt: fmt0, tipExtra: (p) => `괴리 ${fmt1s(p.gap)}%` });
+  });
+  dash.draw('chMa', (el) => {
+    const rows = rowsOr(el, 'signals'); if (!rows) return;
+    line(el, slice(rows.filter((r) => r.ma_l != null)), { height: 320, log: true, series: [{ key: 'ma_l', name: '200일 근사', c: 6 }, { key: 'ma_s', name: '50일 근사', c: 1 }, { key: 'kospi', name: 'KOSPI', c: 0 }], yFmt: fmt0, tipFmt: fmt0 });
+  });
+  const MAKEY = { A: 'ma6', B: 'ma10', C: 'ma3', D: 'ma10' };
+  const MANAME = { A: '6개월선(약 120일선)', B: '10개월선(약 200일선)', C: '3개월선(약 60일선)', D: '10개월선(약 200일선)' };
+  dash.draw('maLabel', (el) => { el.textContent = MANAME[st.strat]; });
+  dash.draw('maLabel2', (el) => { el.textContent = MANAME[st.strat]; });
+  dash.draw('chStrat', (el) => {
+    const rows = rowsOr(el, 'strategies'); if (!rows) return;
+    const k = st.strat, R = slice(rows);
+    const markers = R.filter((r) => r['sig_' + k]).map((r) => ({ month: r.month, type: r['sig_' + k] }));
+    line(el, R, { height: 340, log: true, series: [{ key: MAKEY[k], name: MANAME[k], c: 6 }, { key: 'kospi', name: 'KOSPI', c: 0 }], shade: (p) => (p['pos_' + k] === 0 ? -1 : null), markers, yFmt: fmt0, tipFmt: fmt0, tipExtra: (p) => (p['sig_' + k] ? (p['sig_' + k] > 0 ? '매수 신호 · ' : '매도 신호 · ') + p['why_' + k] : p['pos_' + k] ? '주식 보유' : '현금') });
+  });
+  dash.draw('chStrat2y', (el) => {
+    const rows = rowsOr(el, 'strategies'); if (!rows) return;
+    el.replaceChildren();
+    const k = st.strat, y0 = +rows[0].month.slice(0, 4), y1 = +rows[rows.length - 1].month.slice(0, 4);
+    for (let y = y0; y <= y1; y += 2) {
+      const ix = rows.map((r, i) => [r, i]).filter(([r]) => +r.month.slice(0, 4) >= y && +r.month.slice(0, 4) < y + 2);
+      if (ix.length < 2) continue;
+      const iA = Math.max(0, ix[0][1] - 1), iB = ix[ix.length - 1][1];
+      const R = rows.slice(iA, iB + 1);
+      const hold = (R[R.length - 1].eq_H / R[0].eq_H - 1) * 100, strat = (R[R.length - 1]['eq_' + k] / R[0]['eq_' + k] - 1) * 100;
+      const box = document.createElement('div'); box.className = 'kd-panel';
+      const t = document.createElement('div'); t.className = 't'; t.textContent = y + ' ~ ' + Math.min(y + 1, y1);
+      const sm = document.createElement('div'); sm.className = 's';
+      const nS = R.slice(1).filter((r) => r['sig_' + k] < 0).length, nB = R.slice(1).filter((r) => r['sig_' + k] > 0).length;
+      sm.textContent = `보유 ${fmt1s(hold)}% · 전략 ${fmt1s(strat)}% · 매도 ${nS} / 매수 ${nB}`;
+      const c = document.createElement('div'); c.className = 'c';
+      box.append(t, sm, c); el.append(box);
+      const markers = R.slice(1).filter((r) => r['sig_' + k]).map((r) => ({ month: r.month, type: r['sig_' + k] }));
+      line(c, R, { height: 170, log: true, series: [{ key: MAKEY[k], name: MANAME[k], c: 6 }, { key: 'kospi', name: 'KOSPI', c: 0 }], shade: (p) => (p['pos_' + k] === 0 ? -1 : null), markers, yFmt: fmt0, tipFmt: fmt0, tipExtra: (p) => (p['sig_' + k] ? (p['sig_' + k] > 0 ? '매수 신호 · ' : '매도 신호 · ') + p['why_' + k] : p['pos_' + k] ? '주식 보유' : '현금') });
+    }
+  });
+  dash.draw('chEq', (el) => {
+    const rows = rowsOr(el, 'strategies'); if (!rows) return;
+    const k = st.strat, R = slice(rows), b0 = R[0];
+    const E = R.map((r) => ({ month: r.month, s: r['eq_' + k] / b0['eq_' + k], h: r.eq_H / b0.eq_H }));
+    line(el, E, { log: true, series: [{ key: 'h', name: '보유', muted: true }, { key: 's', name: '전략', c: 2 }], yFmt: (v) => fmt1(v) + '배', tipFmt: (v) => fmt2(v) + '배' });
+  });
+  dash.draw('stratRows', (el) => {
+    const d = dash.data('strat_summary'); el.replaceChildren(); if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      [[r.name], [fmt2(r.total) + '배', 'n'], [fmt1(r.cagr), 'n'], [fmt0(r.mdd), 'n'], [r.id === 'H' ? '—' : String(r.trades), 'n'], [r.now]].forEach(([t, c]) => { const td = document.createElement('td'); if (c) td.className = c; td.textContent = t; tr.append(td); });
+      el.append(tr);
+    });
+  });
+  dash.draw('sigRows', (el) => {
+    const d = dash.data('strat_signals'); el.replaceChildren(); if (d.status !== 'ok') return;
+    d.data.filter((r) => r.strategy === st.strat).reverse().forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      [[r.month.replace('-', '.'), 'n'], [r.type, r.type === '매수' ? 'buy' : 'sell'], [fmt0(r.kospi), 'n'], [r.ret == null ? '—' : fmt1s(r.ret), 'n'], [r.reason || '—', 'why']].forEach(([t, c]) => { const td = document.createElement('td'); td.className = c; td.textContent = t; tr.append(td); });
+      el.append(tr);
+    });
+  });
+  dash.draw('pbrBands', (el) => { el.textContent = CONST.pbrBands.map((b) => b.toFixed(1)).join(' · '); });
+  dash.draw('chPbrBand', (el) => {
+    const rows = rowsOr(el, 'signals'); if (!rows) return;
+    const R = slice(rows.filter((r) => r.bps != null)).map((r) => { const o = { ...r }; CONST.pbrBands.forEach((b, i) => { o['band' + i] = r.bps * b; }); return o; });
+    const series = CONST.pbrBands.map((b, i) => ({ key: 'band' + i, name: b.toFixed(1) + '배', muted: true, endLabel: b.toFixed(1) + 'x' })).reverse();
+    series.push({ key: 'kospi', name: 'KOSPI', c: 0 });
+    line(el, R, { height: 320, log: true, series, yFmt: fmt0, tipFmt: fmt0, tipExtra: (p) => `PBR ${fmt2(p.pbr)}배` });
+  });
+  dash.draw('chPbr', (el) => {
+    const rows = rowsOr(el, 'signals'); if (!rows) return;
+    const L = one('latest');
+    line(el, slice(rows.filter((r) => r.pbr != null)), { height: 320, series: [{ key: 'pbr', name: 'PBR', c: 5 }], refs: L ? [{ y: L.pbr_mean }] : [], band: () => (L ? [L.pbr_mean - L.pbr_sd, L.pbr_mean + L.pbr_sd] : null), yFmt: (v) => fmt1(v) + '배', tipFmt: (v) => fmt2(v) + '배' });
+  });
+  dash.draw('chLag', (el) => {
+    const rows = rowsOr(el, 'leadlag'); if (!rows) return;
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth || 500), H = 240, m = { t: 12, r: 8, b: 40, l: 36 };
+    const best = rows.reduce((b, r) => (r.corr > b.corr ? r : b), rows[0]);
+    const x = d3.scaleBand().domain(rows.map((r) => r.lag)).range([m.l, W - m.r]).padding(0.25);
+    const lo = Math.min(0, d3.min(rows, (r) => r.corr)), y = d3.scaleLinear().domain([lo, 1]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+    y.ticks(4).forEach((t) => {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('text').attr('x', m.l - 6).attr('y', y(t)).attr('dy', '0.32em').attr('text-anchor', 'end').style('fill', 'var(--color-fg-muted)').attr('font-size', 'var(--cds-font-size-caption)').text(d3.format('.1f')(t));
+    });
+    rows.forEach((r) => {
+      const y0 = y(Math.max(0, r.corr)), h = Math.abs(y(r.corr) - y(0));
+      svg.append('rect').attr('x', x(r.lag) + Math.max(0, (x.bandwidth() - 32) / 2)).attr('width', Math.min(32, x.bandwidth())).attr('y', y0).attr('height', Math.max(1, h)).attr('rx', 3).style('fill', r.lag === best.lag ? dash.colors[0] : 'var(--cds-chart-muted)');
+      svg.append('text').attr('x', x(r.lag) + x.bandwidth() / 2).attr('y', H - m.b + 16).attr('text-anchor', 'middle').style('fill', 'var(--color-fg-muted)').attr('font-size', 'var(--cds-font-size-caption)').text(r.lag > 0 ? '+' + r.lag : r.lag);
+    });
+    svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').style('fill', 'var(--color-fg-muted)').attr('font-size', 'var(--cds-font-size-caption)').text('시차 (개월)');
+  });
+  dash.draw('num2s', num(d3.format('+.2f')));
+  dash.draw('sinceTxt', (el) => {
+    const r = one(el.dataset.source); const v = r && r[el.dataset.field];
+    el.replaceChildren(); if (v == null) { el.textContent = '—'; return; }
+    const t = document.createElement('template'); t.innerHTML = v.replace(/<(?!\/?b>)/g, '&lt;'); el.append(t.content);
+  });
+  dash.draw('dPill', (el) => {
+    const r = one('daily_latest'); const s = r && r[el.dataset.sig];
+    el.textContent = r && r[el.dataset.field] != null ? r[el.dataset.field] : '—';
+    el.classList.toggle('pos', s > 0); el.classList.toggle('neg', s < 0); el.classList.toggle('neu', s === 0);
+  });
+  const fD = d3.utcFormat('%Y.%m.%d');
+  dash.draw('chDaily', (el) => {
+    const d = dash.data('daily'); if (d.status !== 'ok') { fail(el, d.status); return; }
+    const R = d.data.slice(-500).map((r) => ({ ...r, month: r.date }));
+    line(el, R, { height: 300, series: [{ key: 'close', name: 'KOSPI', c: 0 }, { key: 'm50', name: '50일선', c: 1 }, { key: 'm200', name: '200일선', c: 2 }], yFmt: fmt0, tipFmt: fmt0, dFmt: fD });
+  });
+  dash.draw('chDisp', (el) => {
+    const d = dash.data('daily'); if (d.status !== 'ok') { fail(el, d.status); return; }
+    const R = d.data.slice(-500).map((r) => ({ ...r, month: r.date }));
+    line(el, R, { series: [{ key: 'disp', name: '50일 이격도', c: 1 }], refs: [{ y: 100 }, { y: 130 }], yFmt: (v) => fmt0(v) + '%', tipFmt: (v) => fmt1(v) + '%', dFmt: fD });
+  });
+  dash.draw('ctaPill', (el) => {
+    const r = one('cta_latest'); const s = r && r.sig;
+    el.textContent = r ? r.label : '—';
+    el.classList.toggle('pos', s > 0); el.classList.toggle('neg', s < 0); el.classList.toggle('neu', s === 0);
+  });
+  dash.draw('chCta', (el) => {
+    const d = dash.data('cta_ndx'); if (d.status !== 'ok') { fail(el, d.status); return; }
+    const R = d.data.filter((r) => r.date >= '2016-11-15').map((r) => ({ month: r.date, est_bn: +r.est_bn, close: +r.close }));
+    line(el, R, { height: 300, series: [{ key: 'est_bn', name: '추정 포지션', c: 0 }], refs: [{ y: 0 }, { y: -3.9 }], yFmt: fmt0, tipFmt: fmt1s, tipExtra: (p) => 'NDX ' + fmt0(p.close), dFmt: fD });
+  });
+  dash.draw('chCftc', (el) => {
+    const d = dash.data('cftc_ndx'); if (d.status !== 'ok') { fail(el, d.status); return; }
+    const R = d.data.filter((r) => r.date >= '2016-11-15').map((r) => ({ month: r.date, lev_net_bn: +r.lev_net_bn }));
+    line(el, R, { series: [{ key: 'lev_net_bn', name: '레버리지 펀드', c: 1 }], refs: [{ y: 0 }], yFmt: fmt0, tipFmt: fmt1s, dFmt: fD });
+  });
+  dash.draw('leePill', (el) => {
+    const r = one('lee_latest'); const s = r && r[el.dataset.sig];
+    el.textContent = r && r[el.dataset.field] != null ? r[el.dataset.field] : '—';
+    el.classList.toggle('pos', s > 0); el.classList.toggle('neg', s < 0); el.classList.toggle('neu', s === 0);
+  });
+  dash.draw('chLee', (el) => {
+    const rows = rowsOr(el, 'lee_check'); if (!rows) return;
+    const R = slice(rows);
+    const markers = R.slice(1).filter((r) => r.sig).map((r) => ({ month: r.month, type: r.sig }));
+    line(el, R, { height: 340, log: true, series: [{ key: 'kospi', name: 'KOSPI', c: 0 }], shade: (p) => (p.pos === 0 ? -1 : p.pos === 0.5 ? 'half' : null), markers, yFmt: fmt0, tipFmt: fmt0, tipExtra: (p) => (p.sig ? (p.sig > 0 ? '비중 확대 · ' : '비중 축소 · ') + p.why : `주식 ${p.pos_pct}% · ${p.reason}`) });
+  });
+  const leeEv = (R, kospi) => {
+    const on = (f) => R.filter((r, i) => i > 0 && r[f] && !R[i - 1][f]).map((r) => r.month);
+    const warn = 'var(--color-warn, #b26b00)';
+    const points = [
+      ...on('inv_f').map((m) => ({ month: m, key: 'inv3y', label: '1', color: 'var(--color-bad)' })),
+      ...on('inf_f').map((m) => ({ month: m, key: 'cpi', label: '2', color: warn })),
+      ...on('ri_f').map((m) => ({ month: m, key: 'cpi', label: '금', color: 'var(--color-bad)' })),
+      ...on('nw_f').map((m) => ({ month: m, key: 'cpi', label: '4', color: '#7a3e9d' })),
+    ];
+    if (kospi) points.forEach((p) => { p.key = 'kospi'; });
+    const vlines = R.filter((r, i) => i > 0 && r.sig < 0).map((r) => ({ month: r.month }));
+    const wl = (p) => [p.inv_f && '①재고', p.inf_f && '②물가3%', p.ri_f && '금리+물가', p.nw_f && '④외통수'].filter(Boolean).join('·') || '경고 없음';
+    return { points, vlines, wl };
+  };
+  // 경고가 새로 켜진 달과 비중이 바뀐 달의 일지(날짜는 판정이 반영된 달, 지수는 그 달 말 KOSPI)
+  const leeLog = (R) => {
+    const N = [['inv_f', '①재고 쌓이기 시작'], ['inf_f', '②美 물가 3% 돌파'], ['ri_f', '금리↑ + 물가 3%↑'], ['nw_f', '④외통수(물가 3%↑ + 10년물↑)']];
+    const out = [];
+    R.forEach((r, i) => {
+      if (!i) return; const q = R[i - 1];
+      const on = N.filter(([k]) => r[k] && !q[k]).map(([, t]) => t);
+      if (!on.length && !r.sig) return;
+      out.push({ month: r.month, data_month: r.data_month, kospi: r.kospi, on, sig: r.sig, pos_pct: r.pos_pct, prev_pct: q.pos_pct, why: r.why, fwd6: R[i + 6] ? (R[i + 6].kospi / r.kospi - 1) * 100 : null });
+    });
+    return out;
+  };
+  dash.draw('leeLogRows', (el) => {
+    const rows = rowsOr(el, 'lee_check'); el.replaceChildren(); if (!rows) return;
+    const fm = (m) => m.slice(0, 4) + '.' + m.slice(5, 7);
+    leeLog(rows).reverse().forEach((e) => {
+      const tr = document.createElement('tr'); tr.dataset.key = e.month;
+      const act = e.sig ? `주식 ${e.prev_pct}% → ${e.pos_pct}%` : '비중 그대로';
+      [[fm(e.month), 'n'], [fmt0(e.kospi), 'n'], [e.on.join(', ') || '—'], [act, e.sig > 0 ? 'buy' : e.sig < 0 ? 'sell' : ''], [e.fwd6 == null ? '—' : fmt1s(e.fwd6), 'n' + (e.fwd6 == null || !e.sig ? '' : (e.sig < 0) === (e.fwd6 < 0) ? ' buy' : ' sell')]]
+        .forEach(([t, c]) => { const td = document.createElement('td'); if (c) td.className = c; td.textContent = t; tr.append(td); });
+      el.append(tr);
+    });
+  });
+  dash.draw('chLeeIndK', (el) => {
+    const rows = rowsOr(el, 'lee_check'); if (!rows) return;
+    const R = slice(rows); const { points, vlines, wl } = leeEv(R, true);
+    const ym = (m) => m.slice(2, 4) + '.' + m.slice(5, 7);
+    const flags = leeLog(R).map((e) => ({ month: e.month, key: 'kospi', side: e.sig > 0 ? 'buy' : 'sell', color: e.sig > 0 ? 'var(--color-ok)' : e.sig < 0 ? 'var(--color-bad)' : 'var(--color-fg-muted)', noDot: true,
+      l1: ym(e.month) + (e.sig ? (e.sig > 0 ? ' ▲' : ' ▼') + e.pos_pct + '%' : ''), l2: fmt0(e.kospi) }));
+    line(el, R, { height: 380, ml: 52, log: true, flags, flagGap: 50, flagHalf: 24, series: [{ key: 'kospi', name: 'KOSPI', c: 0 }], shade: (p) => (p.pos === 0 ? -1 : p.pos === 0.5 ? 'half' : null), points, yFmt: fmt0, tipFmt: fmt0, tipExtra: (p) => `주식 ${p.pos_pct}% · ${wl(p)}${p.sig < 0 ? ' · 비중 축소' : p.sig > 0 ? ' · 비중 확대' : ''}` });
+  });
+  dash.draw('chLeeInd', (el) => {
+    const rows = rowsOr(el, 'lee_check'); if (!rows) return;
+    const R = slice(rows); const { points, vlines, wl } = leeEv(R, false);
+    line(el, R, { height: 500, ml: 52, series: [{ key: 'inv3y', name: '재고율 전년비', c: 2 }, { key: 'cpi', name: '美 소비자물가', c: 4 }], refs: [{ y: 0 }, { y: CONST.leeCpi }], shade: (p) => (p.pos === 0 ? -1 : p.pos === 0.5 ? 'half' : null), points, vlines, yFmt: fmt0, tipFmt: fmt1, tipExtra: (p) => `주식 ${p.pos_pct}% · ${wl(p)}${p.sig < 0 ? ' · 비중 축소' : ''} · 대출금리 6개월 ${d3.format('+.2f')(p.rate6)}%p` });
+  });
+  dash.draw('chLeeEq', (el) => {
+    const rows = rowsOr(el, 'lee_check'); if (!rows) return;
+    line(el, rows, { height: 300, log: true, series: [{ key: 'eq_H', name: '지속 보유', muted: true }, { key: 'eq_L', name: '이은택 기준', c: 6 }], yFmt: (v) => fmt1(v) + '배', tipFmt: (v) => fmt2(v) + '배' });
+  });
+  dash.draw('leeTestRows', (el) => {
+    const d = dash.data('lee_tests'); el.replaceChildren(); if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      [[r.name], [r.src], [fmt1(r.cagr), 'n'], [fmt0(r.mdd), 'n'], [fmt1(r.cagr1), 'n'], [fmt1(r.cagr2), 'n'], [fmt0(r.cash), 'n'], [r.beats, r.beats === '두 구간 모두 우위' ? 'buy' : r.beats === '열위' ? 'sell' : '']].forEach(([t, c]) => { const td = document.createElement('td'); if (c) td.className = c; td.textContent = t; tr.append(td); });
+      if (r.id === 'T') tr.style.fontWeight = '600';
+      el.append(tr);
+    });
+  });
+  dash.draw('kimRows', (el) => {
+    const d = dash.data('kim_views'); el.replaceChildren(); if (d.status !== 'ok') return;
+    [...d.data].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : +a.id - +b.id)).forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      [['id', 'n'], ['date', 'n'], ['topic'], ['view']].forEach(([k, c]) => { const td = document.createElement('td'); if (c) td.className = c; td.textContent = r[k]; tr.append(td); });
+      const td = document.createElement('td');
+      if (/^https:\/\//.test(r.url || '')) { const a = document.createElement('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.source; td.append(a); } else td.textContent = r.source;
+      tr.append(td); el.append(tr);
+    });
+  });
+
+  document.querySelectorAll('.kd-range:not([data-mx]) button').forEach((btn) => btn.addEventListener('click', () => {
+    st.range = +btn.dataset.range;
+    document.querySelectorAll('.kd-range:not([data-mx]) button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    ['chScore', 'chExp', 'chLead', 'chBuf', 'chGap', 'chPbrBand', 'chPbr', 'chMa', 'chStrat', 'chEq', 'chLee', 'chLeeInd', 'chLeeIndK', 'leeLogRows'].forEach((n) => dash.draw(n));
+  }));
+  document.querySelectorAll('.kd-tabs button').forEach((btn) => btn.addEventListener('click', () => {
+    st.strat = btn.dataset.strat;
+    document.querySelectorAll('.kd-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll('[data-strat-note]').forEach((n) => { n.hidden = n.dataset.stratNote !== st.strat; });
+    ['chStrat', 'chStrat2y', 'chEq', 'sigRows', 'maLabel', 'maLabel2'].forEach((n) => dash.draw(n));
+  }));
+})();
+</script>
+<script>
+(() => {
+  const CPI = { near: 0.3, kr: [{ y: 2.5, tag: '주의' }, { y: 3, tag: '경고' }], us: [{ y: 3, tag: '주의' }, { y: 4, tag: '경고' }, { y: 5, tag: '위험' }], target: 2 };
+  const NAME = { kr: '한국', us: '미국' };
+  const fmt1 = d3.format(',.1f'), fmt1s = d3.format('+,.1f'), fmt0 = d3.format(',.0f');
+  const sgn = (v) => (v == null || !isFinite(v) ? '—' : fmt1s(v).replace('-', '−'));
+
+  dash.calc('cpi_rows', {
+    title: '물가·주가 월별 수치와 이후 수익률',
+    description: 'CSV 문자열을 숫자로 바꾸고, 각 달 다음 달부터 6·12개월 KOSPI(OECD 한국 주가)와 미국 주가 수익률, 12개월 안 KOSPI 최대 낙폭을 붙입니다.',
+    inputs: ['cpi_monthly'],
+    fn: (cpi_monthly) => {
+      const num = (v) => (v === '' || v == null ? null : +v);
+      const R = cpi_monthly.map((r) => ({ month: r.month, kr: num(r.kr_cpi_yoy), us: num(r.us_cpi_yoy), ke: num(r.kr_stock), ue: num(r.us_stock) }));
+      const fwd = (k, i, h) => { const a = R[i + 1], b = R[i + 1 + h]; return a && b && a[k] && b[k] ? Math.round((b[k] / a[k] - 1) * 1000) / 10 : null; };
+      const dd = (i) => { const a = R[i + 1]; if (!a || !a.ke || !R[i + 13]) return null; let lo = a.ke; for (let j = i + 1; j <= i + 13; j++) { if (R[j].ke == null) return null; lo = Math.min(lo, R[j].ke); } return Math.round((lo / a.ke - 1) * 1000) / 10; };
+      return R.map((r, i) => ({ ...r, kr6: fwd('ke', i, 6), kr12: fwd('ke', i, 12), us6: fwd('ue', i, 6), us12: fwd('ue', i, 12), kr_dd: dd(i) }));
+    },
+  });
+
+  dash.calc('cpi_events', {
+    title: '물가 레벨 새로 돌파한 달',
+    description: '직전 12개월 내내 레벨 아래였다가 그 달 레벨 이상이 된 달(한국 2.5·3%, 미국 3·4·5%)과 그 뒤 주가 수익률.',
+    inputs: ['cpi_rows'],
+    fn: (cpi_rows) => {
+      const levels = { kr: CPI.kr.map((l) => l.y), us: CPI.us.map((l) => l.y) }; const out = [];
+      Object.entries(levels).forEach(([c, Ls]) => Ls.forEach((L) => {
+        for (let i = 12; i < cpi_rows.length; i++) {
+          const v = cpi_rows[i][c]; if (v == null || v < L) continue;
+          let below = true; for (let j = i - 12; j < i; j++) { const p = cpi_rows[j][c]; if (p != null && p >= L) { below = false; break; } }
+          if (!below) continue;
+          const r = cpi_rows[i];
+          out.push({ key: `${c}${L}-${r.month}`, c, L, month: r.month, country: c === 'kr' ? '한국' : '미국', level_txt: L + '%', value: v, kr6: r.kr6, kr12: r.kr12, kr_dd: r.kr_dd, us6: r.us6, us12: r.us12 });
+        }
+      }));
+      return out.sort((a, b) => (a.month < b.month ? -1 : a.month > b.month ? 1 : a.c < b.c ? -1 : 1));
+    },
+  });
+
+  dash.calc('cpi_base', {
+    title: '전체 달 평균 12개월 수익률',
+    description: '1995년 이후 12개월 뒤 값이 있는 모든 달의 다음 12개월 KOSPI·미국 주가 수익률 평균.',
+    inputs: ['cpi_rows'],
+    fn: (cpi_rows) => [{ kr12: Math.round(d3.mean(cpi_rows, (r) => r.kr12) * 10) / 10, us12: Math.round(d3.mean(cpi_rows, (r) => r.us12) * 10) / 10 }],
+  });
+
+  dash.calc('cpi_levels', {
+    title: '물가 레벨 이상인 달의 이후 12개월 주가',
+    description: '물가가 각 레벨 이상이던 달마다 다음 달부터 12개월 주가 수익률의 평균과 하락 비율.',
+    inputs: ['cpi_rows'],
+    fn: (cpi_rows) => {
+      const levels = { kr: [2, 2.5, 3, 4, 5], us: [2, 3, 4, 5] }; const out = [];
+      Object.entries(levels).forEach(([c, Ls]) => Ls.forEach((L) => {
+        const S = cpi_rows.filter((r) => r[c] != null && r[c] >= L);
+        const k = S.filter((r) => r.kr12 != null), u = S.filter((r) => r.us12 != null);
+        const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
+        out.push({ key: `${c}${L}`, country: c === 'kr' ? '한국' : '미국', level_txt: L + '% 이상', months: S.length,
+          kr12: r1(d3.mean(k, (r) => r.kr12)), kr_neg: k.length ? Math.round(100 * k.filter((r) => r.kr12 < 0).length / k.length) : null,
+          us12: r1(d3.mean(u, (r) => r.us12)), us_neg: u.length ? Math.round(100 * u.filter((r) => r.us12 < 0).length / u.length) : null });
+      }));
+      return out;
+    },
+  });
+
+  dash.calc('cpi_latest', {
+    title: '최신 물가와 레벨 경고',
+    description: '나라별 마지막 발표 달의 물가, 3개월 변화, 넘어선 최고 레벨, 다음 레벨까지 거리로 정한 경고 상태.',
+    inputs: ['cpi_rows', 'cpi_events'],
+    fn: (cpi_rows, cpi_events) => {
+      const levels = CPI, near = CPI.near;
+      const lastStock = [...cpi_rows].reverse().find((r) => r.ke != null && r.ue != null);
+      return ['kr', 'us'].map((c) => {
+        const R = cpi_rows.filter((r) => r[c] != null); const i = R.length - 1; const r = R[i], p = R[i - 1], p3 = R[i - 3];
+        const v = r[c], chg3 = Math.round((v - p3[c]) * 10) / 10;
+        const above = levels[c].filter((l) => v >= l.y); const top = above[above.length - 1];
+        const next = levels[c].find((l) => v < l.y);
+        const fresh = top && p[c] < top.y;
+        const close = next && next.y - v <= near;
+        const approaching = close && chg3 > 0;
+        const lastAbove = levels[c].filter((l) => p[c] >= l.y && v < l.y).pop();
+        const sev = top ? (top.tag === '위험' ? 3 : top.tag === '경고' ? 2 : 1) : close ? 1 : 0;
+        let state = '레벨 아래';
+        if (top) state = `${top.y}% ${top.tag} 레벨 위` + (fresh ? ' (이번 달 돌파)' : '');
+        if (close) state = (top ? state + ', ' : '') + `${next.y}% ${next.tag} 레벨 ` + (approaching ? '접근' : '바로 아래');
+        if (!top && !close && lastAbove) state = `${lastAbove.y}% 아래로 내려옴`;
+        const ev = cpi_events.filter((e) => e.c === c).pop();
+        const evIdx = ev ? cpi_rows.findIndex((x) => x.month === ev.month) : -1;
+        const recent = ev && cpi_rows.length - 1 - evIdx <= 18 && cpi_rows[evIdx + 1] && cpi_rows[evIdx + 1].ke != null;
+        const since_kr = recent ? Math.round((lastStock.ke / cpi_rows[evIdx + 1].ke - 1) * 1000) / 10 : null;
+        const since_us = recent ? Math.round((lastStock.ue / cpi_rows[evIdx + 1].ue - 1) * 1000) / 10 : null;
+        const nm = c === 'kr' ? '한국' : '미국';
+        return { country: nm, month: r.month.replace('-', '.'), value: v, chg3, state, sev, top: top ? top.y : null, next: next ? next.y : null, fresh: !!fresh, approaching: !!approaching, close: !!close, ev_month: recent ? ev.month.replace('-', '.') : null, ev_level: recent ? ev.L : null, since_kr, since_us, stock_month: lastStock.month.replace('-', '.') };
+      });
+    },
+  });
+
+  const one = (id, where) => { const d = dash.data(id); if (d.status !== 'ok' || !d.data.length) return null; if (!where) return d.data[0]; const [k, v] = where.split('='); return d.data.find((r) => String(r[k]) === v) || null; };
+  const w = (f) => (el) => { const r = one(el.dataset.source, el.dataset.where); const v = r && r[el.dataset.field]; el.textContent = v == null || (typeof v === 'number' && !isFinite(v)) ? '—' : f(v); };
+  dash.draw('cpi_num1', w(fmt1)); dash.draw('cpi_num1s', w(sgn)); dash.draw('cpi_text', w(String));
+  dash.draw('cpiConst', (el) => { const v = CPI[el.dataset.k]; el.textContent = v == null ? '—' : String(v); });
+  dash.draw('cpiPill', (el) => {
+    const r = one('cpi_latest', el.dataset.where);
+    el.textContent = r ? r.state : '—';
+    el.classList.toggle('neg', !!r && r.sev >= 2); el.classList.toggle('neu', !!r && r.sev === 1); el.classList.toggle('pos', !!r && r.sev === 0);
+  });
+  dash.draw('cpiAlert', (el) => {
+    const d = dash.data('cpi_latest'); el.replaceChildren();
+    if (d.status !== 'ok') { const li = document.createElement('li'); li.textContent = d.status === 'loading' ? '—' : '불러오지 못했습니다'; el.append(li); return; }
+    const ev = dash.data('cpi_levels'); const lv = ev.status === 'ok' ? ev.data : [];
+    const base = one('cpi_base');
+    d.data.forEach((r) => {
+      const li = document.createElement('li');
+      const c = r.country === '한국' ? 'kr' : 'us';
+      let t = `${r.country} ${r.month} ${fmt1(r.value)}%: `;
+      if (r.top != null) {
+        const s = lv.find((x) => x.key === c + r.top);
+        t += `${r.top}% 레벨 위입니다` + (r.fresh ? '(이번 달 새로 돌파)' : '') + '.';
+        if (s && base) t += ` 과거 이 레벨 위에 있던 달 다음 12개월 평균은 KOSPI ${sgn(s.kr12)}%, 미국 주가 ${sgn(s.us12)}%였습니다(전체 평균 ${sgn(base.kr12)}%, ${sgn(base.us12)}%).`;
+      } else if (!r.close) {
+        t += /내려옴/.test(r.state) ? r.state + '.' : (r.next ? `${r.next}% 레벨까지 ${fmt1(r.next - r.value)}%p 여유가 있습니다.` : '');
+      }
+      if (r.close) t += ` ${r.next}% 레벨까지 ${fmt1(r.next - r.value)}%p 남았습니다` + (r.approaching ? `(3개월 새 ${sgn(r.chg3)}%p 상승).` : '.');
+      if (r.ev_month) t += ` 최근 ${r.ev_month}에 ${r.ev_level}%를 새로 넘었고, 그 다음 달부터 ${r.stock_month}까지 KOSPI ${sgn(r.since_kr)}%, 미국 주가 ${sgn(r.since_us)}%입니다.`;
+      li.textContent = t;
+      li.style.color = r.sev >= 2 ? 'var(--color-bad)' : r.sev === 1 ? 'var(--color-warn)' : '';
+      el.append(li);
+    });
+  });
+
+  const cpiChart = (c) => (el) => {
+    const d = dash.data('cpi_rows'), e = dash.data('cpi_events');
+    if (d.status !== 'ok') { KD.fail(el, d.status); return; }
+    const evs = e.status === 'ok' ? e.data.filter((x) => x.c === c) : [];
+    const R = d.data.map((r) => ({ month: r.month, v: r[c], kr12: r.kr12, us12: r.us12 }));
+    const col = (L) => ((CPI[c].find((l) => l.y === L) || {}).tag === '주의' ? 'var(--color-warn)' : 'var(--color-bad)');
+    KD.line(el, R, {
+      height: 320,
+      series: [{ key: 'v', name: NAME[c] + ' CPI', c: c === 'kr' ? 0 : 1 }],
+      refs: [{ y: CPI.target }, ...CPI[c].map((l) => ({ y: l.y }))],
+      points: evs.map((x) => ({ month: x.month, key: 'v', label: String(x.L), color: col(x.L) })),
+      yFmt: (v) => fmt0(v) + '%', tipFmt: (v) => fmt1(v) + '%',
+      tipExtra: (p) => { const x = evs.filter((q) => q.month === p.month).map((q) => q.L + '% 돌파').join('·'); return (x ? x + ' · ' : '') + `이후 12개월 KOSPI ${sgn(p.kr12)}%, 미국 ${sgn(p.us12)}%`; },
+    });
+    const svg = el.querySelector('svg'); if (svg) svg.setAttribute('aria-label', `${NAME[c]} 소비자물가 전년동월비 1995년 이후, 레벨 점선과 새로 돌파한 달 표시`);
+  };
+  dash.draw('chCpiKr', cpiChart('kr'));
+  dash.draw('chCpiUs', cpiChart('us'));
+
+  const cell = (tr, txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.append(td); return td; };
+  const ret = (tr, v) => { const td = cell(tr, v == null ? '—' : sgn(v) + '%', 'n'); if (v != null) td.style.color = v < 0 ? 'var(--color-bad)' : ''; };
+  dash.draw('cpiEventRows', (el) => {
+    const d = dash.data('cpi_events'); el.replaceChildren(); if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.key;
+      cell(tr, r.month.replace('-', '.'), 'n'); cell(tr, r.country); cell(tr, r.level_txt, 'n'); cell(tr, fmt1(r.value) + '%', 'n');
+      ret(tr, r.kr6); ret(tr, r.kr12); ret(tr, r.kr_dd); ret(tr, r.us6); ret(tr, r.us12);
+      el.append(tr);
+    });
+  });
+  dash.draw('cpiLevelRows', (el) => {
+    const d = dash.data('cpi_levels'); el.replaceChildren(); if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.key;
+      cell(tr, r.country); cell(tr, r.level_txt, 'n'); cell(tr, fmt0(r.months), 'n');
+      ret(tr, r.kr12); cell(tr, r.kr_neg == null ? '—' : r.kr_neg + '%', 'n'); ret(tr, r.us12); cell(tr, r.us_neg == null ? '—' : r.us_neg + '%', 'n');
+      el.append(tr);
+    });
+  });
+})();
+</script>
+<script>
+dash.calc('macro', {
+  title: '원자재·환율 일간 값',
+  description: '원자재·환율 일간 종가를 숫자로 바꾼 표입니다. 빈 칸은 그날 시세가 없다는 뜻입니다.',
+  inputs: ['macro_daily'],
+  fn: (macro_daily) => {
+    const keys = ['wti', 'brent', 'natgas', 'gold', 'silver', 'copper', 'aluminum', 'usdkrw', 'eurkrw', 'cnykrw', 'jpykrw100', 'usdjpy'];
+    return macro_daily.map((r) => { const o = { date: r.date }; keys.forEach((k) => { const v = r[k] === '' || r[k] == null ? null : +r[k]; o[k] = v != null && isFinite(v) && v > 0 ? v : null; }); return o; });
+  }
+});
+dash.calc('macro_meta', {
+  title: '원자재·환율 수록 기간',
+  description: '원자재·환율 표의 첫 날짜와 마지막 날짜입니다.',
+  inputs: ['macro'],
+  fn: (macro) => [{ first: macro.length ? macro[0].date : null, last: macro.length ? macro[macro.length - 1].date : null }]
+});
+dash.calc('macro_latest', {
+  title: '원자재·환율 최신값과 변화율',
+  description: '품목마다 마지막 값, 1개월(30일)·1년(365일) 전 가장 가까운 이전 값 대비 변화율, 5년 전 대비 변화율, 수록 첫날 대비 변화율, 기간 최고·최저와 그 날짜입니다.',
+  inputs: ['macro'],
+  fn: (macro) => {
+    const keys = ['wti', 'brent', 'natgas', 'gold', 'silver', 'copper', 'aluminum', 'usdkrw', 'eurkrw', 'cnykrw', 'jpykrw100', 'usdjpy'];
+    const back = (d, days) => new Date(Date.parse(d + 'T00:00:00Z') - days * 864e5).toISOString().slice(0, 10);
+    return keys.map((k) => {
+      const R = macro.filter((r) => r[k] != null); if (!R.length) return { key: k };
+      const L = R[R.length - 1];
+      const at = (d) => { let j = R.length - 1; while (j > 0 && R[j].date > d) j--; return R[j].date <= d ? R[j][k] : null; };
+      const pct = (v) => (v ? (L[k] / v - 1) * 100 : null);
+      let mx = R[0], mn = R[0]; R.forEach((r) => { if (r[k] > mx[k]) mx = r; if (r[k] < mn[k]) mn = r; });
+      return { key: k, date: L.date, last: L[k], chg1m: pct(at(back(L.date, 30))), chg1y: pct(at(back(L.date, 365))), chg5y: pct(at(back(L.date, 5 * 365))), chg_all: pct(R[0][k]), first_date: R[0].date, max: mx[k], max_date: mx.date, min: mn[k], min_date: mn.date };
+    });
+  }
+});
+</script>
+<script>
+(() => {
+  const { line, fail } = window.KD;
+  const M = {"wti": {"name": "WTI 원유", "unit": "달러/배럴", "fmt": ",.2f", "c": 0, "g": "c"}, "brent": {"name": "브렌트유", "unit": "달러/배럴", "fmt": ",.2f", "c": 1, "g": "c"}, "natgas": {"name": "천연가스 (헨리허브)", "unit": "달러/MMBtu", "fmt": ",.2f", "c": 2, "g": "c"}, "gold": {"name": "금", "unit": "달러/온스", "fmt": ",.0f", "c": 3, "g": "c"}, "silver": {"name": "은", "unit": "달러/온스", "fmt": ",.2f", "c": 4, "g": "c"}, "copper": {"name": "구리", "unit": "달러/파운드", "fmt": ",.2f", "c": 5, "g": "c"}, "aluminum": {"name": "알루미늄", "unit": "달러/톤", "fmt": ",.0f", "c": 6, "g": "c"}, "usdkrw": {"name": "원/달러", "unit": "원", "fmt": ",.1f", "c": 0, "g": "f"}, "eurkrw": {"name": "원/유로", "unit": "원", "fmt": ",.1f", "c": 1, "g": "f"}, "cnykrw": {"name": "원/위안", "unit": "원", "fmt": ",.2f", "c": 2, "g": "f"}, "jpykrw100": {"name": "원/100엔", "unit": "원", "fmt": ",.1f", "c": 3, "g": "f"}, "usdjpy": {"name": "엔/달러", "unit": "엔", "fmt": ",.2f", "c": 4, "g": "f"}};
+  const fD = d3.utcFormat('%Y.%m.%d');
+  const rowOf = (el) => { const d = dash.data(el.dataset.source); if (d.status !== 'ok') return null; const k = (el.dataset.where || '').split('=')[1]; return d.data.find((r) => r.key === k) || null; };
+  let mxr = 0; const yrs = () => mxr;
+  const inRange = (rows) => { const n = yrs(); if (!n || !rows.length) return rows; const last = rows[rows.length - 1].date; const cut = new Date(Date.parse(last + 'T00:00:00Z') - n * 365 * 864e5).toISOString().slice(0, 10); return rows.filter((r) => r.date >= cut); };
+  dash.draw('mxNum', (el) => { const r = rowOf(el); const v = r && r[el.dataset.field]; const m = M[r && r.key]; el.textContent = v == null || !isFinite(v) ? '—' : d3.format(m ? m.fmt : ',.2f')(v); });
+  dash.draw('mxPct', (el) => { const r = rowOf(el); const v = r && r[el.dataset.field]; el.textContent = v == null || !isFinite(v) ? '—' : d3.format('+.1f')(v).replace('-', '−') + '%'; });
+  dash.draw('mxYear', (el) => { const r = rowOf(el); const v = r && r[el.dataset.field]; el.textContent = v ? v.slice(0, 4) : '—'; });
+  dash.draw('mxDate', (el) => { const r = rowOf(el); const v = r && r[el.dataset.field]; el.textContent = v ? v.replace(/-/g, '.') : '—'; });
+  dash.draw('mxText', (el) => { const d = dash.data(el.dataset.source); const r = d.status === 'ok' && d.data[0]; const v = r && r[el.dataset.field]; el.textContent = v ? v.replace(/-/g, '.') : '—'; });
+  dash.draw('mxChart', (el) => {
+    const d = dash.data('macro'); if (d.status !== 'ok') { fail(el, d.status); return; }
+    const k = el.dataset.k, m = M[k];
+    const R = inRange(d.data.filter((r) => r[k] != null)).map((r) => ({ month: r.date, [k]: r[k] }));
+    if (!R.length) { el.replaceChildren(); return; }
+    const f = d3.format(m.fmt);
+    line(el, R, { height: 220, series: [{ key: k, name: m.name, c: m.c }], yFmt: (v) => d3.format(v < 10 ? ',.1f' : ',.0f')(v), tipFmt: f, dFmt: fD });
+  });
+  dash.draw('mxRel', (el) => {
+    const d = dash.data('macro'); if (d.status !== 'ok') { fail(el, d.status); return; }
+    const g = el.dataset.g, keys = Object.keys(M).filter((k) => M[k].g === g);
+    const R0 = inRange(d.data);
+    const base = {}; keys.forEach((k) => { const r = R0.find((q) => q[k] != null); base[k] = r ? r[k] : null; });
+    const step = Math.max(1, Math.floor(R0.length / 1500));
+    const R = R0.filter((r, i) => i % step === 0 || i === R0.length - 1).map((r) => { const o = { month: r.date }; keys.forEach((k) => { o[k] = r[k] != null && base[k] ? r[k] / base[k] * 100 : null; }); return o; });
+    line(el, R, { height: 320, log: true, refs: [{ y: 100 }], series: keys.map((k) => ({ key: k, name: M[k].name, c: M[k].c })), yFmt: d3.format(',.0f'), tipFmt: d3.format(',.1f'), dFmt: fD });
+  });
+  document.querySelectorAll('.kd-range[data-mx] button').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('.kd-range[data-mx] button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    mxr = +btn.dataset.mxr; ['mxChart', 'mxRel'].forEach((n) => dash.draw(n));
+  }));
+})();
+</script>
+
+<script>
+(() => {
+  const { line, fail } = window.KD;
+  dash.calc('ism', {
+    title: 'ISM 월간 시계열',
+    description: '원자료를 숫자로 바꾸고 2006년 이후만 남긴 뒤, 제조업 신규주문 − 재고(m_spread)와 제조업 PMI − 50(m_pmi50)을 더합니다.',
+    inputs: ['ism_monthly'],
+    fn: (ism_monthly) => ism_monthly.filter((r) => r.month >= '2006-01').map((r) => {
+      const o = { month: r.month };
+      ['m_pmi', 'm_neword', 'm_prod', 'm_emp', 'm_supdel', 'm_inv', 'm_cusinv', 'm_prices', 'm_backlog', 'm_exp', 'm_imp', 's_pmi', 's_busact', 's_neword', 's_emp', 's_supdel', 's_inv', 's_prices', 's_backlog', 's_exp', 's_imp', 's_invsent'].forEach((k) => { o[k] = r[k] === '' || r[k] == null ? null : +r[k]; });
+      o.m_spread = o.m_neword != null && o.m_inv != null ? Math.round((o.m_neword - o.m_inv) * 10) / 10 : null;
+      o.m_pmi50 = o.m_pmi != null ? Math.round((o.m_pmi - 50) * 10) / 10 : null;
+      return o;
+    })
+  });
+  dash.calc('ism_latest', {
+    title: 'ISM 최근 달 요약',
+    description: '제조업·서비스 PMI의 마지막 값과 전월 대비 변화, 50 위(아래)에 머문 개월 수, 제조업 신규주문 − 재고와 그 20년 평균, 가격지수와 제조업 가격의 20년 중 상위 백분위입니다.',
+    inputs: ['ism'],
+    fn: (ism) => {
+      const last = (k) => { for (let i = ism.length - 1; i >= 0; i--) if (ism[i][k] != null) return i; return -1; };
+      const fm = (m) => m.slice(0, 4) + '년 ' + (+m.slice(5)) + '월';
+      const o = {};
+      ['m', 's'].forEach((p) => {
+        const i = last(p + '_pmi'); const v = ism[i][p + '_pmi']; const pv = ism[i - 1] ? ism[i - 1][p + '_pmi'] : null;
+        let run = 0; for (let j = i; j >= 0 && ism[j][p + '_pmi'] != null && (ism[j][p + '_pmi'] >= 50) === (v >= 50); j--) run++;
+        o[p + '_month'] = fm(ism[i].month); o[p + '_pmi'] = v; o[p + '_pmi_chg'] = pv == null ? null : Math.round((v - pv) * 10) / 10;
+        o[p + '_run'] = run; o[p + '_runtxt'] = `50 ${v >= 50 ? '위' : '아래'}에서 ${run}개월째`; o[p + '_sig'] = v >= 50 ? 1 : -1;
+        o[p + '_state'] = (v >= 50 ? '확장' : '위축') + (pv == null ? '' : v > pv ? ' · 개선' : v < pv ? ' · 둔화' : ' · 보합');
+        o[p + '_prices'] = ism[last(p + '_prices')][p + '_prices'];
+      });
+      const i = last('m_spread'); o.spread = ism[i].m_spread;
+      o.spread_chg = ism[i - 1] && ism[i - 1].m_spread != null ? Math.round((o.spread - ism[i - 1].m_spread) * 10) / 10 : null;
+      const sp = ism.map((r) => r.m_spread).filter((v) => v != null); o.spread_avg = Math.round(d3.mean(sp) * 10) / 10;
+      const pr = ism.map((r) => r.m_prices).filter((v) => v != null);
+      o.m_prices_pct = Math.max(1, Math.round(pr.filter((v) => v >= o.m_prices).length / pr.length * 100));
+      return [o];
+    }
+  });
+  dash.calc('ism_table', {
+    title: 'ISM 구성항목 최근 달 비교',
+    description: '항목마다 마지막 값, 전월 값과 변화, 12개월 전 값, 2006년 이후 평균, 2006년 이후 값 중 마지막 값보다 낮은 달의 비율(백분위)입니다.',
+    inputs: ['ism'],
+    fn: (ism) => {
+      const N = { m_pmi: 'PMI', m_neword: '신규주문', m_prod: '생산', m_emp: '고용', m_supdel: '공급자 배송', m_inv: '재고', m_cusinv: '고객 재고', m_prices: '가격', m_backlog: '수주잔고', m_exp: '신규 수출주문', m_imp: '수입', s_pmi: 'PMI', s_busact: '사업활동', s_neword: '신규주문', s_emp: '고용', s_supdel: '공급자 배송', s_inv: '재고', s_prices: '가격', s_backlog: '수주잔고', s_exp: '신규 수출주문', s_imp: '수입', s_invsent: '재고 체감' };
+      const r1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
+      return Object.keys(N).map((k) => {
+        let i = ism.length - 1; while (i >= 0 && ism[i][k] == null) i--;
+        if (i < 0) return { id: k, fam: k[0] === 'm' ? '제조업' : '서비스', name: N[k], cur: null, prev: null, chg: null, y1: null, avg: null, pct: null };
+        const cur = ism[i][k], prev = ism[i - 1] ? ism[i - 1][k] : null, y1 = ism[i - 12] ? ism[i - 12][k] : null;
+        const all = ism.map((r) => r[k]).filter((v) => v != null);
+        return { id: k, fam: k[0] === 'm' ? '제조업' : '서비스', name: N[k], cur, prev, chg: prev == null ? null : r1(cur - prev), y1, avg: r1(d3.mean(all)), pct: Math.round(all.filter((v) => v < cur).length / all.length * 100) };
+      });
+    }
+  });
+
+  const f1 = d3.format('.1f'), f1s = d3.format('+.1f');
+  const rowOf = (id) => { const d = dash.data('ism_table'); return d.status === 'ok' ? d.data.find((r) => r.id === id) : null; };
+  dash.draw('ismMonth', (el) => { const d = dash.data('ism_latest'); const r = d.status === 'ok' && d.data[0]; el.textContent = r ? r[el.dataset.field] : '—'; });
+  dash.draw('ismPill', (el) => {
+    const d = dash.data('ism_latest'); const r = d.status === 'ok' && d.data[0]; const s = r && r[el.dataset.sig];
+    el.textContent = r ? r[el.dataset.field] : '—';
+    el.classList.toggle('pos', s > 0); el.classList.toggle('neg', s < 0);
+  });
+  dash.draw('ismCell', (el) => {
+    const r = rowOf(el.dataset.where.split('=')[1]); const v = r && r[el.dataset.field];
+    el.textContent = v == null ? '—' : (el.dataset.field === 'chg' ? f1s : f1)(v);
+  });
+  const rowsOk = (el) => { const d = dash.data('ism'); if (d.status !== 'ok') { fail(el, d.status); return null; } return d.data; };
+  dash.draw('chIsm', (el) => {
+    const R = rowsOk(el); if (!R) return;
+    line(el, R, { height: 320, series: [{ key: 'm_pmi', name: '제조업', c: 0 }, { key: 's_pmi', name: '서비스', c: 1 }], refs: [{ y: 50 }], yFmt: d3.format('.0f'), tipFmt: f1 });
+    el.querySelector('svg')?.setAttribute('aria-label', '2006년 이후 ISM 제조업·서비스 PMI 월간 추이');
+  });
+  dash.draw('chIsmSpread', (el) => {
+    const R = rowsOk(el); if (!R) return;
+    line(el, R, { height: 260, series: [{ key: 'm_spread', name: '신규주문 − 재고', c: 2 }, { key: 'm_pmi50', name: 'PMI − 50', c: 0 }], refs: [{ y: 0 }], yFmt: d3.format('+.0f'), tipFmt: f1s });
+    el.querySelector('svg')?.setAttribute('aria-label', '제조업 신규주문에서 재고를 뺀 값과 제조업 PMI에서 50을 뺀 값');
+  });
+  dash.draw('ismPanel', (el) => {
+    const R = rowsOk(el); if (!R) return;
+    const k = el.dataset.key; const name = el.closest('.kd-panel')?.querySelector('.t')?.textContent || k;
+    line(el, R, { height: 170, series: [{ key: k, name, c: k[0] === 'm' ? 0 : 1 }], refs: [{ y: 50 }], yFmt: d3.format('.0f'), tipFmt: f1 });
+    el.querySelector('svg')?.setAttribute('aria-label', name + ' 월간 추이');
+  });
+  dash.draw('ismRows', (el) => {
+    const d = dash.data('ism_table'); el.replaceChildren(); if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      if (r.id.endsWith('_pmi')) tr.style.fontWeight = '600';
+      [[r.fam], [r.name], [r.cur, f1], [r.prev, f1], [r.chg, f1s], [r.y1, f1], [r.avg, f1], [r.pct, (v) => v + '%']].forEach(([v, f]) => {
+        const td = document.createElement('td'); if (f) td.className = 'n';
+        td.textContent = v == null ? '—' : f ? f(v) : v;
+        tr.append(td);
+      });
+      el.append(tr);
+    });
+  });
+})();
+</script>
+<script src="lee40.js"></script>

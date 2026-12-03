@@ -1,0 +1,474 @@
+/* 이은택 2027 전략(Gravity's Rabbit Hole)·11/27 방송 반영: 인플레이션 외통수 경보와 40년 검증 */
+(() => {
+  const P = { RED: 3.5, AMBER: 3, SIR1Y: 0.15, SIR10Y: 0.15, HIKE: 0.2, HIWIN: 60, CASH: 0.025, COST: 0.001 };
+  const f0 = d3.format(',.0f'), f1 = d3.format(',.1f'), f2 = d3.format('.2f'), f1s = d3.format('+,.1f'), f2s = d3.format('+.2f');
+  const num = (v) => (v === '' || v == null ? null : +v);
+  const fm = (m) => (m ? m.slice(0, 4) + '.' + m.slice(5, 7) : '—');
+  const fmK = (m) => (m ? m.slice(0, 4) + '년 ' + (+m.slice(5, 7)) + '월' : '—');
+  const addM = (m, k) => { const y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + k; return `${y + Math.floor(mo / 12)}-${String(((mo % 12) + 12) % 12 + 1).padStart(2, '0')}`; };
+
+  // ---------- core monthly table
+  dash.calc('m40', {
+    title: '이은택 인플레이션 외통수 경보 (월별, 1960~)',
+    description: '美 소비자물가(가장 최근 발표치), 연준 기준금리 6개월 변화, 美 10년물·2년물이 직전 5년 최고치를 넘었는지, "사이렌"(물가 3% 이상인데 1년물은 3개월 새 0.15%p 이상 오르고 10년물은 6개월 고점보다 0.15%p 이상 내림)으로 단계를 매깁니다. 물가 3.5% 이상에서 긴축·금리 돌파·사이렌 중 하나라도 있으면 주식 0%, 물가 3% 이상이거나 사이렌이면 50%, 그 밖엔 100%입니다.',
+    inputs: ['macro40'],
+    fn: (macro40) => {
+      const K = ['cpi', 'core', 'sticky_core', 'sticky', 'flex', 'sticky_xs', 'ff', 'us1y', 'us2y', 'us10y', 'rec', 'cli_us', 'cli_kr', 'cli_oecd', 'spx', 'ixic', 'kospi', 'kr_cpi', 'kr_xp_yoy', 'kr_it_yoy', 'kr_dram_yoy'];
+      const R = macro40.filter((r) => r.month >= '1955-01').map((r) => { const o = { month: r.month }; K.forEach((k) => { o[k] = num(r[k]); }); return o; });
+      let lastCpi = null, lastCpiM = null;
+      R.forEach((r, i) => {
+        if (r.cpi != null) { lastCpi = r.cpi; lastCpiM = r.month; }
+        r.cpiL = lastCpi; r.cpiM = lastCpiM;
+        const b = (k, n) => (i >= n && R[i - n][k] != null && r[k] != null ? r[k] - R[i - n][k] : null);
+        r.ff6 = b('ff', 6); r.y1_3 = b('us1y', 3); r.cpi12 = b('cpi', 12);
+        const win = (k, n) => R.slice(Math.max(0, i - n), i).map((q) => q[k]).filter((v) => v != null);
+        const w10 = win('us10y', P.HIWIN), w2 = win('us2y', P.HIWIN);
+        r.hi10 = r.us10y != null && w10.length >= P.HIWIN - 2 && r.us10y > Math.max(...w10) ? 1 : 0;
+        r.hi2 = r.us2y != null && w2.length >= P.HIWIN - 2 && r.us2y > Math.max(...w2) ? 1 : 0;
+        r.hi = r.hi10 || r.hi2 ? 1 : 0;
+        const m6 = R.slice(Math.max(0, i - 5), i + 1).map((q) => q.us10y).filter((v) => v != null);
+        r.y10off = r.us10y != null ? r.us10y - Math.max(...m6) : null;
+        r.hike = r.ff6 != null && r.ff6 > P.HIKE ? 1 : 0;
+        r.cut = r.ff6 != null && r.ff6 <= -0.25 ? 1 : 0;
+        r.sir = r.cpiL != null && r.cpiL >= P.AMBER && r.y1_3 != null && r.y1_3 >= P.SIR1Y && r.y10off != null && r.y10off <= -P.SIR10Y ? 1 : 0;
+        const ok = r.cpiL != null && r.ff != null;
+        r.v2 = !ok ? null : r.cpiL >= P.RED && (r.hike || r.hi || r.sir) ? 0 : r.cpiL >= P.AMBER || r.sir ? 0.5 : 1;
+        r.room = r.cpiL == null ? null : r.cpiL < 2.5 ? '피벗 여유' : r.cpiL < P.RED ? '피벗 제한' : '피벗 불가';
+      });
+      R.forEach((r, i) => { r.cli9 = i >= 9 && R[i - 9].cli_us != null ? R[i - 9].cli_us - 100 : null; });
+      return R.filter((r) => r.month >= '1960-01');
+    },
+  });
+
+  // ---------- turning points
+  const episodes = (R, key, th, start) => {
+    const s = R.filter((r) => r.month >= start && r[key] != null);
+    const out = []; if (!s.length) return out;
+    let pk = s[0], tr = null, bear = false;
+    s.forEach((r) => {
+      if (!bear) { if (r[key] > pk[key]) pk = r; else if (r[key] <= pk[key] * (1 - th)) { bear = true; tr = r; } }
+      else if (r[key] < tr[key]) tr = r;
+      else if (r[key] >= tr[key] * (1 + th)) { out.push({ pk, tr, open: false }); bear = false; pk = r; }
+    });
+    if (bear) out.push({ pk, tr, open: true });
+    return out;
+  };
+  const IDX = [{ key: 'spx', name: 'S&P 500', th: 0.15, start: '1960-01' }, { key: 'kospi', name: 'KOSPI', th: 0.2, start: '1981-01' }];
+  window.L40EP = episodes;
+  dash.calc('m40_eps', {
+    title: 'S&P 500·KOSPI 변곡점과 신호 점검',
+    description: '월말 지수가 고점에서 S&P 500은 15%, KOSPI는 20% 이상 빠졌다가 저점에서 같은 폭만큼 오르면 한 번의 하락기로 봅니다. 고점 전 12개월(발표 시차 1개월 반영)에 경보 단계가 어디까지 올라갔는지, 고점 전후 6개월 안에 사이렌이 울렸는지, 저점 전후 연준이 금리를 내렸는지와 그때 물가를 적습니다.',
+    inputs: ['m40'],
+    fn: (m40) => {
+      const at = {}; m40.forEach((r, i) => { at[r.month] = i; });
+      const rows = [];
+      IDX.forEach((ix) => episodes(m40, ix.key, ix.th, ix.start).forEach((e) => {
+        const ip = at[e.pk.month], it = at[e.tr.month];
+        const pre = m40.slice(Math.max(0, ip - 13), ip); // data available up to the month before the peak
+        const minV = Math.min(...pre.map((q) => (q.v2 == null ? 1 : q.v2)));
+        const first = pre.find((q) => q.v2 != null && q.v2 < 1);
+        const after = m40.slice(ip, Math.min(m40.length, ip + 7)).find((q) => q.v2 != null && q.v2 < 1);
+        const sirNear = m40.slice(Math.max(0, ip - 6), Math.min(m40.length, ip + 7)).filter((q) => q.sir).map((q) => q.month);
+        const hiPre = pre.some((q) => q.hi);
+        const dd = (e.tr[ix.key] / e.pk[ix.key] - 1) * 100;
+        const q = m40[ip - 1] || e.pk;
+        const cutM = m40.slice(Math.max(0, ip - 3), it + 1).find((x) => x.cut);
+        const cpiT = (m40[it - 1] || e.tr).cpiL;
+        const ih = m40.slice(ip, it + 1).findIndex((x) => x[ix.key] <= e.pk[ix.key] * 0.9);
+        const hitR = m40[ip + Math.max(0, ih)], cpiH = (m40[ip + Math.max(0, ih) - 1] || hitR).cpiL;
+        let verdict, vs;
+        if (minV === 0) { verdict = `외통수 경보(0%) ${first ? (ip - at[first.month]) + '개월 전부터' : ''}`; vs = 1; }
+        else if (minV === 0.5) { verdict = `주의(50%) ${first ? (ip - at[first.month]) + '개월 전부터' : ''}`; vs = 1; }
+        else if (after) { verdict = at[after.month] === ip ? '고점 달에 경보' : `고점 ${at[after.month] - ip}개월 뒤 경보`; vs = 0; }
+        else { verdict = '경보 없음'; vs = -1; }
+        const crash = dd <= -30;
+        const fit = (cpiH >= P.AMBER) === crash ? '부합' : '불일치';
+        rows.push({
+          id: `${ix.key}-${e.pk.month}`, idx: ix.name, key: ix.key, peak: e.pk.month, trough: e.tr.month + (e.open ? ' (진행)' : ''), trough_m: e.tr.month,
+          dd, months: it - ip, cpi_pk: q.cpiL, cpi_hit: cpiH, hit: hitR.month, core_pk: q.core, ff6_pk: q.ff6, hi_pre: hiPre ? '돌파' : '—', sir_near: sirNear.length ? fm(sirNear[0]) : '—',
+          verdict, vs, crash: crash ? '붕괴(−30% 이상)' : '조정', fit, cut: cutM ? fm(cutM.month) : '없음', cpi_tr: cpiT,
+          note: `${ix.name} ${fm(e.pk.month)} 고점 → ${fm(e.tr.month)} 저점 ${f1(dd)}%. 고점 직전 美 물가 ${q.cpiL == null ? '—' : f1(q.cpiL)}%, 기준금리 6개월 ${q.ff6 == null ? '—' : f2s(q.ff6)}%p.`,
+        });
+      }));
+      return rows.sort((a, b) => (a.idx === b.idx ? (a.peak < b.peak ? -1 : 1) : a.idx < b.idx ? 1 : -1));
+    },
+  });
+
+  // corrections: CPI when the first 10%(S&P) / 15%(Nasdaq, KOSPI) fall is reached vs final depth (방송 3~6쪽 재현)
+  dash.calc('m40_pivot', {
+    title: '조정이 시작될 때 물가와 최종 낙폭',
+    description: '1985년 이후 S&P 500은 10%, 나스닥·KOSPI는 15% 이상 떨어진 첫 달의 美 소비자물가(전달 발표치)와, 그 하락이 결국 어디까지 갔는지를 짝지었습니다. 같은 폭 반등하면 하락기가 끝난 것으로 봅니다.',
+    inputs: ['m40'],
+    fn: (m40) => {
+      const out = [];
+      [['spx', 'S&P 500', 0.1], ['ixic', '나스닥', 0.15], ['kospi', 'KOSPI', 0.15]].forEach(([k, name, th]) => episodes(m40, k, th, '1985-01').forEach((e) => {
+        const i0 = m40.findIndex((r) => r.month === e.pk.month), i1 = m40.findIndex((r) => r.month === e.tr.month);
+        const hit = m40.slice(i0, i1 + 1).find((r) => r[k] <= e.pk[k] * (1 - th)) || e.tr;
+        const ih = m40.findIndex((r) => r.month === hit.month);
+        const cpi = (m40[ih - 1] || hit).cpiL;
+        const cut = m40.slice(ih, ih + 7).some((r) => r.cut);
+        out.push({ id: `${k}-${e.pk.month}`, idx: name, key: k, peak: e.pk.month, hit: hit.month, trough: e.tr.month, cpi, dd: (e.tr[k] / e.pk[k] - 1) * 100, cut: cut ? 1 : 0, open: e.open ? 1 : 0 });
+      }));
+      return out;
+    },
+  });
+
+  dash.calc('m40_sum', {
+    title: '물가와 조정 깊이 요약',
+    description: '조정이 시작될 때 美 물가가 3% 이상이었는지로 1985년 이후 조정을 나누고, 그중 −30% 이상 붕괴로 커진 비율을 셉니다. 미국(S&P 500·나스닥)과 KOSPI를 따로 셉니다. 진행 중인 하락은 뺍니다.',
+    inputs: ['m40_pivot', 'm40_eps'],
+    fn: (m40_pivot, m40_eps) => {
+      const done = m40_pivot.filter((r) => !r.open);
+      const g = (f) => { const a = done.filter(f); const c = a.filter((r) => r.dd <= -30).length; return [a.length, c, a.length ? (c / a.length) * 100 : null]; };
+      const [us_hi_n, us_hi_c, us_hi_p] = g((r) => r.key !== 'kospi' && r.cpi >= P.AMBER);
+      const [us_lo_n, us_lo_c, us_lo_p] = g((r) => r.key !== 'kospi' && r.cpi < P.AMBER);
+      const [kr_hi_n, kr_hi_c, kr_hi_p] = g((r) => r.key === 'kospi' && r.cpi >= P.AMBER);
+      const [kr_lo_n, kr_lo_c, kr_lo_p] = g((r) => r.key === 'kospi' && r.cpi < P.AMBER);
+      const sc = m40_eps.filter((e) => e.key === 'spx' && e.dd <= -30);
+      return [{ us_hi_n, us_hi_c, us_hi_p, us_lo_n, us_lo_c, us_lo_p, kr_hi_n, kr_hi_c, kr_hi_p, kr_lo_n, kr_lo_c, kr_lo_p, spx_crash_n: sc.length, spx_crash_warned: sc.filter((e) => e.vs > 0).length }];
+    },
+  });
+
+  // ---------- backtests
+  const runBT = (px, pos, a, b) => {
+    let eq = 1, pk = 1, mdd = 0, prev = null, tr = 0, cash = 0;
+    for (let i = a; i < b; i++) {
+      const p = pos[i]; if (prev != null && p !== prev) { tr++; eq *= 1 - P.COST * Math.abs(p - prev); }
+      prev = p; cash += 1 - p; eq *= p * (px[i + 1] / px[i]) + (1 - p) * (1 + P.CASH / 12); pk = Math.max(pk, eq); mdd = Math.min(mdd, eq / pk - 1);
+    }
+    return { cagr: (eq ** (12 / (b - a)) - 1) * 100, mdd: mdd * 100, tr, cash: (cash / (b - a)) * 100 };
+  };
+  dash.calc('lee_v2', {
+    title: '이은택 기준 정교화(T4): 기존 판정 + 외통수 경보',
+    description: '기존 채택 규칙(T2: 재고 사이클·물가·금리 단계 + 10% 조정 재진입)에 두 가지를 더합니다. ① 외통수 경보가 0%면 재고 사이클과 상관없이 0%. ② 10% 조정 재진입은 경보가 100%일 때(물가 3% 미만, 사이렌 없음 = 연준이 피벗할 수 있을 때)만 합니다. 거시 지표는 기존과 같이 한 달 늦춘 값입니다.',
+    inputs: ['lee_check', 'm40'],
+    fn: (lee_check, m40) => {
+      const by = {}; m40.forEach((r) => { by[r.month] = r; });
+      let prev = null;
+      return lee_check.map((r) => {
+        const q = by[r.data_month] || {}; const v2 = q.v2 == null ? 1 : q.v2;
+        let base = r.base; if (v2 === 0) base = 0;
+        const re = base < 1 && r.dd <= -10 && v2 === 1;
+        const pos = re ? 1 : base;
+        const sig = prev != null && pos !== prev ? (pos > prev ? 1 : -1) : 0;
+        const why = sig ? `주식 ${prev * 100}% → ${pos * 100}%. ` + (re ? '10% 조정 + 피벗 여력(물가 3% 미만) → 매수' : v2 === 0 && r.base > 0 ? `외통수 경보: 美 물가 ${f1(q.cpiL)}%에 ${[q.hike && '연준 인상', q.hi && '금리 5년 고점 돌파', q.sir && '사이렌'].filter(Boolean).join('·')}` : r.reason) : null;
+        prev = pos;
+        return { month: r.month, data_month: r.data_month, kospi: r.kospi, t2: r.pos, v2, pos, pos_pct: pos * 100, sig, why, reason: r.reason, dd: r.dd, cpi: q.cpiL, sir: q.sir || 0, hi: q.hi || 0, hike: q.hike || 0 };
+      });
+    },
+  });
+  dash.calc('m40_bt', {
+    title: '외통수 경보 규칙의 과거 성과',
+    description: '경보 단계대로 주식 비중을 0·50·100%로 바꿨을 때(현금 연 2.5%, 거래비용 0.1%, 지표는 두 달 늦춰 반영)와 계속 보유했을 때의 연평균 수익률과 최대낙폭입니다. 배당은 빠진 가격지수 기준입니다. KOSPI 2006년 이후는 기존 이은택 기준(T2)과 정교화 규칙(T4)도 함께 비교합니다.',
+    inputs: ['m40', 'lee_v2'],
+    fn: (m40, lee_v2) => {
+      const out = [];
+      [['spx', 'S&P 500', '1985-01'], ['spx', 'S&P 500', '2000-01'], ['kospi', 'KOSPI', '1990-01']].forEach(([k, name, st]) => {
+        const R = m40.filter((r) => r.month >= addM(st, -2) && r[k] != null);
+        const a = R.findIndex((r) => r.month === st), b = R.length - 1;
+        if (a < 2) return;
+        const px = R.map((r) => r[k]);
+        const pos = R.map((r, i) => (i >= 2 && R[i - 2].v2 != null ? R[i - 2].v2 : 1));
+        const S = runBT(px, pos, a, b), H = runBT(px, R.map(() => 1), a, b);
+        out.push({ id: `${k}-${st}-v2`, idx: name, period: `${fm(st)}~`, rule: '외통수 경보(0·50·100%)', cagr: S.cagr, mdd: S.mdd, trades: S.tr, cash: S.cash, hold_cagr: H.cagr, hold_mdd: H.mdd });
+      });
+      const L = lee_v2, a = L.findIndex((r) => r.month === '2006-01'), b = L.length - 1;
+      if (a >= 0) {
+        const px = L.map((r) => r.kospi), H = runBT(px, L.map(() => 1), a, b);
+        [['t2', '기존 이은택 기준(T2)'], ['pos', '정교화(T4) = T2 + 외통수 경보']].forEach(([f, nm]) => {
+          const S = runBT(px, L.map((r) => r[f]), a, b);
+          out.push({ id: `kospi-2006-${f}`, idx: 'KOSPI', period: '2006.01~', rule: nm, cagr: S.cagr, mdd: S.mdd, trades: S.tr, cash: S.cash, hold_cagr: H.cagr, hold_mdd: H.mdd });
+        });
+        const m = L.findIndex((r) => r.month === '2016-01');
+        [['2006.01~2015.12', a, m], ['2016.01~', m, b]].forEach(([per, x, y]) => {
+          const h = runBT(px, L.map(() => 1), x, y);
+          [['t2', '기존 이은택 기준(T2)'], ['pos', '정교화(T4)']].forEach(([f, nm]) => { const S = runBT(px, L.map((r) => r[f]), x, y); out.push({ id: `kospi-${per}-${f}`, idx: 'KOSPI', period: per, rule: nm, cagr: S.cagr, mdd: S.mdd, trades: S.tr, cash: S.cash, hold_cagr: h.cagr, hold_mdd: h.mdd }); });
+        });
+      }
+      return out;
+    },
+  });
+
+  // ---------- latest
+  dash.calc('m40_latest', {
+    title: '외통수 경보 현재 판정',
+    description: '가장 최근 달의 물가·금리·경기선행·수출가격 값과 경보 단계, 정교화 규칙(T4)의 KOSPI 비중입니다.',
+    inputs: ['m40', 'lee_v2', 'm40_sig'],
+    fn: (m40, lee_v2, m40_sig) => {
+      const last = [...m40].reverse().find((r) => r.ff != null && r.us10y != null);
+      const sg = m40_sig[0];
+      const sigTxt = sg ? `마지막 시그널 <b>${sg.side_label}</b>: ${fmK(sg.month)} 판정 → ${fm(sg.exec)}말 실행, S&P 500 <b>${sg.spx == null ? '—' : f0(sg.spx)}</b>${sg.spx_live ? '(현재)' : ''} · KOSPI <b>${sg.kospi == null ? '—' : f0(sg.kospi)}</b>${sg.kospi_live ? '(현재)' : ''}` : '시그널 없음';
+      const lastOf = (k) => [...m40].reverse().find((r) => r[k] != null) || {};
+      const run = (f) => { let k = m40.indexOf(last); const v = f(last); while (k > 0 && f(m40[k - 1]) === v) k--; return { m: m40[k].month, n: m40.indexOf(last) - k + 1 }; };
+      const prevOn = (f) => { const r = [...m40.slice(0, m40.indexOf(last) + 1)].reverse().find(f); return r ? fmK(r.month) : '없음'; };
+      const cli = lastOf('cli_us'), ic = m40.indexOf(cli), cli6 = ic >= 6 ? cli.cli_us - m40[ic - 6].cli_us : null;
+      const x = lastOf('kr_xp_yoy'), dr = lastOf('kr_dram_yoy'), sx = lastOf('sticky_xs'), co = lastOf('core');
+      const t4 = lee_v2[lee_v2.length - 1];
+      const lastSig = [...lee_v2].reverse().find((r) => r.sig);
+      const st = last.v2 === 0 ? '외통수 경보: 주식 0%' : last.v2 === 0.5 ? '주의: 주식 50%' : '정상: 주식 100%';
+      const rv = run((r) => r.v2);
+      return [{
+        month: last.month, cpi_m: last.cpiM, cpi: last.cpiL, core: co.core, core_m: co.month, sx: sx.sticky_xs, ff: last.ff, ff6: last.ff6, y10: last.us10y, y2: last.us2y, y1_3: last.y1_3, y10off: last.y10off,
+        room: last.room, room_sig: last.room === '피벗 여유' ? 1 : last.room === '피벗 불가' ? -1 : 0,
+        rate_label: last.hike ? '연준 인상 중' : last.hi ? '금리 5년 고점 돌파' : '추세적 긴축 아님', rate_sig: last.hike || last.hi ? -1 : 1,
+        rate_since: last.hi ? `5년 고점 돌파: <b>${fmK(run((r) => r.hi).m)}</b>부터` : `마지막 5년 고점 돌파: <b>${prevOn((r) => r.hi)}</b>`,
+        sir_label: last.sir ? '사이렌 켜짐' : '사이렌 꺼짐', sir_sig: last.sir ? -1 : 1,
+        sir_since: last.sir ? `<b>${fmK(run((r) => r.sir).m)}</b>부터 · 1년물 3개월 ${f2s(last.y1_3)}%p, 10년물 6개월 고점 대비 ${f2s(last.y10off)}%p` : `마지막 사이렌: <b>${prevOn((r) => r.sir)}</b>`,
+        cli: cli.cli_us, cli_m: cli.month, cli6, cli_label: cli.cli_us >= 100 && cli6 > 0 ? '호황 → 물가 상승 압력' : cli.cli_us >= 100 ? '추세 위, 둔화' : '추세 아래', cli_sig: cli.cli_us >= 100 && cli6 > 0 ? -1 : 0,
+        xp: x.kr_xp_yoy, xp_m: x.month, dram: dr.kr_dram_yoy, dram_m: dr.month,
+        v2: last.v2, state: st, state_sig: last.v2 === 1 ? 1 : last.v2 === 0 ? -1 : 0, v2_since: `<b>${fmK(rv.m)}</b>부터 · <b>${rv.n}개월째</b>`,
+        t4: t4 ? `주식 ${t4.pos_pct}%` : '—', t4_sig: t4 ? (t4.pos === 1 ? 1 : t4.pos === 0 ? -1 : 0) : 0, t4_month: t4 ? t4.month : null, sig_last: sigTxt, t4_last: lastSig ? `마지막 변경 <b>${fmK(lastSig.month)}</b>: ${lastSig.why}` : '변경 없음',
+      }];
+    },
+  });
+
+
+  // ---------- 매도·매수 시그널 (히스테리시스: 0%로 떨어지면 매도, 100%로 돌아오면 매수)
+  dash.calc('m40_sig', {
+    title: '외통수 경보 매도·매수 시그널 일지',
+    description: '경보가 처음 0%로 떨어진 달을 매도, 그 뒤 처음 100%(정상)로 돌아온 달을 매수 시그널로 봅니다. 50% 단계를 오가는 것은 차트 음영으로만 보여 줍니다. 판정 달의 물가는 다음 달 중순에 발표되므로 실행은 판정 다음 달 말 종가로 잡고, 그 종가의 S&P 500·KOSPI 값을 적습니다(그 달이 진행 중이면 최신 값). "다음 신호까지"는 실행 종가에서 다음 반대 신호의 실행 종가(마지막 신호는 최신 값)까지의 지수 변화이며, 매도 뒤 하락·매수 뒤 상승이면 적중입니다.',
+    inputs: ['m40'],
+    fn: (m40) => {
+      const by = {}; m40.forEach((r) => { by[r.month] = r; });
+      const lastRow = m40[m40.length - 1];
+      const latest = (k) => [...m40].reverse().find((r) => r[k] != null);
+      let out = null; const S = [];
+      m40.forEach((r) => {
+        if (r.v2 == null) return;
+        if (out === null) { out = r.v2 === 0; return; }
+        let side = null;
+        if (!out && r.v2 === 0) { side = 'sell'; out = true; } else if (out && r.v2 === 1) { side = 'buy'; out = false; }
+        if (!side) return;
+        const em = addM(r.month, 1);
+        const o = { id: r.month, side, side_label: side === 'sell' ? '매도' : '매수', month: r.month, exec: em, cpi: r.cpiL,
+          why: side === 'sell' ? `美 물가 ${f1(r.cpiL)}% + ${[r.hike && '연준 인상', r.hi && '금리 5년 고점 돌파', r.sir && '사이렌'].filter(Boolean).join('·')}` : `美 물가 ${f2(r.cpiL)}%(3% 미만), 사이렌 없음 → 피벗 여력 회복` };
+        ['spx', 'kospi'].forEach((k) => {
+          const e = by[em]; let v = e && e[k] != null ? e[k] : null, m = em;
+          if (v == null) { const L = latest(k); if (L && L.month >= r.month && !by[em]) { v = L[k]; m = L.month; } }
+          o[k] = v; o[k + '_m'] = v == null ? null : m; o[k + '_live'] = v != null && m === lastRow.month;
+        });
+        S.push(o);
+      });
+      S.forEach((o, i) => {
+        const nx = S[i + 1]; o.open = !nx;
+        ['spx', 'kospi'].forEach((k) => {
+          const end = nx ? nx[k] : (latest(k) || {})[k];
+          o[k + '_chg'] = o[k] != null && end != null ? (end / o[k] - 1) * 100 : null;
+          const win = m40.filter((q) => q.month >= o[k + '_m'] && (!nx || q.month <= nx[k + '_m']) && q[k] != null).map((q) => q[k]);
+          o[k + '_low'] = o[k] != null && win.length ? (Math.min(...win) / o[k] - 1) * 100 : null;
+          o[k + '_hit'] = o[k + '_chg'] == null || (o.open && Math.abs(o[k + '_chg']) < 1e-9) ? null : (o.side === 'sell' ? o[k + '_chg'] < 0 : o[k + '_chg'] > 0) ? 1 : 0;
+        });
+      });
+      return S.reverse();
+    },
+  });
+
+  // ---------- drawings
+  const fail = (el, s) => window.KD.fail(el, s);
+  const one = (id) => { const d = dash.data(id); return d.status === 'ok' && d.data.length ? d.data[0] : null; };
+  const st = { from: '1960-01' };
+  dash.draw('m40Pill', (el) => {
+    const r = one('m40_latest'); const s = r && r[el.dataset.sig];
+    el.textContent = r && r[el.dataset.field] != null ? r[el.dataset.field] : '—';
+    el.classList.toggle('pos', s > 0); el.classList.toggle('neg', s < 0); el.classList.toggle('neu', s === 0);
+  });
+
+  function chart(el, rows, o) {
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth || 600); let H = o.height || 260;
+    const pts = rows.map((r) => ({ ...r, _d: new Date(r.month + '-01T00:00:00Z') }));
+    if (!pts.length) return;
+    const vals = []; o.series.forEach((s) => pts.forEach((p) => { const v = p[s.key]; if (v != null && isFinite(v) && (!o.log || v > 0)) vals.push(v); }));
+    (o.refs || []).forEach((r) => vals.push(r.y));
+    let lo = d3.min(vals), hi = d3.max(vals);
+    if (o.clip) { lo = Math.max(lo, o.clip[0]); hi = Math.min(hi, o.clip[1]); }
+    if (o.log) { lo *= 0.9; hi *= 1.1; } else { const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad; }
+    const y = (o.log ? d3.scaleLog() : d3.scaleLinear()).domain([lo, hi]).clamp(!!o.clip);
+    const yt = o.log ? y.ticks(6).filter((t) => [1, 2, 5].includes(+String(t)[0])) : y.ticks(5);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.aria || '');
+    const meas = svg.append('g').attr('font-size', 'var(--cds-font-size-caption)'); let ml = 0;
+    yt.forEach((t) => { ml = Math.max(ml, meas.append('text').text(o.yFmt(t)).node().getComputedTextLength()); }); meas.remove();
+    const m = { t: 18, r: 14, b: 24, l: Math.ceil(ml) + 10 };
+    const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p._d)).range([m.l, W - m.r]);
+    // signal flags: labels stacked in bands above (sell) and below (buy) the plot
+    const FL = [], BAND = 28, GAP = 78, HALF = 38, lv = { sell: 0, buy: 0 };
+    ['sell', 'buy'].forEach((side) => {
+      const ends = [];
+      (o.flags || []).filter((f) => f.side === side).map((f) => ({ ...f, p: pts.find((q) => q.month === f.month) })).filter((f) => f.p && f.p[f.key] != null)
+        .sort((a, b) => a.p._d - b.p._d).forEach((f) => {
+          const fx = Math.min(Math.max(x(f.p._d), m.l + HALF), W - m.r - HALF); f.lx = fx; let k = ends.findIndex((e) => fx - e > GAP); if (k < 0) { k = ends.length < 4 ? ends.length : ends.indexOf(Math.min(...ends)); }
+          ends[k] = fx; f.lv = k; FL.push(f); lv[side] = Math.max(lv[side], k + 1);
+        });
+    });
+    const xt = lv.sell * BAND, xb = lv.buy * BAND;
+    H += xt + xb; m.t += xt; m.b += xb;
+    y.range([H - m.b, m.t]);
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
+    const g = svg.append('g');
+    if (o.shade) {
+      const tone = { 0: 'var(--color-bad)', 0.5: 'var(--cds-chart-muted)', bear: 'var(--cds-chart-muted)' }; let i = 0;
+      while (i < pts.length) { const s = o.shade(pts[i]); let j = i; while (j + 1 < pts.length && o.shade(pts[j + 1]) === s) j++;
+        if (s != null && tone[s]) { const x0 = x(pts[i]._d), x1 = j + 1 < pts.length ? x(pts[j + 1]._d) : W - m.r; g.append('rect').attr('x', x0).attr('y', m.t).attr('width', Math.max(1, x1 - x0)).attr('height', H - m.b - m.t).style('fill', tone[s]).attr('opacity', s === 0 ? 0.14 : 0.22); }
+        i = j + 1; }
+    }
+    yt.forEach((t) => { g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
+      g.append('text').attr('x', m.l - 6).attr('y', y(t)).attr('dy', '0.32em').attr('text-anchor', 'end').style('fill', 'var(--cds-text-secondary)').attr('font-size', 'var(--cds-font-size-caption)').text(o.yFmt(t)); });
+    x.ticks(Math.max(2, Math.min(10, Math.floor((W - m.l) / 70)))).forEach((t) => g.append('text').attr('x', x(t)).attr('y', H - m.b + 18).attr('text-anchor', 'middle').style('fill', 'var(--cds-text-secondary)').attr('font-size', 'var(--cds-font-size-caption)').text(d3.utcFormat('%Y')(t)));
+    g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    (o.refs || []).forEach((r) => { g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(r.y)).attr('y2', y(r.y)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+      if (r.label) g.append('text').attr('x', W - m.r).attr('y', y(r.y) - 4).attr('text-anchor', 'end').style('fill', 'var(--cds-text-secondary)').attr('font-size', 'var(--cds-font-size-caption)').text(r.label); });
+    (o.vlines || []).forEach((v) => { const p = pts.find((q) => q.month === v.month); if (!p) return; g.append('line').attr('x1', x(p._d)).attr('x2', x(p._d)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', v.color || 'var(--color-bad)').attr('stroke-dasharray', '2 3').attr('opacity', 0.5); });
+    o.series.forEach((s) => {
+      const ln = d3.line().defined((p) => p[s.key] != null && isFinite(p[s.key]) && (!o.log || p[s.key] > 0)).x((p) => x(p._d)).y((p) => y(p[s.key]));
+      g.append('path').datum(pts).attr('d', ln).attr('fill', 'none').style('stroke', s.muted ? 'var(--cds-chart-muted)' : dash.colors[s.c]).attr('stroke-width', s.w || 1.6).attr('stroke-linejoin', 'round');
+    });
+    (o.marks || []).forEach((mk) => {
+      const p = pts.find((q) => q.month === mk.month); if (!p || p[mk.key] == null) return;
+      const cx = x(p._d), cy = y(p[mk.key]);
+      if (mk.type === 'dot') { g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', mk.r || 3.5).style('fill', mk.color).style('stroke', 'var(--color-panel)').attr('stroke-width', 1); return; }
+      const up = mk.type === 'trough';
+      g.append('path').attr('d', up ? `M${cx},${cy + 4} l-5,9 l10,0 z` : `M${cx},${cy - 4} l-5,-9 l10,0 z`).style('fill', 'none').style('stroke', 'var(--cds-text-secondary)').attr('stroke-width', 1.2);
+      if (mk.label) g.append('text').attr('x', cx).attr('y', up ? cy + 24 : cy - 16).attr('text-anchor', 'middle').attr('font-size', 10).style('fill', 'var(--cds-text-secondary)').text(mk.label);
+    });
+    FL.forEach((f) => {
+      const cx = x(f.p._d), cy = y(f.p[f.key]), sell = f.side === 'sell', col = sell ? 'var(--color-bad)' : 'var(--color-ok)';
+      const ly = sell ? 18 + f.lv * BAND : H - m.b + 30 + f.lv * BAND;
+      g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', sell ? ly + 18 : cy).attr('y2', sell ? cy : ly - 10).style('stroke', col).attr('stroke-width', 1).attr('opacity', 0.55);
+      g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 4.5).style('fill', col).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
+      const t = g.append('text').attr('x', f.lx).attr('y', ly).attr('text-anchor', 'middle').attr('font-size', 11);
+      t.append('tspan').attr('x', f.lx).style('fill', col).attr('font-weight', 600).text(f.l1);
+      t.append('tspan').attr('x', f.lx).attr('dy', '1.15em').style('fill', 'var(--color-fg)').text(f.l2);
+    });
+    const hl = g.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+    const tip = document.createElement('div'); tip.className = 'kd-tip'; tip.hidden = true; el.append(tip);
+    const bis = d3.bisector((p) => p._d).center;
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev); const p = pts[bis(pts, x.invert(mx))]; if (!p) return;
+        hl.attr('x1', x(p._d)).attr('x2', x(p._d)).attr('opacity', 1); tip.replaceChildren();
+        const d = document.createElement('div'); d.className = 'd'; d.textContent = fm(p.month) + (o.tipExtra ? ' · ' + o.tipExtra(p) : ''); tip.append(d);
+        FL.filter((f) => f.month === p.month && f.tip).forEach((f) => { const q = document.createElement('div'); q.className = 'r'; q.textContent = f.tip; tip.append(q); });
+        o.series.forEach((s) => { const v = p[s.key]; const r = document.createElement('div'); r.className = 'r'; const sw = document.createElement('i'); sw.style.background = s.muted ? 'var(--cds-chart-muted)' : dash.colors[s.c]; const t = document.createElement('span'); t.textContent = `${s.name} ${v == null ? '—' : o.tipFmt(v)}`; r.append(sw, t); tip.append(r); });
+        tip.hidden = false; const sc = el.clientWidth / W, px = x(p._d) * sc, tw = tip.offsetWidth;
+        tip.style.left = Math.min(Math.max(0, px + 12 + tw > el.clientWidth ? px - tw - 12 : px + 12), Math.max(0, el.clientWidth - tw)) + 'px'; tip.style.top = '4px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; hl.attr('opacity', 0); });
+  }
+  window.L40 = { chart, st };
+
+  const need = (el, ...ids) => { for (const id of ids) { const d = dash.data(id); if (d.status !== 'ok') { fail(el, d.status); return null; } } return ids.map((id) => dash.data(id).data); };
+  const from = (R, k) => R.filter((r) => r.month >= st.from && (k == null || r[k] != null));
+  const stName = (v) => (v === 0 ? '주식 0%' : v === 0.5 ? '주식 50%' : v === 1 ? '주식 100%' : '—');
+  const epMarks = (eps, key) => eps.filter((e) => e.key === key).flatMap((e) => [
+    { month: e.peak, key, type: 'peak', label: fm(e.peak).slice(0, 4) },
+    { month: e.trough_m, key, type: 'trough', label: f0(e.dd) + '%' },
+  ]);
+  ['spx', 'kospi'].forEach((key) => dash.draw(key === 'spx' ? 'c40Spx' : 'c40Kospi', (el) => {
+    const d = need(el, 'm40', 'm40_eps', 'm40_sig'); if (!d) return; const [R, E, SG] = d;
+    const rows = from(R, key);
+    const flags = SG.filter((g) => g[key] != null && g[key + '_m'] >= st.from).map((g) => ({ month: g[key + '_m'], key, side: g.side,
+      l1: `${g.side_label} ${fm(g.exec)}`, l2: f0(g[key]) + (g[key + '_live'] ? ' (현재)' : ''),
+      tip: `${g.side_label} 시그널: ${fm(g.month)} 판정 → ${fm(g.exec)}말 ${f0(g[key])} · ${g.why}` + (g[key + '_chg'] != null ? ` · ${g.open ? '지금까지' : '다음 신호까지'} ${f1s(g[key + '_chg'])}%` : '') }));
+    const sirs = rows.filter((r) => r.sir).map((r) => ({ month: r.month, key, type: 'dot', color: 'var(--color-warn)', r: 3 }));
+    chart(el, rows, { height: 420, log: true, flags, aria: `${key === 'spx' ? 'S&P 500' : 'KOSPI'} 월말 지수(로그)와 외통수 경보 구간, 고점·저점 표시`, series: [{ key, name: key === 'spx' ? 'S&P 500' : 'KOSPI', c: 0 }], yFmt: f0, tipFmt: f0,
+      shade: (p) => (p.v2 == null ? null : p.v2), marks: [...epMarks(E, key), ...sirs], tipExtra: (p) => `경보 ${stName(p.v2)} · 美 물가 ${p.cpiL == null ? '—' : f1(p.cpiL)}%${p.sir ? ' · 사이렌' : ''}${p.hi ? ' · 금리 5년 고점' : ''}` });
+  }));
+  const peakLines = (E) => E.filter((e) => e.key === 'spx' && e.dd <= -20).map((e) => ({ month: e.peak }));
+  dash.draw('c40Cpi', (el) => {
+    const d = need(el, 'm40', 'm40_eps'); if (!d) return; const [R, E] = d;
+    chart(el, from(R, 'cpi'), { height: 380, aria: '美 소비자물가, 근원물가, 주거비 제외 끈적한 물가의 전년비', series: [{ key: 'cpi', name: '소비자물가', c: 0 }, { key: 'core', name: '근원물가', c: 1 }, { key: 'sticky_xs', name: '주거비 제외 끈적한 물가', c: 3 }],
+      refs: [{ y: 2 }, { y: P.AMBER }, { y: P.RED }], vlines: peakLines(E), yFmt: (v) => f0(v) + '%', tipFmt: (v) => f1(v) + '%', shade: (p) => (p.rec ? 'bear' : null) });
+  });
+  dash.draw('c40Rate', (el) => {
+    const d = need(el, 'm40', 'm40_eps'); if (!d) return; const [R, E] = d;
+    const rows = from(R, 'ff');
+    const marks = rows.filter((r) => r.hi10).map((r) => ({ month: r.month, key: 'us10y', type: 'dot', color: 'var(--color-bad)', r: 2.5 }))
+      .concat(rows.filter((r) => r.sir).map((r) => ({ month: r.month, key: 'us1y', type: 'dot', color: 'var(--color-warn)', r: 3.5 })));
+    chart(el, rows, { height: 400, aria: '연준 기준금리와 美 1년·2년·10년물 금리', series: [{ key: 'ff', name: '기준금리', c: 4 }, { key: 'us1y', name: '1년물', c: 2 }, { key: 'us2y', name: '2년물', c: 1 }, { key: 'us10y', name: '10년물', c: 0 }], refs: [{ y: 5, label: '5%' }],
+      vlines: peakLines(E), marks, yFmt: (v) => f0(v) + '%', tipFmt: (v) => f2(v) + '%', tipExtra: (p) => [p.hi10 && '10년물 5년 고점 돌파', p.hi2 && '2년물 5년 고점 돌파', p.sir && '사이렌'].filter(Boolean).join(' · ') || '' });
+  });
+  dash.draw('c40Cli', (el) => {
+    const d = need(el, 'm40'); if (!d) return; const [R] = d;
+    chart(el, from(R, 'cpi12'), { height: 340, clip: [-6, 6], aria: '9개월 앞당긴 美 경기선행지수와 물가 1년 변화', series: [{ key: 'cli9', name: '美 경기선행지수 − 100 (9개월 전)', c: 2, w: 2 }, { key: 'cpi12', name: '물가 상승률 1년 변화(%p)', c: 0 }], refs: [{ y: 0 }],
+      yFmt: (v) => f0(v), tipFmt: (v) => f1s(v) });
+  });
+  dash.draw('c40Kr', (el) => {
+    const d = need(el, 'm40'); if (!d) return; const [R] = d;
+    chart(el, from(R, 'kr_xp_yoy').filter((r) => r.month >= '1972-01'), { height: 340, clip: [-30, 60], aria: '한국 수출물가 전년비와 소비자물가', series: [{ key: 'kr_xp_yoy', name: '수출물가(달러 기준) 전년비', c: 0 }, { key: 'kr_cpi', name: '한국 소비자물가', c: 1 }, { key: 'cpi', name: '美 소비자물가', c: 4, w: 1.2 }], refs: [{ y: 0 }],
+      yFmt: (v) => f0(v) + '%', tipFmt: (v) => f1(v) + '%' });
+  });
+  dash.draw('c40Dram', (el) => {
+    const d = need(el, 'm40'); if (!d) return; const [R] = d;
+    chart(el, from(R, 'kr_dram_yoy'), { height: 320, clip: [-80, 200], aria: 'DRAM과 전자기기 수출물가 전년비', series: [{ key: 'kr_dram_yoy', name: 'DRAM 수출물가 전년비', c: 3 }, { key: 'kr_it_yoy', name: '컴퓨터·전자·광학기기 수출물가 전년비', c: 0 }], refs: [{ y: 0 }],
+      yFmt: (v) => f0(v) + '%', tipFmt: (v) => f1(v) + '%' });
+  });
+  dash.draw('c40Pivot', (el) => {
+    const d = dash.data('m40_pivot'); if (d.status !== 'ok') { fail(el, d.status); return; }
+    el.replaceChildren();
+    const D = d.data, W = Math.max(280, el.clientWidth || 600), H = 340, m = { t: 14, r: 16, b: 38, l: 44 };
+    const x = d3.scaleLinear().domain([0, Math.max(9, d3.max(D, (r) => r.cpi) + 0.5)]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([Math.min(-70, d3.min(D, (r) => r.dd) - 3), -5]).range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', '조정 시작 때 美 물가와 최종 낙폭의 산점도');
+    const g = svg.append('g');
+    g.append('rect').attr('x', x(P.AMBER)).attr('y', m.t).attr('width', x.range()[1] - x(P.AMBER)).attr('height', H - m.b - m.t).style('fill', 'var(--color-bad)').attr('opacity', 0.06);
+    y.ticks(6).forEach((t) => { g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)'); g.append('text').attr('x', m.l - 6).attr('y', y(t)).attr('dy', '.32em').attr('text-anchor', 'end').attr('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--cds-text-secondary)').text(f0(t) + '%'); });
+    x.ticks(8).forEach((t) => g.append('text').attr('x', x(t)).attr('y', H - m.b + 16).attr('text-anchor', 'middle').attr('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--cds-text-secondary)').text(f0(t) + '%'));
+    g.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').attr('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--cds-text-secondary)').text('조정이 시작된 달의 美 소비자물가(전년비)');
+    [[-30, '−30%: 붕괴'], [-20, '']].forEach(([v, l]) => { g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3'); if (l) g.append('text').attr('x', W - m.r).attr('y', y(v) - 4).attr('text-anchor', 'end').attr('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--cds-text-secondary)').text(l); });
+    g.append('line').attr('x1', x(P.AMBER)).attr('x2', x(P.AMBER)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+    const col = { spx: 0, ixic: 2, kospi: 1 };
+    const tip = document.createElement('div'); tip.className = 'kd-tip'; tip.hidden = true; el.append(tip);
+    D.forEach((r) => {
+      const c = g.append('circle').attr('cx', x(r.cpi)).attr('cy', y(r.dd)).attr('r', 6).style('fill', dash.colors[col[r.key]]).attr('opacity', r.open ? 0.5 : 0.9).style('stroke', r.cut ? 'var(--color-fg)' : 'var(--color-panel)').attr('stroke-width', r.cut ? 1.5 : 1);
+      g.append('text').attr('x', x(r.cpi) + 8).attr('y', y(r.dd)).attr('dy', '.32em').attr('font-size', 10).style('fill', 'var(--cds-text-secondary)').text(r.peak.slice(2, 4));
+      c.on('pointerenter', () => { tip.replaceChildren(); const a = document.createElement('div'); a.className = 'd'; a.textContent = `${r.idx} ${fm(r.peak)} 고점 → ${fm(r.trough)} 저점${r.open ? ' (진행 중)' : ''}`; const b = document.createElement('div'); b.textContent = `조정 시작 ${fm(r.hit)} · 美 물가 ${f1(r.cpi)}% · 최종 ${f1(r.dd)}%${r.cut ? ' · 6개월 안에 금리 인하' : ''}`; tip.append(a, b); tip.hidden = false; const sc = el.clientWidth / W; tip.style.left = Math.min(x(r.cpi) * sc + 10, el.clientWidth - tip.offsetWidth) + 'px'; tip.style.top = Math.max(0, y(r.dd) * sc - 40) + 'px'; })
+        .on('pointerleave', () => { tip.hidden = true; });
+    });
+  });
+  dash.draw('c40T4', (el) => {
+    const d = need(el, 'lee_v2'); if (!d) return; const [R] = d;
+    const flags = R.slice(1).filter((r) => r.sig).map((r) => ({ month: r.month, key: 'kospi', side: r.sig > 0 ? 'buy' : 'sell', l1: `${r.sig > 0 ? '확대' : '축소'} ${fm(r.month)}`, l2: `${f0(r.kospi)} → ${r.pos_pct}%`, tip: r.why }));
+    const marks = [];
+    chart(el, R, { height: 380, log: true, flags, aria: 'KOSPI와 정교화 규칙(T4) 비중', series: [{ key: 'kospi', name: 'KOSPI', c: 0 }], shade: (p) => (p.pos === 0 ? 0 : p.pos === 0.5 ? 0.5 : null), marks, yFmt: f0, tipFmt: f0,
+      tipExtra: (p) => `T4 주식 ${p.pos_pct}% (기존 T2 ${p.t2 * 100}%)` + (p.why ? ' · ' + p.why : '') });
+  });
+
+  const cell = (tr, t, c) => { const td = document.createElement('td'); if (c) td.className = c; td.textContent = t; tr.append(td); };
+  dash.draw('t40Eps', (el) => {
+    const d = dash.data('m40_eps'); el.replaceChildren(); if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      cell(tr, r.idx); cell(tr, fm(r.peak), 'n'); cell(tr, r.trough.replace(/^(\d{4})-(\d{2})/, '$1.$2'), 'n'); cell(tr, f1(r.dd), 'n'); cell(tr, r.cpi_pk == null ? '—' : f1(r.cpi_pk), 'n'); cell(tr, r.cpi_hit == null ? '—' : f1(r.cpi_hit), 'n'); cell(tr, r.ff6_pk == null ? '—' : f2s(r.ff6_pk), 'n'); cell(tr, r.hi_pre); cell(tr, r.sir_near, 'n');
+      cell(tr, r.verdict, r.vs > 0 ? 'sell' : r.vs < 0 ? '' : ''); cell(tr, r.crash); cell(tr, r.fit, r.fit === '부합' ? 'buy' : 'sell'); cell(tr, r.cut, 'n'); cell(tr, r.cpi_tr == null ? '—' : f1(r.cpi_tr), 'n');
+      el.append(tr);
+    });
+  });
+  dash.draw('t40Sig', (el) => {
+    const d = dash.data('m40_sig'); el.replaceChildren(); if (d.status !== 'ok') return;
+    const pc = (v) => (v == null ? '—' : f1s(v));
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      cell(tr, r.side_label, r.side); cell(tr, fm(r.month), 'n'); cell(tr, fm(r.exec) + '말', 'n');
+      cell(tr, r.spx == null ? '—' : f0(r.spx) + (r.spx_live ? ' (현재)' : ''), 'n'); cell(tr, r.kospi == null ? '—' : f0(r.kospi) + (r.kospi_live ? ' (현재)' : ''), 'n');
+      cell(tr, r.why);
+      cell(tr, pc(r.spx_chg), 'n' + (r.spx_hit === 1 ? ' buy' : r.spx_hit === 0 ? ' sell' : '')); cell(tr, pc(r.spx_low), 'n'); cell(tr, pc(r.kospi_chg), 'n' + (r.kospi_hit === 1 ? ' buy' : r.kospi_hit === 0 ? ' sell' : '')); cell(tr, pc(r.kospi_low), 'n');
+      cell(tr, r.open ? '진행 중' : r.spx_hit === 1 && r.kospi_hit !== 0 ? '적중' : r.spx_hit === 0 && r.kospi_hit !== 1 ? '빗나감' : '엇갈림');
+      el.append(tr);
+    });
+  });
+  dash.draw('t40Bt', (el) => {
+    const d = dash.data('m40_bt'); el.replaceChildren(); if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      cell(tr, r.idx); cell(tr, r.period, 'n'); cell(tr, r.rule); cell(tr, f1(r.cagr), 'n'); cell(tr, f0(r.mdd), 'n'); cell(tr, f1(r.hold_cagr), 'n'); cell(tr, f0(r.hold_mdd), 'n'); cell(tr, f0(r.cash), 'n'); cell(tr, f0(r.trades), 'n');
+      if (/T4/.test(r.rule)) tr.style.fontWeight = '600';
+      el.append(tr);
+    });
+  });
+
+  document.querySelectorAll('.kd-range[data-l40] button').forEach((btn) => btn.addEventListener('click', () => {
+    st.from = btn.dataset.from;
+    document.querySelectorAll('.kd-range[data-l40] button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    ['c40Spx', 'c40Kospi', 'c40Cpi', 'c40Rate', 'c40Cli', 'c40Kr', 'c40Dram'].forEach((n) => dash.draw(n));
+  }));
+})();

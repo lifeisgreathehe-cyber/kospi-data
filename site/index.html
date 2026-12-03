@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOSPI 변곡점 대시보드</title>
+<meta name="description" content="김영익·이은택 방법론 기반 KOSPI 변곡점·거시 경보 대시보드 (공개 읽기 전용, 매일 갱신)">
+<style>
+  :root {
+    color-scheme: light dark;
+    --font-anthropic-sans: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    --font-anthropic-serif: Georgia, "Noto Serif KR", "Apple SD Gothic Neo", serif;
+    --color-bg: #f7f6f3; --color-panel: #ffffff; --color-fg: #1f1f1d; --color-fg-muted: #6b6a66; --cds-text-secondary: #6b6a66;
+    --color-border-line: #e3e1db; --cds-border: 1px solid #e3e1db;
+    --color-ok: #15803d; --color-bad: #c0392b; --color-warn: #b26b00;
+    --cds-chart-grid: #ecebe6; --cds-chart-axis: #a8a6a0; --cds-chart-reference: #8f8d87; --cds-chart-muted: #c9c7c1;
+    --cds-surface-popover: #ffffff; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12);
+    --cds-font-size-caption: 12px; --cds-font-size-body: 14px; --cds-font-size-heading: 18px; --cds-font-size-title: 26px; --cds-font-weight-medium: 600;
+    --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 20px; --cds-gap-xl: 28px;
+    --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-lg: 16px; --cds-radius: 10px; --cds-dur-slow: .3s;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --color-bg: #1b1b1a; --color-panel: #242423; --color-fg: #ecebe7; --color-fg-muted: #a3a19b; --cds-text-secondary: #a3a19b;
+      --color-border-line: #3a3936; --cds-border: 1px solid #3a3936;
+      --color-ok: #4ade80; --color-bad: #f87171; --color-warn: #f59e0b;
+      --cds-chart-grid: #33322f; --cds-chart-axis: #6b6a66; --cds-chart-reference: #8a8883; --cds-chart-muted: #55534f;
+      --cds-surface-popover: #2c2c2a; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5);
+    }
+  }
+  html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
+  .bar { max-width: 82rem; margin: 0 auto; padding: 10px 16px 0; display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between; font-size: 12px; color: var(--color-fg-muted); }
+  #app { padding: 12px 16px 40px; }
+  .kd-card { background: var(--color-panel); border: var(--cds-border); border-radius: var(--cds-radius); padding: 16px; }
+  .kd-tip { position: absolute; z-index: 5; background: var(--cds-surface-popover); box-shadow: var(--cds-shadow-popover); border-radius: 8px; padding: 6px 8px; font-size: 12px; pointer-events: none; max-width: 320px; }
+  .kd-tip .d { font-weight: 600; margin-bottom: 2px; } .kd-tip .r { display: flex; gap: 6px; align-items: center; } .kd-tip i { width: 10px; height: 3px; display: inline-block; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; } th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; } th { color: var(--color-fg-muted); font-weight: 500; }
+  .kd-tablewrap { overflow-x: auto; }
+  button { font: inherit; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+</head>
+<body>
+<div class="bar"><span>공개 읽기 전용 사본 · 매일 아침 자동 갱신</span><span id="stamp">불러오는 중…</span></div>
+<main id="app">불러오는 중…</main>
+<script src="runtime.js"></script>
+</body>
+</html>
