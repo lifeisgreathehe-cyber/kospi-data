@@ -25,3 +25,11 @@
 `fetch-fed` 워크플로가 매일 04:15·07:15 KST에 federalreserve.gov에서 FOMC 성명서와 연준 이사 연설 원문을 받아 `data/fed/`에 저장합니다.
 - `data/fed/statements/YYYYMMDD.txt`, `index.json`
 - `data/fed/speeches/*.txt`, `index.json` (최근 60일)
+
+## 이은택 외통수 경보용 장기 거시 지표 (`fetch_macro40.py`, fetch-macro40 매일 06:10 KST)
+`data/macro40/macro40.csv` 월별 1960년~. `data/macro40/sources.json`에 이번 실행에서 각 열을 어디서 받았는지 기록합니다.
+- 美: cpi·core(전년비), sticky_core·sticky·flex·sticky_xs(애틀랜타 연은, 전년비), ff, us1y, us2y, us10y, rec(NBER) — FRED
+- 경기선행: cli_us, cli_kr, cli_oecd(G20) — OECD SDMX(진폭조정, 100 = 추세)
+- 주가: spx(^GSPC, 1927~), ixic(^IXIC, 1971~), kospi(^KS11 + data/kospi_daily.csv, 1996년 이전은 OECD 한국 주가지수를 KOSPI 수준으로 환산) — 월말
+- 한국: kr_cpi(ECOS 901Y009), kr_xp(수출물가 총지수 달러기준, 402Y014 *AA/D), kr_xp_it(컴퓨터·전자·광학기기 309AA), kr_xp_dram(DRAM, 402Y016 30911201AA) 및 각 전년비
+- ECOS는 저장소 비밀값 `ECOS_KEY`가 있으면 그것을, 없으면 공개 sample 키(호출당 10행)로 최근 15개월만 다시 받습니다.
