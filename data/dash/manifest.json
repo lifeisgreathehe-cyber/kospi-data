@@ -1,5 +1,5 @@
 {
- "built": "2026-12-03T14:48:52Z",
+ "built": "2026-12-04T00:44:08Z",
  "files": [
   "index.html",
   "lee40.js"
@@ -24,18 +24,18 @@
   "cta_ndx": {
    "file": "cta_ndx.csv",
    "title": "나스닥100 CTA 포지션 추정",
-   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance ^NDX 종가로 계산하는 추세추종 모델: 1·3·6개월 신호, 변동성 15% 목표, 골드만 차트 눈금(10억 달러) 환산치 est_bn, 신호 전환 가격(2010.01~2026.12.02).",
-   "updated": "2026-12-02T23:30:00Z",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance ^NDX 종가로 계산하는 추세추종 모델: 1·3·6개월 신호, 변동성 15% 목표, 골드만 차트 눈금(10억 달러) 환산치 est_bn, 신호 전환 가격(2010.01~2026.12.03).",
+   "updated": "2026-12-04T00:45:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_cta.py",
-   "asset": "91e5dd3fc523ed3821b93a03fea618dc"
+   "asset": "a1cb9407115b1ee0fab7953cbf3e0991"
   },
   "ism_monthly": {
    "file": "ism_monthly.csv",
    "title": "미국 ISM 제조업·서비스 PMI",
-   "description": "ISM 월간 보고서(웹 아카이브의 ISM 사이트, PR Newswire, ismworld.org)의 '한눈에 보기' 표에서 읽은 제조업·서비스 PMI와 구성항목 월간 값(제조업 2005.01~2026.11, 서비스 2005.01~2026.10, 서비스 종합지수는 2008.01~). 발표 당시 값입니다.",
-   "updated": "2026-12-03T00:45:00Z",
+   "description": "ISM 월간 보고서(웹 아카이브의 ISM 사이트, PR Newswire, ismworld.org)의 '한눈에 보기' 표에서 읽은 제조업·서비스 PMI와 구성항목 월간 값(2005.01~2026.11, 서비스 종합지수는 2008.01~). 발표 당시 값입니다.",
+   "updated": "2026-12-04T00:45:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/tree/main/data/pmi",
-   "asset": "f7361e642706228b69efb62ba640ea43"
+   "asset": "d75f3ad04837e398e6bd16706e0610fb"
   },
   "kim_views": {
    "file": "kim_views.csv",
@@ -48,10 +48,10 @@
   "kospi_daily": {
    "file": "kospi_daily.csv",
    "title": "KOSPI 일간 종가",
-   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 장 마감 뒤 Yahoo Finance(^KS11)에서 받고 빠진 날은 FinanceDataReader로 채우는 KOSPI 일간 종가(2000.01.04~2026.12.02).",
-   "updated": "2026-12-02T23:52:00Z",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 장 마감 뒤 Yahoo Finance(^KS11)에서 받고 빠진 날은 FinanceDataReader로 채우는 KOSPI 일간 종가(2000.01.04~2026.12.03).",
+   "updated": "2026-12-04T00:45:00Z",
    "link": null,
-   "asset": "202372ff0a68ca503fc58d14280a27fd"
+   "asset": "07008fedd9b03d4da88b179b43bfb583"
   },
   "kr_gdp_q": {
    "file": "kr_gdp_q.csv",
