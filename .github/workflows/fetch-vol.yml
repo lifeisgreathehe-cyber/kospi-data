@@ -1,0 +1,30 @@
+name: fetch-vol
+on:
+  schedule:
+    - cron: "50 7 * * 1-5"   # 16:50 KST, after the KOSPI close
+    - cron: "20 21 * * 0-4"  # 06:20 KST, after the US close
+    - cron: "40 1 * * 2-6"   # 10:40 KST backup
+  workflow_dispatch:
+  push:
+    paths:
+      - fetch_vol.py
+      - .github/workflows/fetch-vol.yml
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q yfinance pandas numpy
+      - run: python fetch_vol.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898242+github-actions[bot]@users.noreply.github.com"
+          git add data/vol
+          git diff --cached --quiet && exit 0
+          git commit -m "vol data: $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
