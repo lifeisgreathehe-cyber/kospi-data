@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q yfinance finance-datareader pykrx pandas numpy
+      - run: pip install -q yfinance finance-datareader pandas numpy
       - run: python probe_vk.py
       - run: |
           git config user.name "github-actions[bot]"
