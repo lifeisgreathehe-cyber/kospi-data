@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T00:44:08Z",
+ "built": "2026-12-04T11:06:08Z",
  "files": [
   "index.html",
   "lee40.js"
@@ -61,6 +61,14 @@
    "link": null,
    "asset": "8c78ce9a508fd3d587c4f84fc7ca7aba"
   },
+  "kr_inv_hist": {
+   "file": "kr_inv_hist.csv",
+   "title": "한국 제조업 재고율 1985~2003 (이은택 관점 40년 재현용)",
+   "description": "통계청 광업제조업동향조사 제조업 생산자제품 재고율(KOSIS 101/DT_1F02013, 6C·T12) 1985.01~2003.12. 2004년 이후는 kr_monthly의 같은 표 값을 씁니다. 조사연혁상 1988·1993년 등 지수개편이 있어 개편 전후 비교에 주의가 필요합니다.",
+   "updated": "2026-12-04T11:20:00Z",
+   "link": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1F02013",
+   "asset": "45714126b9cf2dbdd2a8c6b8d8f5fc66"
+  },
   "kr_monthly": {
    "file": "kr_monthly.csv",
    "title": "월별 한국 시장·경기 지표",
@@ -72,10 +80,10 @@
   "macro40": {
    "file": "macro40.csv",
    "title": "美·한국 장기 거시 지표 (월별, 1960~)",
-   "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
-   "updated": "2026-12-03T09:55:00Z",
+   "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체·실질 제조·유통 재고/매출 비율), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
+   "updated": "2026-12-04T11:20:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_macro40.py",
-   "asset": "1e00d3cad2548b2eddc839040ec6776f"
+   "asset": "10a0893a295053c43e5ae36c74d98dd7"
   },
   "macro_daily": {
    "file": "macro_daily.csv",
