@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - probe_vk.py
+      - fetch_vol.py
       - .github/workflows/fetch-vol.yml
 permissions:
   contents: write
@@ -16,11 +16,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q yfinance finance-datareader pandas numpy
-      - run: python probe_vk.py
+      - run: python fetch_vol.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898242+github-actions[bot]@users.noreply.github.com"
           git add data
           git diff --cached --quiet && exit 0
-          git commit -m "vol probe: $(date -u +%F)"
+          git commit -m "vol data: $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done

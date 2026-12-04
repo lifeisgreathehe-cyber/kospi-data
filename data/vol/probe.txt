@@ -1,4 +1,0 @@
-OK fdrcache ks200 '\ufeffDate,Close,UpDown,Comp,Change,Open,High,Low,Volume,Amount,MarCap\n2026-01-02,624.17,1,18.19,0.03,607.66,624.87,607.39,125317691,15243079454916,3233071155647160\n2026-01-05,648.74,1,24.57,0.0394,638.01,'
-FAIL fdrcache vkospi <HTTPError 404: 'Not Found'>
-OK naver KPI200 '<?xml version="1.0" encoding="EUC-KR" ?>\n\n<protocol>\n\n\n\n\t\n\t\t\t<chartdata symbol="KPI200" name="�ڽ���200" count="3" timeframe="day" precision="2" origintime="20060103">\n\t\t\t\n\t\t\t\t<item data="20261202|837.35|850.76|824.32|831.29|121997" />\n\t\t\t\n\t\t\t\t<item data="20261203|831.69|863.51|830.5|857.73|136609" />\n\t\t\t\n\t\t\t\t<item data="20261204|875.36|887.72|810.25|812.65|144953" />\n\t\t\t\n\t\n\t\n\n\n\t</chartdata>\n</prot'
-OK naver VKOSPI '\n\n<?xml version="1.0" encoding="EUC-KR" ?>\n<protocol />'
