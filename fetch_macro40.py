@@ -203,6 +203,14 @@ def main():
     cols["us10y"] = first_ok("us10y", [("FRED GS10", lambda: fred("GS10")),
                                        ("Yahoo ^TNX", lambda: yahoo("^TNX"))], keep("us10y"))
     cols["rec"] = pick(first_ok("rec", [("FRED USREC", lambda: fred("USREC"))]), keep("rec"))
+    # 美 제조·유통 재고/매출 비율(실질, 1967~): 이은택 재고 사이클 판단의 미국판
+    def _isr():
+        inv, sal = fred("INVCMRMTSPL"), fred("CMRMTSPL")
+        r = (inv / sal).dropna()
+        if len(r) < 100:
+            raise ValueError("short")
+        return r
+    cols["us_isr"] = pick(first_ok("us_isr", [("FRED INVCMRMTSPL/CMRMTSPL", _isr), ("FRED ISRATIO", lambda: fred("ISRATIO"))]), keep("us_isr"))
 
     # ---- leading indicators
     cols["cli_us"] = first_ok("cli_us", [("OECD SDMX USA", lambda: oecd_cli("USA")),
