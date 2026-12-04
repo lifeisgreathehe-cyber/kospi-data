@@ -3,7 +3,7 @@
 
 Inputs are what a Claude session saves from the dashboard artifact:
   --datasets DIR  ArtifactData list of collection "datasets" (DIR/<id>.json)
-  --files DIR     ArtifactData list of collection "files" (DIR/index.html.json, DIR/lee40.js.json)
+  --files DIR     ArtifactData list of collection "files" (DIR/index.html.json, DIR/lee40.js.json, DIR/vol.js.json ...)
   --blobs DIR     each dataset's source asset saved as DIR/<asset id>.csv
 Datasets whose asset is missing keep the CSV already in data/dash/.
 """
@@ -40,9 +40,10 @@ for p in sorted(glob.glob(os.path.join(a.datasets, '*.json'))):
     elif not os.path.exists(os.path.join(a.out, fn)):
         print('missing asset for', did, blob); continue
     man['datasets'][did] = {'file': fn, 'title': d.get('title'), 'description': d.get('description'), 'updated': (d.get('updated') or {}).get('at'), 'link': d.get('link'), 'asset': blob}
-for name in ('index.html', 'lee40.js'):
-    p = os.path.join(a.files, name + '.json')
-    if not os.path.exists(p):
+# every page file the dashboard stores (index.html, lee40.js, vol.js, ...); names are flat
+for p in sorted(glob.glob(os.path.join(a.files, '*.json'))):
+    name = os.path.basename(p)[:-5]
+    if not (name == 'index.html' or name.endswith('.js')) or '/' in name or name.startswith('.'):
         continue
     txt = doc(p)['text']
     dst = os.path.join(a.out, name)
