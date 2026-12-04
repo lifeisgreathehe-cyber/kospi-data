@@ -33,3 +33,10 @@
 - 주가: spx(^GSPC, 1927~), ixic(^IXIC, 1971~), kospi(^KS11 + data/kospi_daily.csv, 1996년 이전은 OECD 한국 주가지수를 KOSPI 수준으로 환산) — 월말
 - 한국: kr_cpi(ECOS 901Y009), kr_xp(수출물가 총지수 달러기준, 402Y014 *AA/D), kr_xp_it(컴퓨터·전자·광학기기 309AA), kr_xp_dram(DRAM, 402Y016 30911201AA) 및 각 전년비
 - ECOS는 저장소 비밀값 `ECOS_KEY`가 있으면 그것을, 없으면 공개 sample 키(호출당 10행)로 최근 15개월만 다시 받습니다.
+
+## 공개 사본 (로그인 없이 보는 주소)
+
+- `site/`: 정적 셸(`index.html`)과 `runtime.js`(claude.ai Dashboard의 `dash.calc/draw/data/onData`를 흉내 냄).
+- `data/dash/`: claude.ai 대시보드의 페이지(`index.html`, `lee40.js`)와 데이터셋 CSV 스냅샷, `manifest.json`. 매일 아침 Claude 정기 작업이 `site/sync_snapshot.py`로 갱신해 `claude/project-thread-gpqffv` 브랜치에 올린다.
+- `.github/workflows/pages.yml`: 두 브랜치 중 최신 스냅샷으로 GitHub Pages에 배포(푸시 시, 매일 10:50 KST, 수동).
+- 주소: https://lifeisgreathehe-cyber.github.io/kospi-data/ (저장소 Settings → Pages → Source를 "GitHub Actions"로 한 번 설정해야 열림).

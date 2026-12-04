@@ -1,0 +1,53 @@
+name: pages
+# 공개 사본(GitHub Pages): site/ 셸 + data/dash/ 스냅샷(대시보드 페이지·데이터셋)을 배포한다.
+# 스냅샷은 매일 아침 Claude 정기 작업이 claude.ai 대시보드에서 받아 claude/project-thread-gpqffv 브랜치에 올린다.
+on:
+  push:
+    branches: [main, claude/project-thread-gpqffv]
+    paths: ['site/**', 'data/dash/**', '.github/workflows/pages.yml']
+  schedule:
+    - cron: "50 1 * * *"   # 10:50 KST 백업 배포
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the newest snapshot (this ref or the Claude branch)
+        run: |
+          git fetch --depth=1 origin claude/project-thread-gpqffv || true
+          python3 - <<'PY'
+          import json, subprocess
+          def built(ref):
+              try:
+                  return json.loads(subprocess.check_output(['git', 'show', f'{ref}:data/dash/manifest.json'])).get('built', '')
+              except Exception:
+                  return ''
+          here = json.load(open('data/dash/manifest.json')).get('built', '') if __import__('os').path.exists('data/dash/manifest.json') else ''
+          there = built('FETCH_HEAD')
+          print('this ref', here, '| claude branch', there)
+          if there > here:
+              subprocess.check_call(['git', 'checkout', 'FETCH_HEAD', '--', 'data/dash'])
+          PY
+      - name: Assemble
+        run: |
+          mkdir -p _site/dash
+          cp site/index.html site/runtime.js _site/
+          cp data/dash/* _site/dash/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

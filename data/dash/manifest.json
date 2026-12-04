@@ -1,0 +1,89 @@
+{
+ "built": "2026-12-04T00:44:08Z",
+ "files": [
+  "index.html",
+  "lee40.js"
+ ],
+ "datasets": {
+  "cftc_ndx": {
+   "file": "cftc_ndx.csv",
+   "title": "CFTC 나스닥100 선물 포지션",
+   "description": "CFTC Traders in Financial Futures(나스닥100 통합, E-mini 환산) 레버리지 펀드·자산운용사 순포지션을 계약당 20달러×NDX로 환산한 주간 값(2010.06~2026.11.24).",
+   "updated": "2026-12-02T23:30:00Z",
+   "link": "https://publicreporting.cftc.gov/Commitment-of-Traders/TFF-Futures-Only/gpe5-46if",
+   "asset": "0d4a14e3571b5286a5a25d11a5f96831"
+  },
+  "cpi_monthly": {
+   "file": "cpi_monthly.csv",
+   "title": "한국·미국 소비자물가와 주가 (월별)",
+   "description": "KOSIS에서 받은 한국 소비자물가지수(국가데이터처, 2020=100)와 그로 계산한 전년동월비, OECD 미국 소비자물가 전년비, OECD 한국·미국 주가지수(2015=100, 월평균)를 합친 월별 표(1995.01~2026.10, 미국 물가는 2026.09까지).",
+   "updated": "2026-11-26T11:45:00Z",
+   "link": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1J22003",
+   "asset": "715200c47a154613cc4920d8aa2535c7"
+  },
+  "cta_ndx": {
+   "file": "cta_ndx.csv",
+   "title": "나스닥100 CTA 포지션 추정",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance ^NDX 종가로 계산하는 추세추종 모델: 1·3·6개월 신호, 변동성 15% 목표, 골드만 차트 눈금(10억 달러) 환산치 est_bn, 신호 전환 가격(2010.01~2026.12.03).",
+   "updated": "2026-12-04T00:45:00Z",
+   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_cta.py",
+   "asset": "a1cb9407115b1ee0fab7953cbf3e0991"
+  },
+  "ism_monthly": {
+   "file": "ism_monthly.csv",
+   "title": "미국 ISM 제조업·서비스 PMI",
+   "description": "ISM 월간 보고서(웹 아카이브의 ISM 사이트, PR Newswire, ismworld.org)의 '한눈에 보기' 표에서 읽은 제조업·서비스 PMI와 구성항목 월간 값(2005.01~2026.11, 서비스 종합지수는 2008.01~). 발표 당시 값입니다.",
+   "updated": "2026-12-04T00:45:00Z",
+   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/tree/main/data/pmi",
+   "asset": "d75f3ad04837e398e6bd16706e0610fb"
+  },
+  "kim_views": {
+   "file": "kim_views.csv",
+   "title": "김영익 교수 발언 정리",
+   "description": "2023~2026년 언론 보도(파이낸셜뉴스, 뉴시스, 뉴스토마토, 서울신문)에서 확인한 김영익 교수의 지표·수치 발언을 Claude가 옮겨 적은 표.",
+   "updated": "2026-11-04T12:25:39Z",
+   "link": null,
+   "asset": "fc61253f8d6f48622ef7d247cda28385"
+  },
+  "kospi_daily": {
+   "file": "kospi_daily.csv",
+   "title": "KOSPI 일간 종가",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 장 마감 뒤 Yahoo Finance(^KS11)에서 받고 빠진 날은 FinanceDataReader로 채우는 KOSPI 일간 종가(2000.01.04~2026.12.03).",
+   "updated": "2026-12-04T00:45:00Z",
+   "link": null,
+   "asset": "07008fedd9b03d4da88b179b43bfb583"
+  },
+  "kr_gdp_q": {
+   "file": "kr_gdp_q.csv",
+   "title": "분기 명목GDP",
+   "description": "한국은행 국민계정 국내총생산(원계열, 명목, 조원)을 KOSIS에서 받은 분기 표(2003Q1~2026Q2).",
+   "updated": "2026-11-04T12:25:39Z",
+   "link": null,
+   "asset": "8c78ce9a508fd3d587c4f84fc7ca7aba"
+  },
+  "kr_monthly": {
+   "file": "kr_monthly.csv",
+   "title": "월별 한국 시장·경기 지표",
+   "description": "KOSPI 월말 지수와 PBR, KRX 전체 시가총액(조원), 관세청 수출금액(백만 달러), 통계청 선행지수 순환변동치, OECD 한국·미국 CLI, 한국은행 예금은행 대기업 대출금리(신규취급액, 연%), 통계청 제조업 재고율(%), OECD 미국 소비자물가 전년비(%), OECD 미국 장기금리(10년물, 연%)를 KOSIS에서 받아 합친 월별 표(2004.01~2026.10). 2026-10 美 소비자물가는 아직 발표 전이라 9월 값을 그대로 씀.",
+   "updated": "2026-12-02T23:58:00Z",
+   "link": null,
+   "asset": "7c47939cbabcfb58216f9d3e8e58e849"
+  },
+  "macro40": {
+   "file": "macro40.csv",
+   "title": "美·한국 장기 거시 지표 (월별, 1960~)",
+   "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
+   "updated": "2026-12-03T09:55:00Z",
+   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_macro40.py",
+   "asset": "1e00d3cad2548b2eddc839040ec6776f"
+  },
+  "macro_daily": {
+   "file": "macro_daily.csv",
+   "title": "원자재·환율 일간 종가",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance에서 받는 원자재 근월물 선물(WTI·브렌트·천연가스·금·은·구리·알루미늄)과 환율 종가(2005.01~2026.11.26). 원화 교차환율은 달러 환율로 계산, 2020년 이전 알루미늄은 IMF 월평균.",
+   "updated": "2026-11-26T16:10:00Z",
+   "link": null,
+   "asset": "770083baff7544a5f3b38c0b6f36ea16"
+  }
+ }
+}
