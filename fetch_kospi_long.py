@@ -26,7 +26,20 @@ def yf_close(sym):
         df.columns = df.columns.get_level_values(0)
     return norm(df["Close"])
 
-cands = [("fdr KRX-INDEX:1001", lambda: fdr_close("KRX-INDEX:1001")),
+def krx_close():
+    from pykrx import stock
+    parts = []
+    for a, b in [("19800101", "19891231"), ("19900101", "19991231")]:
+        df = stock.get_index_ohlcv(a, b, "1001")
+        parts.append(df["종가"])
+    return norm(pd.concat(parts))
+
+def stooq_close():
+    df = pd.read_csv("https://stooq.com/q/d/l/?s=%5Ekospi&i=d", parse_dates=["Date"]).set_index("Date")
+    return norm(df["Close"])
+
+cands = [("pykrx 1001", krx_close), ("stooq ^kospi", stooq_close),
+         ("fdr KRX-INDEX:1001", lambda: fdr_close("KRX-INDEX:1001")),
          ("fdr KS11", lambda: fdr_close("KS11")),
          ("yfinance ^KS11", lambda: yf_close("^KS11"))]
 got = []
