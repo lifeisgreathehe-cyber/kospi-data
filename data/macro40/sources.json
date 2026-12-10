@@ -13,7 +13,7 @@
  "us_isr": "FRED INVCMRMTSPL/CMRMTSPL (1967-01~2026-09, 717)",
  "cli_us": "OECD SDMX USA (1955-01~2026-11, 863)",
  "cli_kr": "OECD SDMX KOR (1990-01~2026-11, 443)",
- "cli_oecd": "OECD SDMX G20 (1961-01~2026-10, 790)",
+ "cli_oecd": "OECD SDMX G20 (1961-01~2026-11, 791)",
  "spx": "Yahoo ^GSPC (1927-12~2026-12, 1189)",
  "ixic": "Yahoo ^IXIC (1971-02~2026-12, 671)",
  "kospi_y": "Yahoo ^KS11 (1996-12~2026-12, 361)",
@@ -23,5 +23,5 @@
  "kr_xp": "ECOS 402Y014 *AA/D (1971-01~2026-10, 670)",
  "kr_xp_dram": "ECOS 402Y016 30911201AA/D (1990-01~2026-10, 442)",
  "kr_xp_it": "ECOS 402Y014 309AA/D (1971-01~2026-10, 670)",
- "_updated": "2026-12-09T05:34Z"
+ "_updated": "2026-12-10T09:26Z"
 }
