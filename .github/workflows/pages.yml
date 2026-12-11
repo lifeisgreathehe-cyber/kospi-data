@@ -3,7 +3,7 @@ name: pages
 # 스냅샷은 매일 아침 Claude 정기 작업이 claude.ai 대시보드에서 받아 claude/project-thread-gpqffv 브랜치에 올린다.
 on:
   push:
-    branches: [main, claude/project-thread-gpqffv]
+    branches: [main]   # 브랜치 푸시는 환경 보호로 배포가 막히고 dispatch를 취소시키므로 제외
     paths: ['site/**', 'data/dash/**', '.github/workflows/pages.yml']
   schedule:
     - cron: "50 1 * * *"   # 10:50 KST 백업 배포
