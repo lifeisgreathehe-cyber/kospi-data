@@ -38,7 +38,18 @@ def stooq_close():
     df = pd.read_csv("https://stooq.com/q/d/l/?s=%5Ekospi&i=d", parse_dates=["Date"]).set_index("Date")
     return norm(df["Close"])
 
-cands = [("pykrx 1001", krx_close), ("stooq ^kospi", stooq_close),
+def gh_csv_close(url):
+    # Third-party CSV: only used if it matches our other sources where they overlap (checked below).
+    df = pd.read_csv(url)
+    print("  columns", list(df.columns)[:8], "rows", len(df))
+    print(df.head(2).to_string())
+    dcol = next(c for c in df.columns if str(c).strip().lower() in ("date", "일자", "날짜"))
+    ccol = next(c for c in df.columns if str(c).strip().lower() in ("close", "종가", "kospi", "adj close"))
+    v = pd.to_numeric(df[ccol].astype(str).str.replace(",", ""), errors="coerce")
+    v.index = pd.to_datetime(df[dcol].astype(str), errors="coerce")
+    return norm(v[v.index.notna()])
+
+cands = [("github freejyb/KDT", lambda: gh_csv_close("https://raw.githubusercontent.com/freejyb/KDT/main/AI%20Precampus/kospi%20index.csv")),
          ("fdr KRX-INDEX:1001", lambda: fdr_close("KRX-INDEX:1001")),
          ("fdr KS11", lambda: fdr_close("KS11")),
          ("yfinance ^KS11", lambda: yf_close("^KS11"))]
@@ -55,11 +66,23 @@ for name, f in cands:
 
 if not got:
     raise SystemExit("no source had pre-2000 KOSPI")
-# Earliest start wins; later sources fill any gaps.
-got.sort(key=lambda t: t[1].index[0])
-pre = got[0][1]
-for _, s in got[1:]:
-    pre = pre.combine_first(s)
+# Trusted sources (fdr/yfinance) first; any other source may only add dates before them
+# and only if it agrees with them on the overlap (max 1% gap).
+trusted = [t for t in got if t[0].startswith(("fdr", "yfinance"))]
+other = [t for t in got if t not in trusted]
+pre = None
+for _, s in trusted:
+    pre = s if pre is None else pre.combine_first(s)
+for name, s in other:
+    if pre is None:
+        print(name, "skipped: nothing trusted to check it against"); continue
+    both = pd.concat([s, pre], axis=1, join="inner").dropna()
+    err = float((both.iloc[:, 0] / both.iloc[:, 1] - 1).abs().quantile(0.99)) if len(both) else 9
+    print(name, "overlap", len(both), "p99 rel diff", round(err, 4))
+    if len(both) >= 250 and err < 0.01:
+        pre = pd.concat([s[s.index < pre.index[0]], pre])
+    else:
+        print(name, "rejected")
 print("using", [n for n, _ in got], "pre-2000 from", pre.index[0].date())
 
 cur = pd.read_csv("data/kospi_daily.csv", parse_dates=["date"]).set_index("date")["Close"].dropna()
