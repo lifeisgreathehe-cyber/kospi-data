@@ -16,6 +16,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -q yfinance finance-datareader pandas
       - run: python fetch.py
+      - name: KOSPI long history (1995~)
+        run: python fetch_kospi_long.py
+        continue-on-error: true
       - name: commodities and FX
         run: python fetch_macro.py
         continue-on-error: true
