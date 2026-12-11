@@ -14,9 +14,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q yfinance finance-datareader pandas pykrx
+      - run: pip install -q yfinance finance-datareader pandas
       - run: python fetch.py
-      - name: KOSPI long history (1980~)
+      - name: KOSPI long history (1995~)
         run: python fetch_kospi_long.py
         continue-on-error: true
       - name: commodities and FX
