@@ -1,17 +1,18 @@
 {
- "built": "2026-12-04T00:44:08Z",
+ "built": "2026-12-10T21:01:57Z",
  "files": [
   "index.html",
-  "lee40.js"
+  "lee40.js",
+  "vol.js"
  ],
  "datasets": {
   "cftc_ndx": {
    "file": "cftc_ndx.csv",
    "title": "CFTC 나스닥100 선물 포지션",
-   "description": "CFTC Traders in Financial Futures(나스닥100 통합, E-mini 환산) 레버리지 펀드·자산운용사 순포지션을 계약당 20달러×NDX로 환산한 주간 값(2010.06~2026.11.24).",
-   "updated": "2026-12-02T23:30:00Z",
+   "description": "CFTC Traders in Financial Futures(나스닥100 통합, E-mini 환산) 레버리지 펀드·자산운용사 순포지션을 계약당 20달러×NDX로 환산한 주간 값(2010.06~2026.12.01).",
+   "updated": "2026-12-10T16:05:00Z",
    "link": "https://publicreporting.cftc.gov/Commitment-of-Traders/TFF-Futures-Only/gpe5-46if",
-   "asset": "0d4a14e3571b5286a5a25d11a5f96831"
+   "asset": "68d780737f274f36f9870179a48ed7e1"
   },
   "cpi_monthly": {
    "file": "cpi_monthly.csv",
@@ -24,10 +25,10 @@
   "cta_ndx": {
    "file": "cta_ndx.csv",
    "title": "나스닥100 CTA 포지션 추정",
-   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance ^NDX 종가로 계산하는 추세추종 모델: 1·3·6개월 신호, 변동성 15% 목표, 골드만 차트 눈금(10억 달러) 환산치 est_bn, 신호 전환 가격(2010.01~2026.12.03).",
-   "updated": "2026-12-04T00:45:00Z",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance ^NDX 종가로 계산하는 추세추종 모델: 1·3·6개월 신호, 변동성 15% 목표, 골드만 차트 눈금(10억 달러) 환산치 est_bn, 신호 전환 가격(2010.01~2026.12.09).",
+   "updated": "2026-12-10T16:05:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_cta.py",
-   "asset": "a1cb9407115b1ee0fab7953cbf3e0991"
+   "asset": "0dd03dbcc764dc23077843eedf6266b6"
   },
   "ism_monthly": {
    "file": "ism_monthly.csv",
@@ -48,10 +49,10 @@
   "kospi_daily": {
    "file": "kospi_daily.csv",
    "title": "KOSPI 일간 종가",
-   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 장 마감 뒤 Yahoo Finance(^KS11)에서 받고 빠진 날은 FinanceDataReader로 채우는 KOSPI 일간 종가(2000.01.04~2026.12.03).",
-   "updated": "2026-12-04T00:45:00Z",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 장 마감 뒤 Yahoo Finance(^KS11)에서 받고 빠진 날은 FinanceDataReader로 채우는 KOSPI 일간 종가(2000.01.04~2026.12.04).",
+   "updated": "2026-12-04T23:50:00Z",
    "link": null,
-   "asset": "07008fedd9b03d4da88b179b43bfb583"
+   "asset": "23cfa080d1930587dcf74043fc91806f"
   },
   "kr_gdp_q": {
    "file": "kr_gdp_q.csv",
@@ -60,6 +61,14 @@
    "updated": "2026-11-04T12:25:39Z",
    "link": null,
    "asset": "8c78ce9a508fd3d587c4f84fc7ca7aba"
+  },
+  "kr_inv_hist": {
+   "file": "kr_inv_hist.csv",
+   "title": "한국 제조업 재고율 1985~2003 (이은택 관점 40년 재현용)",
+   "description": "통계청 광업제조업동향조사 제조업 생산자제품 재고율(KOSIS 101/DT_1F02013, 6C·T12) 1985.01~2003.12. 2004년 이후는 kr_monthly의 같은 표 값을 씁니다. 조사연혁상 1988·1993년 등 지수개편이 있어 개편 전후 비교에 주의가 필요합니다.",
+   "updated": "2026-12-04T11:20:00Z",
+   "link": "https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1F02013",
+   "asset": "45714126b9cf2dbdd2a8c6b8d8f5fc66"
   },
   "kr_monthly": {
    "file": "kr_monthly.csv",
@@ -72,10 +81,10 @@
   "macro40": {
    "file": "macro40.csv",
    "title": "美·한국 장기 거시 지표 (월별, 1960~)",
-   "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
-   "updated": "2026-12-03T09:55:00Z",
+   "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체·실질 제조·유통 재고/매출 비율), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
+   "updated": "2026-12-10T21:05:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_macro40.py",
-   "asset": "1e00d3cad2548b2eddc839040ec6776f"
+   "asset": "aad9f2edec4faceb9334ac5eefdae943"
   },
   "macro_daily": {
    "file": "macro_daily.csv",
@@ -84,6 +93,30 @@
    "updated": "2026-11-26T16:10:00Z",
    "link": null,
    "asset": "770083baff7544a5f3b38c0b6f36ea16"
+  },
+  "vkospi_news": {
+   "file": "vkospi_news.csv",
+   "title": "언론에 보도된 VKOSPI 값",
+   "description": "SBS Biz·뉴시스 기사(2026)에서 Claude가 옮겨 적은 VKOSPI 값과 날짜. 일별 VKOSPI는 로그인 없이 받을 수 없어 비교용으로만 씁니다.",
+   "updated": "2026-12-04T11:20:00Z",
+   "link": null,
+   "asset": "e7eaef37a7710541eecb6a82f1aca429"
+  },
+  "vol_daily": {
+   "file": "vol_daily.csv",
+   "title": "VIX·S&P 500·코리아 VIX·KOSPI 일간",
+   "description": "GitHub Actions(저장소 kospi-data)가 매일 받는 VIX 종가(CBOE), S&P 500(Yahoo Finance), KOSPI(네이버 차트·Yahoo)와, VIX의 반응을 배운 공식으로 계산한 코리아 VIX(kvix)·미국 재현값(vix_model) (1990.01~2026.12.10).",
+   "updated": "2026-12-10T16:03:00Z",
+   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_vol.py",
+   "asset": "3cbda3681d9f376760da12def2c21c62"
+  },
+  "vol_fit": {
+   "file": "vol_fit.csv",
+   "title": "코리아 VIX 공식의 계수와 검증",
+   "description": "S&P 500 변동으로 VIX를 설명한 회귀의 계수, 설명력(r2), 2009년까지 맞춘 식의 2010년 이후 상관계수(oos_corr)·평균 오차(oos_mae), 급등 충격 가중치(lam).",
+   "updated": "2026-12-10T16:03:00Z",
+   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_vol.py",
+   "asset": "27630494d350876b57e0db8bca3e9a36"
   }
  }
 }

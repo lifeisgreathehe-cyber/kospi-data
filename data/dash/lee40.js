@@ -13,7 +13,7 @@
     description: '美 소비자물가(가장 최근 발표치), 연준 기준금리 6개월 변화, 美 10년물·2년물이 직전 5년 최고치를 넘었는지, "사이렌"(물가 3% 이상인데 1년물은 3개월 새 0.15%p 이상 오르고 10년물은 6개월 고점보다 0.15%p 이상 내림)으로 단계를 매깁니다. 물가 3.5% 이상에서 긴축·금리 돌파·사이렌 중 하나라도 있으면 주식 0%, 물가 3% 이상이거나 사이렌이면 50%, 그 밖엔 100%입니다.',
     inputs: ['macro40'],
     fn: (macro40) => {
-      const K = ['cpi', 'core', 'sticky_core', 'sticky', 'flex', 'sticky_xs', 'ff', 'us1y', 'us2y', 'us10y', 'rec', 'cli_us', 'cli_kr', 'cli_oecd', 'spx', 'ixic', 'kospi', 'kr_cpi', 'kr_xp_yoy', 'kr_it_yoy', 'kr_dram_yoy'];
+      const K = ['cpi', 'core', 'sticky_core', 'sticky', 'flex', 'sticky_xs', 'ff', 'us1y', 'us2y', 'us10y', 'rec', 'cli_us', 'cli_kr', 'cli_oecd', 'spx', 'ixic', 'kospi', 'kr_cpi', 'kr_xp_yoy', 'kr_it_yoy', 'kr_dram_yoy', 'us_isr'];
       const R = macro40.filter((r) => r.month >= '1955-01').map((r) => { const o = { month: r.month }; K.forEach((k) => { o[k] = num(r[k]); }); return o; });
       let lastCpi = null, lastCpiM = null;
       R.forEach((r, i) => {
@@ -263,6 +263,77 @@
     },
   });
 
+
+  // ---------- 이은택 관점(그가 반복해서 쓰는 판단 기준)을 40년 자료로 재현
+  // 기존 lee_check(T2)와 같은 규칙: 재고 3개월 평균 전년비>0 → 50%, 그 상태에서 美 물가>3% → 0%,
+  // 금리 6개월 +0.25%p 이상 & 물가>3% → 0%, 12개월 고점 −10% 이하이고 (물가>3% & 10년물 6개월 상승)이 아니면 100%.
+  // 거시 지표는 한 달 늦춰 씀. 재고: KOSPI = 한국 제조업 재고율(통계청, 1985~), S&P = 美 제조·유통 재고/매출(실질, 1967~).
+  // 금리: 두 지수 모두 美 10년물(기존 판정의 대출금리 대신; 대시보드 검증에서 결과가 비슷했음).
+  const LL = { INV: 0, RATE: 0.25, CPI: 3, DD: -0.10 };
+  dash.calc('lee_long', {
+    title: '이은택 관점 기준의 40년 재현 (S&P 500 1960~, KOSPI 1981~)',
+    description: '기존 "이은택 관점" 판정(재고 사이클 + 美 물가 3% + 금리 상승 + 10% 조정 재진입)을 긴 자료로 다시 계산합니다. 재고는 KOSPI에 한국 제조업 재고율(통계청 광업제조업동향조사, 1985~), S&P 500에 美 실질 제조·유통 재고/매출 비율(FRED, 1967~)을 쓰고, 금리는 두 지수 모두 美 10년물 6개월 변화로 대신합니다. 재고 자료가 없는 초기(KOSPI 1981~86, S&P 1960~68)는 재고 경고 없이 물가·금리만으로 판정합니다. 지표는 한 달 늦춰 반영합니다.',
+    inputs: ['m40', 'kr_monthly', 'kr_inv_hist'],
+    fn: (m40, kr_monthly, kr_inv_hist) => {
+      const krInv = {}; kr_inv_hist.forEach((r) => { krInv[r.month] = num(r.inv_ratio); }); kr_monthly.forEach((r) => { const v = num(r.inv_ratio); if (v != null) krInv[r.month] = v; });
+      const out = [];
+      [['spx', 'S&P 500', '1960-01'], ['kospi', 'KOSPI', '1981-01']].forEach(([key, name, start]) => {
+        const R = m40.map((r) => ({ month: r.month, px: r[key], cpi: r.cpiL, y: r.us10y, inv: key === 'kospi' ? (krInv[r.month] ?? null) : r.us_isr ?? null }));
+        R.forEach((r, i) => { r.inv3 = i >= 2 && [0, 1, 2].every((k) => R[i - k].inv != null) ? (R[i].inv + R[i - 1].inv + R[i - 2].inv) / 3 : null; });
+        R.forEach((r, i) => {
+          r.inv3y = i >= 12 && r.inv3 != null && R[i - 12].inv3 != null ? (key === 'kospi' ? r.inv3 - R[i - 12].inv3 : (r.inv3 / R[i - 12].inv3 - 1) * 100) : null;
+          r.y6 = i >= 6 && r.y != null && R[i - 6].y != null ? r.y - R[i - 6].y : null;
+          const w = R.slice(Math.max(0, i - 11), i + 1).map((q) => q.px).filter((v) => v != null);
+          r.dd = r.px != null && w.length ? r.px / Math.max(...w) - 1 : null;
+        });
+        let prev = null;
+        for (let i = 1; i < R.length; i++) {
+          const r = R[i], q = R[i - 1];
+          if (r.month < start || r.px == null || q.cpi == null) continue;
+          const inv_na = q.inv3y == null;
+          const inv_f = !inv_na && q.inv3y > LL.INV;
+          const inf_f = q.cpi > LL.CPI;
+          const ri_f = q.y6 != null && q.y6 >= LL.RATE && inf_f;
+          const base = (inv_f && inf_f) || ri_f ? 0 : inv_f ? 0.5 : 1;
+          const nw_f = inf_f && q.y6 != null && q.y6 > 0;
+          const re_f = base < 1 && r.dd != null && r.dd <= LL.DD && !nw_f;
+          const pos = re_f ? 1 : base;
+          const sig = prev != null && pos !== prev ? (pos > prev ? 1 : -1) : 0;
+          const reason = re_f ? '12개월 고점 대비 10% 이상 조정, 물가·10년물 동반 상승 아님 → 매수 기회' : pos === 0 ? (ri_f && !(inv_f && inf_f) ? '금리 상승과 물가 3% 초과가 겹침' : '재고가 쌓이는데 물가도 3%를 넘음') : pos === 0.5 ? '재고가 쌓이기 시작했지만 물가는 3% 이하' : inv_na ? '재고 자료 전 · 물가·금리 경고 없음' : '재고가 줄어드는 회복 국면';
+          out.push({ id: key + '-' + r.month, key, idx: name, month: r.month, data_month: q.month, px: r.px, pos, pos_pct: pos * 100, prev_pct: prev == null ? null : prev * 100, sig, reason, inv3y: q.inv3y, inv_na: inv_na ? 1 : 0, cpi: q.cpi, y6: q.y6, dd: r.dd == null ? null : r.dd * 100, inv_f: inv_f ? 1 : 0, inf_f: inf_f ? 1 : 0, ri_f: ri_f ? 1 : 0, nw_f: nw_f ? 1 : 0, re_f: re_f ? 1 : 0 });
+          prev = pos;
+        }
+      });
+      return out;
+    },
+  });
+
+  dash.calc('lee_long_sig', {
+    title: '이은택 관점 기준 매도·매수 시그널 일지 (40년)',
+    description: '이은택 관점 판정이 주식 0%로 떨어진 달을 매도, 그 뒤 처음 100%로 돌아온 달을 매수로 봅니다(50% 단계는 차트 음영). 날짜는 판정이 반영된 달(지표 발표 한 달 뒤)이고 지수는 그 달 말 값입니다. "다음 신호까지"는 다음 반대 신호(마지막은 최신 값)까지의 지수 변화, "그 사이 최대 하락"은 그 사이 가장 낮은 월말 값까지의 하락입니다.',
+    inputs: ['lee_long'],
+    fn: (lee_long) => {
+      const out = [];
+      ['spx', 'kospi'].forEach((key) => {
+        const R = lee_long.filter((r) => r.key === key); if (!R.length) return;
+        let st = R[0].pos === 0 ? 0 : 1; const S = [];
+        R.forEach((r, i) => {
+          if (!i) return;
+          if (st === 1 && r.pos === 0) { st = 0; S.push({ r, side: 'sell' }); } else if (st === 0 && r.pos === 1) { st = 1; S.push({ r, side: 'buy' }); }
+        });
+        const last = R[R.length - 1];
+        S.forEach((e, i) => {
+          const nx = S[i + 1], end = nx ? nx.r : last;
+          const win = R.filter((q) => q.month >= e.r.month && q.month <= end.month).map((q) => q.px);
+          const chg = (end.px / e.r.px - 1) * 100;
+          out.push({ id: `${key}-${e.r.month}`, key, idx: e.r.idx, side: e.side, side_label: e.side === 'sell' ? '매도' : '매수', month: e.r.month, data_month: e.r.data_month, px: e.r.px, why: e.r.reason, cpi: e.r.cpi, inv3y: e.r.inv3y, inv_na: e.r.inv_na, y6: e.r.y6, dd: e.r.dd,
+            chg, low: (Math.min(...win) / e.r.px - 1) * 100, open: !nx, live: e.r.month === last.month, hit: !nx && e.r.month === last.month ? null : (e.side === 'sell' ? chg < 0 : chg > 0) ? 1 : 0 });
+        });
+      });
+      return out.sort((a, b) => (a.month < b.month ? 1 : a.month > b.month ? -1 : a.key < b.key ? -1 : 1));
+    },
+  });
+
   // ---------- drawings
   const fail = (el, s) => window.KD.fail(el, s);
   const one = (id) => { const d = dash.data(id); return d.status === 'ok' && d.data.length ? d.data[0] : null; };
@@ -291,12 +362,12 @@
     const m = { t: 18, r: 14, b: 24, l: Math.ceil(ml) + 10 };
     const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p._d)).range([m.l, W - m.r]);
     // signal flags: labels stacked in bands above (sell) and below (buy) the plot
-    const FL = [], BAND = 28, GAP = 78, HALF = 38, lv = { sell: 0, buy: 0 };
+    const FL = [], BAND = 28, GAP = o.flagGap || 78, HALF = o.flagHalf || 38, LVMAX = o.flagLevels || 4, lv = { sell: 0, buy: 0 };
     ['sell', 'buy'].forEach((side) => {
       const ends = [];
       (o.flags || []).filter((f) => f.side === side).map((f) => ({ ...f, p: pts.find((q) => q.month === f.month) })).filter((f) => f.p && f.p[f.key] != null)
         .sort((a, b) => a.p._d - b.p._d).forEach((f) => {
-          const fx = Math.min(Math.max(x(f.p._d), m.l + HALF), W - m.r - HALF); f.lx = fx; let k = ends.findIndex((e) => fx - e > GAP); if (k < 0) { k = ends.length < 4 ? ends.length : ends.indexOf(Math.min(...ends)); }
+          const fx = Math.min(Math.max(x(f.p._d), m.l + HALF), W - m.r - HALF); f.lx = fx; let k = ends.findIndex((e) => fx - e > GAP); if (k < 0) { k = ends.length < LVMAX ? ends.length : ends.indexOf(Math.min(...ends)); }
           ends[k] = fx; f.lv = k; FL.push(f); lv[side] = Math.max(lv[side], k + 1);
         });
     });
@@ -335,7 +406,7 @@
       const ly = sell ? 18 + f.lv * BAND : H - m.b + 30 + f.lv * BAND;
       g.append('line').attr('x1', cx).attr('x2', cx).attr('y1', sell ? ly + 18 : cy).attr('y2', sell ? cy : ly - 10).style('stroke', col).attr('stroke-width', 1).attr('opacity', 0.55);
       g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 4.5).style('fill', col).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5);
-      const t = g.append('text').attr('x', f.lx).attr('y', ly).attr('text-anchor', 'middle').attr('font-size', 11);
+      const t = g.append('text').attr('x', f.lx).attr('y', ly).attr('text-anchor', 'middle').attr('font-size', o.flagFont || 11);
       t.append('tspan').attr('x', f.lx).style('fill', col).attr('font-weight', 600).text(f.l1);
       t.append('tspan').attr('x', f.lx).attr('dy', '1.15em').style('fill', 'var(--color-fg)').text(f.l2);
     });
@@ -373,6 +444,33 @@
     chart(el, rows, { height: 420, log: true, flags, aria: `${key === 'spx' ? 'S&P 500' : 'KOSPI'} 월말 지수(로그)와 외통수 경보 구간, 고점·저점 표시`, series: [{ key, name: key === 'spx' ? 'S&P 500' : 'KOSPI', c: 0 }], yFmt: f0, tipFmt: f0,
       shade: (p) => (p.v2 == null ? null : p.v2), marks: [...epMarks(E, key), ...sirs], tipExtra: (p) => `경보 ${stName(p.v2)} · 美 물가 ${p.cpiL == null ? '—' : f1(p.cpiL)}%${p.sir ? ' · 사이렌' : ''}${p.hi ? ' · 금리 5년 고점' : ''}` });
   }));
+
+  ['spx', 'kospi'].forEach((key) => dash.draw(key === 'spx' ? 'c40LeeSpx' : 'c40LeeKospi', (el) => {
+    const d = need(el, 'lee_long', 'lee_long_sig', 'm40_eps'); if (!d) return; const [L, SG, E] = d;
+    const rows = L.filter((r) => r.key === key && r.month >= st.from).map((r) => ({ ...r, [key]: r.px }));
+    if (!rows.length) { el.replaceChildren(); return; }
+    const yr = (m) => m.slice(2, 4) + '.' + m.slice(5, 7);
+    const span = (+rows[rows.length - 1].month.slice(0, 4)) - (+rows[0].month.slice(0, 4));
+    const compact = span > 30;
+    const flags = SG.filter((g) => g.key === key && g.month >= st.from).map((g) => ({ month: g.month, key, side: g.side,
+      l1: compact ? (g.side === 'sell' ? '▼' : '▲') + yr(g.month) : `${g.side_label} ${fm(g.month)}`, l2: f0(g.px),
+      tip: `${g.side_label} 시그널 ${fm(g.month)} · ${f0(g.px)} · ${g.why}` + ` · ${g.open ? '지금까지' : '다음 신호까지'} ${f1s(g.chg)}%` }));
+    const marks = epMarks(E, key).filter((mk) => mk.month >= st.from);
+    chart(el, rows, { height: 420, log: true, flags, flagGap: compact ? 40 : 70, flagHalf: compact ? 18 : 34, flagLevels: compact ? 8 : 5, flagFont: compact ? 10 : 11,
+      aria: `${key === 'spx' ? 'S&P 500' : 'KOSPI'} 월말 지수(로그)와 이은택 관점 판정의 매도·매수 시그널`, series: [{ key, name: key === 'spx' ? 'S&P 500' : 'KOSPI', c: 0 }], yFmt: f0, tipFmt: f0,
+      shade: (p) => (p.pos === 0 ? 0 : p.pos === 0.5 ? 0.5 : null), marks,
+      tipExtra: (p) => `주식 ${p.pos_pct}% · ${p.reason} · 美 물가 ${f1(p.cpi)}%` + (p.inv_na ? ' · 재고 자료 전' : ` · 재고 ${f1s(p.inv3y)}${key === 'kospi' ? 'p' : '%'}`) + (p.y6 == null ? '' : ` · 10년물 6개월 ${f2s(p.y6)}%p`) });
+  }));
+  dash.draw('t40LeeSig', (el) => {
+    const d = dash.data('lee_long_sig'); el.replaceChildren(); if (d.status !== 'ok') return;
+    const want = el.dataset.key;
+    d.data.filter((r) => !want || r.key === want).forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      cell(tr, r.idx); cell(tr, r.side_label, r.side); cell(tr, fm(r.month), 'n'); cell(tr, f0(r.px) + (r.live ? ' (현재)' : ''), 'n'); cell(tr, r.why);
+      cell(tr, f1s(r.chg), 'n' + (r.hit === 1 ? ' buy' : r.hit === 0 ? ' sell' : '')); cell(tr, f1s(r.low), 'n'); cell(tr, r.open ? '진행 중' : r.hit ? '적중' : '빗나감');
+      el.append(tr);
+    });
+  });
   const peakLines = (E) => E.filter((e) => e.key === 'spx' && e.dd <= -20).map((e) => ({ month: e.peak }));
   dash.draw('c40Cpi', (el) => {
     const d = need(el, 'm40', 'm40_eps'); if (!d) return; const [R, E] = d;
@@ -469,6 +567,6 @@
   document.querySelectorAll('.kd-range[data-l40] button').forEach((btn) => btn.addEventListener('click', () => {
     st.from = btn.dataset.from;
     document.querySelectorAll('.kd-range[data-l40] button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    ['c40Spx', 'c40Kospi', 'c40Cpi', 'c40Rate', 'c40Cli', 'c40Kr', 'c40Dram'].forEach((n) => dash.draw(n));
+    ['c40LeeSpx', 'c40LeeKospi', 'c40Spx', 'c40Kospi', 'c40Cpi', 'c40Rate', 'c40Cli', 'c40Kr', 'c40Dram'].forEach((n) => dash.draw(n));
   }));
 })();
