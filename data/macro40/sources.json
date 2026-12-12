@@ -19,9 +19,9 @@
  "kospi_y": "Yahoo ^KS11 (1996-12~2026-12, 361)",
  "kr_share_idx": "OECD SDMX KOR SHARE (1981-01~2026-11, 551)",
  "kospi_splice": "OECD share index x 20.036 before 1981-01",
- "kr_cpi_idx": "ECOS 901Y009 0 (1965-01~2026-11, 743)",
- "kr_xp": "ECOS 402Y014 *AA/D (1971-01~2026-10, 670)",
- "kr_xp_dram": "ECOS 402Y016 30911201AA/D (1990-01~2026-10, 442)",
- "kr_xp_it": "ECOS 402Y014 309AA/D (1971-01~2026-10, 670)",
- "_updated": "2026-12-11T10:52Z"
+ "kr_cpi_idx": "FRED KORCPIALLMINMEI (1960-01~2023-11, 767)",
+ "kr_xp": "FAILED (kept previous)",
+ "kr_xp_dram": "FAILED (kept previous)",
+ "kr_xp_it": "FAILED (kept previous)",
+ "_updated": "2026-12-12T11:09Z"
 }
