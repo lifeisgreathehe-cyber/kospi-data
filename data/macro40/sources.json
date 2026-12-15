@@ -20,8 +20,8 @@
  "kr_share_idx": "OECD SDMX KOR SHARE (1981-01~2026-11, 551)",
  "kospi_splice": "OECD share index x 20.036 before 1981-01",
  "kr_cpi_idx": "ECOS 901Y009 0 (1960-01~2026-11, 803)",
- "kr_xp": "ECOS 402Y014 *AA/D (1971-01~2026-10, 670)",
- "kr_xp_dram": "ECOS 402Y016 30911201AA/D (1990-01~2026-10, 442)",
- "kr_xp_it": "ECOS 402Y014 309AA/D (1971-01~2026-10, 670)",
- "_updated": "2026-12-14T09:29Z"
+ "kr_xp": "ECOS 402Y014 *AA/D (1971-01~2026-11, 671)",
+ "kr_xp_dram": "ECOS 402Y016 30911201AA/D (1990-01~2026-11, 443)",
+ "kr_xp_it": "ECOS 402Y014 309AA/D (1971-01~2026-11, 671)",
+ "_updated": "2026-12-15T15:22Z"
 }
