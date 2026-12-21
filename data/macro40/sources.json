@@ -1,6 +1,6 @@
 {
- "cpi_idx": "DBnomics BLS CUSR0000SA0 (1947-01~2025-01, 937)",
- "core_idx": "DBnomics BLS CUSR0000SA0L1E (1957-01~2025-01, 817)",
+ "cpi_idx": "FAILED",
+ "core_idx": "FAILED",
  "sticky_core": "FAILED",
  "sticky": "FAILED",
  "flex": "FAILED",
@@ -23,5 +23,5 @@
  "kr_xp": "ECOS 402Y014 *AA/D (1971-01~2026-11, 671)",
  "kr_xp_dram": "ECOS 402Y016 30911201AA/D (1990-01~2026-11, 443)",
  "kr_xp_it": "ECOS 402Y014 309AA/D (1971-01~2026-11, 671)",
- "_updated": "2026-12-19T23:54Z"
+ "_updated": "2026-12-21T00:26Z"
 }
