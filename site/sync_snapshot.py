@@ -6,12 +6,14 @@ Inputs are what a Claude session saves from the dashboard artifact:
   --files DIR     ArtifactData list of collection "files" (DIR/index.html.json, DIR/lee40.js.json, DIR/vol.js.json ...)
   --blobs DIR     each dataset's source asset saved as DIR/<asset id>.csv
 Datasets whose asset is missing keep the CSV already in data/dash/.
+Pass --files only with a folder saved in this same run: without it the page files already in data/dash/
+are kept as they are (an old saved copy would put an old page back).
 """
 import argparse, json, os, shutil, datetime, glob
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--datasets', required=True)
-ap.add_argument('--files', required=True)
+ap.add_argument('--files', help='folder saved in this run; omit to keep data/dash page files')
 ap.add_argument('--blobs', required=True)
 ap.add_argument('--out', default=os.path.join(os.path.dirname(__file__), '..', 'data', 'dash'))
 a = ap.parse_args()
@@ -41,7 +43,9 @@ for p in sorted(glob.glob(os.path.join(a.datasets, '*.json'))):
         print('missing asset for', did, blob); continue
     man['datasets'][did] = {'file': fn, 'title': d.get('title'), 'description': d.get('description'), 'updated': (d.get('updated') or {}).get('at'), 'link': d.get('link'), 'asset': blob}
 # every page file the dashboard stores (index.html, lee40.js, vol.js, ...); names are flat
-for p in sorted(glob.glob(os.path.join(a.files, '*.json'))):
+if not a.files:
+    man['files'] = list(old.get('files') or [])
+for p in sorted(glob.glob(os.path.join(a.files, '*.json'))) if a.files else []:
     name = os.path.basename(p)[:-5]
     if not (name == 'index.html' or name.endswith('.js')) or '/' in name or name.startswith('.'):
         continue
