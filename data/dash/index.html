@@ -347,7 +347,7 @@
         <div class="kd-val"><span data-draw="num1" data-source="daily_latest" data-field="disp" data-row="0">—</span><span class="kd-unit">%</span></div>
         <span class="kd-pill" data-draw="dPill" data-field="disp_label" data-sig="disp_sig">—</span>
         <p class="kd-since" data-draw="sinceTxt" data-source="daily_latest" data-field="disp_since_txt">—</p>
-        <p class="kd-rule">이은택은 50일 이격도 130%를 과열 신호로 봤습니다. 2000년 이후 130%를 넘은 것은 2026년 5월 한 번뿐이었고, 그 뒤 60거래일 −19.5%, 120거래일 −31.2%였습니다. 한 번뿐이라 통계로 검증된 기준은 아닙니다.</p>
+        <p class="kd-rule">이은택은 50일 이격도 130%를 과열 신호로 봤습니다. 1995년 5월 이후 130%를 처음 넘은 때는 세 번입니다. 1998년 1월(이후 60거래일 −13.5%, 120거래일 −47.0%)과 2026년 5월(−19.5%, −31.2%)은 급락이 뒤따랐지만, 1998년 12월(+5.8%, +49.5%)은 외환위기 뒤 반등 초입이었습니다. 세 번뿐이라 통계로 검증된 기준은 아닙니다.</p>
       </div>
       <div class="kd-card">
         <div class="kd-label">50일선 · 200일선</div>
@@ -362,14 +362,21 @@
         <p class="kd-rule">고점은 <b data-draw="text" data-source="daily_latest" data-field="peak_date" data-row="0">—</b>의 <b data-draw="num0" data-source="daily_latest" data-field="peak" data-row="0">—</b>입니다. 이은택 ③의 −10% 조정 재진입 판정은 월말 값을 씁니다.</p>
       </div>
     </div>
+    <div class="kd-range" data-dly role="group" aria-label="일간 차트 기간">
+      <button type="button" data-dy="0" aria-pressed="false">전체(1995년~)</button>
+      <button type="button" data-dy="15" aria-pressed="false">최근 15년</button>
+      <button type="button" data-dy="10" aria-pressed="false">최근 10년</button>
+      <button type="button" data-dy="5" aria-pressed="true">최근 5년</button>
+    </div>
     <div class="kd-card">
-      <h3>최근 2년 KOSPI와 이동평균</h3>
+      <h3>KOSPI와 50일·200일 이동평균 <span class="kd-note" data-dly-lbl>(최근 5년, 로그 눈금)</span></h3>
       <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="1"></i>50일선</span><span><i class="kd-sw" data-c="2"></i>200일선</span></div>
+      <p class="kd-note">무료로 받을 수 있는 KOSPI 일간 자료가 1995년 5월부터라 그 이전은 없습니다.</p>
       <div class="kd-chart tall" data-draw="chDaily" data-source="daily"></div>
     </div>
     <div class="kd-card">
       <h3>50일 이격도</h3>
-      <p class="kd-note">점선은 100%(50일선과 같음)와 130%(과열 기준)입니다.</p>
+      <p class="kd-note">점선은 100%(50일선과 같음), 130%(과열 기준), 90%(과매도 기준)입니다. 위 기간 버튼과 같은 기간을 보여줍니다.</p>
       <div class="kd-chart" data-draw="chDisp" data-source="daily"></div>
     </div>
   </section>
@@ -1803,15 +1810,29 @@ dash.calc('leadlag_best', {
     el.classList.toggle('pos', s > 0); el.classList.toggle('neg', s < 0); el.classList.toggle('neu', s === 0);
   });
   const fD = d3.utcFormat('%Y.%m.%d');
+  let dly = 5;
+  const dlyRows = (data) => {
+    const last = data[data.length - 1].date;
+    const from = dly ? String(+last.slice(0, 4) - dly) + last.slice(4) : '';
+    const R0 = data.filter((r) => r.date >= from);
+    const step = Math.max(1, Math.floor(R0.length / 1500));
+    return R0.filter((r, i) => i % step === 0 || i === R0.length - 1).map((r) => ({ ...r, month: r.date }));
+  };
+  document.querySelectorAll('.kd-range[data-dly] button').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('.kd-range[data-dly] button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    dly = +btn.dataset.dy;
+    const lbl = document.querySelector('[data-dly-lbl]'); if (lbl) lbl.textContent = `(${dly ? '최근 ' + dly + '년' : '1995년~'}, 로그 눈금)`;
+    ['chDaily', 'chDisp'].forEach((n) => dash.draw(n));
+  }));
   dash.draw('chDaily', (el) => {
     const d = dash.data('daily'); if (d.status !== 'ok') { fail(el, d.status); return; }
-    const R = d.data.slice(-500).map((r) => ({ ...r, month: r.date }));
-    line(el, R, { height: 300, series: [{ key: 'close', name: 'KOSPI', c: 0 }, { key: 'm50', name: '50일선', c: 1 }, { key: 'm200', name: '200일선', c: 2 }], yFmt: fmt0, tipFmt: fmt0, dFmt: fD });
+    const R = dlyRows(d.data);
+    line(el, R, { height: 320, log: true, series: [{ key: 'close', name: 'KOSPI', c: 0 }, { key: 'm50', name: '50일선', c: 1 }, { key: 'm200', name: '200일선', c: 2 }], yFmt: fmt0, tipFmt: fmt0, dFmt: fD });
   });
   dash.draw('chDisp', (el) => {
     const d = dash.data('daily'); if (d.status !== 'ok') { fail(el, d.status); return; }
-    const R = d.data.slice(-500).map((r) => ({ ...r, month: r.date }));
-    line(el, R, { series: [{ key: 'disp', name: '50일 이격도', c: 1 }], refs: [{ y: 100 }, { y: 130 }], yFmt: (v) => fmt0(v) + '%', tipFmt: (v) => fmt1(v) + '%', dFmt: fD });
+    const R = dlyRows(d.data);
+    line(el, R, { series: [{ key: 'disp', name: '50일 이격도', c: 1 }], refs: [{ y: 90 }, { y: 100 }, { y: 130 }], yFmt: (v) => fmt0(v) + '%', tipFmt: (v) => fmt1(v) + '%', dFmt: fD });
   });
   dash.draw('ctaPill', (el) => {
     const r = one('cta_latest'); const s = r && r.sig;
@@ -1913,9 +1934,9 @@ dash.calc('leadlag_best', {
     });
   });
 
-  document.querySelectorAll('.kd-range:not([data-mx]) button').forEach((btn) => btn.addEventListener('click', () => {
+  document.querySelectorAll('.kd-range:not([data-mx]):not([data-dly]) button').forEach((btn) => btn.addEventListener('click', () => {
     st.range = +btn.dataset.range;
-    document.querySelectorAll('.kd-range:not([data-mx]) button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll('.kd-range:not([data-mx]):not([data-dly]) button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     ['chScore', 'chExp', 'chLead', 'chBuf', 'chGap', 'chPbrBand', 'chPbr', 'chMa', 'chStrat', 'chEq', 'chLee', 'chLeeInd', 'chLeeIndK', 'leeLogRows'].forEach((n) => dash.draw(n));
   }));
   document.querySelectorAll('.kd-tabs button').forEach((btn) => btn.addEventListener('click', () => {
