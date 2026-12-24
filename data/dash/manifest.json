@@ -1,5 +1,5 @@
 {
- "built": "2026-12-18T17:01:41Z",
+ "built": "2026-12-24T11:14:56Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -82,9 +82,9 @@
    "file": "macro40.csv",
    "title": "美·한국 장기 거시 지표 (월별, 1960~)",
    "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체·실질 제조·유통 재고/매출 비율), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
-   "updated": "2026-12-18T17:05:00Z",
+   "updated": "2026-12-24T11:20:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_macro40.py",
-   "asset": "129a2d20324dc463197f20662bde401c"
+   "asset": "d18769e9a9867496a6e60ed151447760"
   },
   "macro_daily": {
    "file": "macro_daily.csv",
