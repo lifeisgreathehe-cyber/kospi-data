@@ -8,6 +8,9 @@ on:
   schedule:
     - cron: "50 1 * * *"   # 10:50 KST 백업 배포
   workflow_dispatch:
+  workflow_run:   # 수집 작업이 끝나면 곧바로 공개 사본에 반영
+    workflows: [fetch-cta-ndx, fetch-macro40, fetch-vol, fetch-kospi, fetch-pmi]
+    types: [completed]
 permissions:
   contents: read
   pages: write
@@ -38,6 +41,29 @@ jobs:
           print('this ref', here, '| claude branch', there)
           if there > here:
               subprocess.check_call(['git', 'checkout', 'FETCH_HEAD', '--', 'data/dash'])
+          PY
+      - name: Overlay datasets that come straight from this repository
+        run: |
+          git fetch --depth=1 origin main
+          python3 - <<'PY'
+          import json, os, subprocess, datetime
+          src = json.loads(subprocess.check_output(['git', 'show', 'FETCH_HEAD:site/repo_sources.json']))
+          man = json.load(open('data/dash/manifest.json'))
+          for did, path in src.items():
+              if did.startswith('_') or did not in man.get('datasets', {}):
+                  continue
+              try:
+                  new = subprocess.check_output(['git', 'show', f'FETCH_HEAD:{path}'])
+              except subprocess.CalledProcessError:
+                  continue
+              dst = os.path.join('data/dash', man['datasets'][did]['file'])
+              if os.path.exists(dst) and open(dst, 'rb').read() == new:
+                  continue
+              open(dst, 'wb').write(new)
+              t = subprocess.check_output(['git', 'log', '-1', '--format=%cI', 'FETCH_HEAD']).decode().strip()
+              man['datasets'][did]['updated'] = t
+              print('overlay', did, 'from', path)
+          json.dump(man, open('data/dash/manifest.json', 'w'), ensure_ascii=False, indent=1)
           PY
       - name: Assemble
         run: |

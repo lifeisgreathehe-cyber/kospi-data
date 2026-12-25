@@ -1,0 +1,10 @@
+{
+ "_note": "Datasets whose dashboard asset is uploaded from this repository file. The pages workflow copies these into the public copy on every deploy, so a fetch run shows up without waiting for the next Claude snapshot.",
+ "cta_ndx": "data/cta_ndx.csv",
+ "cftc_ndx": "data/cftc_ndx.csv",
+ "kospi_daily": "data/kospi_long.csv",
+ "vol_daily": "data/vol/vol_daily.csv",
+ "vol_fit": "data/vol/vol_fit.csv",
+ "macro40": "data/macro40/macro40.csv",
+ "ism_monthly": "data/pmi/ism_monthly.csv"
+}
