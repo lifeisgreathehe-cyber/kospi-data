@@ -349,6 +349,8 @@
     const W = Math.max(280, el.clientWidth || 600); let H = o.height || 260;
     const pts = rows.map((r) => ({ ...r, _d: new Date(r.month + '-01T00:00:00Z') }));
     if (!pts.length) return;
+    const hid = new Set((el.dataset.hide || '').split(',').filter((v) => v !== '').map(Number));
+    if (hid.size && o.series.some((q) => !hid.has(q.c))) o = { ...o, series: o.series.filter((q) => !hid.has(q.c)) };
     const vals = []; o.series.forEach((s) => pts.forEach((p) => { const v = p[s.key]; if (v != null && isFinite(v) && (!o.log || v > 0)) vals.push(v); }));
     (o.refs || []).forEach((r) => vals.push(r.y));
     let lo = d3.min(vals), hi = d3.max(vals);
@@ -625,5 +627,99 @@
     const R = m.data, lk = [...R].reverse().find((r) => r.kr_cpi != null), lu = [...R].reverse().find((r) => r.cpi != null), lp = [...R].reverse().find((r) => r.kospi);
     el.textContent = `자료 기준: 한국 물가 ${fm(lk && lk.month)} · 미국 물가 ${fm(lu && lu.month)} · 주가 ${fm(lp && lp.month)} 월말(진행 중 구간은 이 달까지). 물가는 장기 표라 위 경고 칸(KOSIS·OECD) 값과 0.1%p쯤 다를 수 있습니다. 새 물가·주가가 들어오면 자동으로 다시 계산합니다.`;
   });
+
+  // ---------- 이은택 관점 카드마다 최근 5년 미니 차트 (2026-12-25 사용자 요청)
+  (() => {
+    const spec = {
+      't-lee': { k: 'pos_pct', cap: '주식 비중(%) 최근 5년, 판정 반영 달 기준' },
+      't-lee-inv': { k: 'inv3y', cap: '재고율 3개월 평균의 전년 대비(p) 최근 5년, 0 위면 재고 쌓임' },
+      't-lee-ri': { k: 'ri', cap: '美 물가(%)와 대출금리 6개월 변화(%p) 최근 5년, 점선 3%·+0.25%p' },
+      't-lee-re': { k: 'dd', cap: 'KOSPI 12개월 고점 대비(%) 최근 5년, 점선 −10%' },
+      't-lee-nw': { k: 'nw', cap: '美 10년물(%)과 6개월 변화(%p) 최근 5년, 점선 5%·0' },
+    };
+    Object.entries(spec).forEach(([id, s]) => {
+      const card = document.getElementById(id); if (!card || card.querySelector('[data-draw="leeMini"]')) return;
+      const ch = document.createElement('div'); ch.className = 'kd-chart mini'; ch.dataset.draw = 'leeMini'; ch.dataset.source = 'lee_check'; ch.dataset.k = s.k;
+      ch.setAttribute('aria-label', s.cap);
+      const cap = document.createElement('div'); cap.className = 'kd-mini-cap'; cap.textContent = s.cap;
+      const after = card.querySelector('.kd-since') || card.querySelector('.kd-pill') || card.querySelector('.kd-val');
+      after.after(ch, cap);
+    });
+  })();
+  dash.draw('leeMini', (el) => {
+    const KD = window.KD; const d = dash.data('lee_check'); if (!KD || d.status !== 'ok') { if (KD) KD.fail(el, d.status); return; }
+    const k = el.dataset.k, R = d.data.slice(-60);
+    const o = {
+      pos_pct: { series: [{ key: 'pos_pct', name: '주식 비중', c: 0 }], refs: [{ y: 50 }], y: (v) => f0(v) + '%', t: (v) => f0(v) + '%' },
+      inv3y: { series: [{ key: 'inv3y', name: '재고율 전년비', c: 0 }], refs: [{ y: 0 }], y: (v) => f1(v), t: (v) => f1s(v) + 'p' },
+      ri: { series: [{ key: 'cpi', name: '美 물가', c: 0 }, { key: 'rate6', name: '대출금리 6개월', c: 1 }], refs: [{ y: 3 }, { y: 0.25 }], y: (v) => f1(v), t: (v) => f2(v) },
+      dd: { series: [{ key: 'dd', name: '12개월 고점 대비', c: 0 }], refs: [{ y: -10 }], y: (v) => f0(v) + '%', t: (v) => f1s(v) + '%' },
+      nw: { series: [{ key: 'y', name: '美 10년물', c: 0 }, { key: 'y6', name: '6개월 변화', c: 1 }], refs: [{ y: 5 }, { y: 0 }], y: (v) => f1(v), t: (v) => f2(v) },
+    }[k];
+    if (!o) return;
+    KD.line(el, R, { height: 150, series: o.series, refs: o.refs, yFmt: o.y, tipFmt: o.t });
+  });
+
+  // ---------- 외통수 경보 카드마다 최근 5년 미니 차트 (2026-12-25 사용자 요청)
+  (() => {
+    const spec = {
+      't-l40-state': { k: 'v2', cap: '외통수 경보 주식 비중(%) 최근 5년' },
+      't-l40-room': { k: 'cpiL', cap: '美 소비자물가(%) 최근 5년, 점선 2.5%·3.5%' },
+      't-l40-rate': { k: 'rate', cap: '기준금리·美 10년물(%) 최근 5년' },
+      't-l40-sir': { k: 'sir', cap: '1년물 3개월 변화·10년물 6개월 고점 대비(%p) 최근 5년, 점선 +0.15·−0.15' },
+      't-l40-cli': { k: 'cli_us', cap: '美 경기선행지수 최근 5년, 점선 100' },
+      't-l40-xp': { k: 'xp', cap: '한국 수출물가·DRAM 수출물가 전년비(%) 최근 5년' },
+    };
+    Object.entries(spec).forEach(([id, s]) => {
+      const card = document.getElementById(id); if (!card || card.querySelector('[data-draw="l40Mini"]')) return;
+      const ch = document.createElement('div'); ch.className = 'kd-chart mini'; ch.dataset.draw = 'l40Mini'; ch.dataset.source = 'm40'; ch.dataset.k = s.k;
+      ch.setAttribute('aria-label', s.cap);
+      const cap = document.createElement('div'); cap.className = 'kd-mini-cap'; cap.textContent = s.cap;
+      const pills = card.querySelectorAll('.kd-pill'), since = card.querySelector('.kd-since');
+      const after = since || (pills.length ? pills[pills.length - 1].closest('.kd-val') || pills[pills.length - 1] : null) || card.querySelector('.kd-val') || card.querySelector('.kd-label');
+      after.after(ch, cap);
+    });
+  })();
+  dash.draw('l40Mini', (el) => {
+    const KD = window.KD; const d = dash.data('m40'); if (!KD || d.status !== 'ok') { if (KD) KD.fail(el, d.status); return; }
+    const k = el.dataset.k;
+    const R = d.data.filter((r) => r.month <= (d.data.filter((q) => q.ff != null).slice(-1)[0] || {}).month).slice(-60).map((r) => ({ ...r, v2p: r.v2 == null ? null : r.v2 * 100 }));
+    const o = {
+      v2: { series: [{ key: 'v2p', name: '주식 비중', c: 0 }], refs: [{ y: 50 }], y: (v) => f0(v) + '%', t: (v) => f0(v) + '%' },
+      cpiL: { series: [{ key: 'cpiL', name: '美 물가', c: 0 }], refs: [{ y: 2.5 }, { y: 3.5 }], y: (v) => f1(v) + '%', t: (v) => f1(v) + '%' },
+      rate: { series: [{ key: 'ff', name: '기준금리', c: 0 }, { key: 'us10y', name: '美 10년물', c: 1 }], refs: [], y: (v) => f1(v), t: (v) => f2(v) + '%' },
+      sir: { series: [{ key: 'y1_3', name: '1년물 3개월', c: 0 }, { key: 'y10off', name: '10년물 6개월 고점 대비', c: 1 }], refs: [{ y: 0.15 }, { y: -0.15 }], y: (v) => f1(v), t: (v) => f2s(v) + '%p' },
+      cli_us: { series: [{ key: 'cli_us', name: '美 경기선행지수', c: 0 }], refs: [{ y: 100 }], y: (v) => f1(v), t: (v) => f2(v) },
+      xp: { series: [{ key: 'kr_xp_yoy', name: '수출물가', c: 0 }, { key: 'kr_dram_yoy', name: 'DRAM', c: 1 }], refs: [{ y: 0 }], y: (v) => f0(v) + '%', t: (v) => f1s(v) + '%' },
+    }[k];
+    if (!o) return;
+    KD.line(el, R, { height: 150, series: o.series, refs: o.refs, yFmt: o.y, tipFmt: o.t });
+  });
+
+  // ---------- 범례 항목을 눌러 선을 하나씩 껐다 켜기 (2026-12-25 사용자 요청)
+  (() => {
+    const css = document.createElement('style');
+    css.textContent = '.kd-legend [data-tog]{cursor:pointer;user-select:none;border-radius:4px;padding:1px 4px;margin:-1px -4px}.kd-legend [data-tog]:hover{background:var(--cds-chart-grid)}.kd-legend [data-tog]:focus-visible{outline:2px solid var(--color-accent,currentColor)}.kd-legend [data-tog][aria-pressed="false"]{opacity:.4;text-decoration:line-through}.kd-legend-hint{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}';
+    document.head.append(css);
+    document.querySelectorAll('.kd-legend').forEach((lg) => {
+      const ch = lg.nextElementSibling; if (!ch || !ch.matches('.kd-chart[data-draw^="c40"]')) return;
+      const items = [...lg.querySelectorAll('span')].filter((sp) => sp.querySelector('i.kd-sw[data-c]') && !sp.querySelector('.box,.dashed'));
+      if (items.length < 2) return;
+      items.forEach((sp) => {
+        const c = sp.querySelector('i.kd-sw').dataset.c;
+        sp.dataset.tog = c; sp.setAttribute('role', 'button'); sp.tabIndex = 0; sp.setAttribute('aria-pressed', 'true'); sp.title = '눌러서 이 선을 끄거나 켜기';
+        const flip = () => {
+          const hid = new Set((ch.dataset.hide || '').split(',').filter((v) => v !== ''));
+          if (hid.has(c)) hid.delete(c); else { if (hid.size >= items.length - 1) return; hid.add(c); }
+          ch.dataset.hide = [...hid].join(',');
+          items.forEach((q) => q.setAttribute('aria-pressed', String(!hid.has(q.dataset.tog))));
+          dash.draw(ch.dataset.draw);
+        };
+        sp.addEventListener('click', flip);
+        sp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+      });
+      const hint = document.createElement('span'); hint.className = 'kd-legend-hint'; hint.textContent = '(이름을 누르면 선을 끄고 켭니다)'; lg.append(hint);
+    });
+  })();
 
 })();
