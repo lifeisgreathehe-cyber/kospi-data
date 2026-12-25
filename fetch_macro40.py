@@ -211,8 +211,54 @@ def write_us_long():
     print(f"  us_long: {len(df)} rows {df.index.min()}~{df.index.max()}", flush=True)
 
 
+def write_rates_daily():
+    """Daily US rates (data/macro40/rates_daily.csv, 1962~): 10y, 2y, 1y Treasury (FRED DGS*),
+    effective fed funds (DFF). The monthly table uses monthly averages; this file is for showing
+    today's level and daily-based changes on the dashboard."""
+    path = f"{OUT}/rates_daily.csv"
+    prev = pd.read_csv(path, index_col=0, parse_dates=True) if os.path.exists(path) else pd.DataFrame()
+    cols = {}
+    for col, sid in [("us10y", "DGS10"), ("us2y", "DGS2"), ("us1y", "DGS1"), ("ff", "DFF")]:
+        def _f(sid=sid):
+            txt = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd=1962-01-01", timeout=120)
+            df = pd.read_csv(io.StringIO(txt))
+            df.columns = ["date", "v"]
+            s = pd.to_numeric(df["v"], errors="coerce")
+            s.index = pd.to_datetime(df["date"])
+            return s.dropna()
+        tries = [(f"FRED {sid}", _f)]
+        if col == "us10y":
+            def _tnx():
+                import yfinance as yf
+                d = yf.download("^TNX", start="1962-01-01", interval="1d", progress=False, auto_adjust=False, threads=False)
+                if isinstance(d.columns, pd.MultiIndex):
+                    d.columns = d.columns.get_level_values(0)
+                s = d["Close"].astype(float)
+                s.index = pd.to_datetime(s.index).tz_localize(None)
+                return s.dropna()
+            tries.append(("Yahoo ^TNX", _tnx))
+        s = first_ok(f"daily_{col}", tries)
+        if s is None and col in prev:
+            s = prev[col].dropna()
+            LOG[f"daily_{col}"] = "FAILED (kept previous)"
+        if s is not None:
+            cols[col] = s
+    if "us10y" not in cols:
+        return
+    df = pd.DataFrame(cols)
+    df = df[df["us10y"].notna()].sort_index().round(3)
+    df.index.name = "date"
+    df.index = df.index.strftime("%Y-%m-%d")
+    df.to_csv(path)
+    print(f"  rates_daily: {len(df)} rows {df.index.min()}~{df.index.max()}", flush=True)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    try:
+        write_rates_daily()
+    except Exception as e:  # noqa
+        print("  rates_daily failed:", str(e)[:200], flush=True)
     try:
         write_us_long()
     except Exception as e:  # noqa
