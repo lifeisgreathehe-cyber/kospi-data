@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T05:16:23Z",
+ "built": "2026-12-25T05:29:55Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -125,6 +125,14 @@
    "updated": "2026-12-25T05:10:00Z",
    "link": null,
    "asset": "f36a282fe2d030f557f6a33fffe63795"
+  },
+  "us_long": {
+   "file": "us_long.csv",
+   "title": "美 1960년 이전 장기 자료 (월별, 1854~1959)",
+   "description": "Shiller(S&P 월평균·CPI·장기금리), FRED(뉴욕 상업어음 금리, NBER 경기침체).",
+   "updated": "2026-12-25T05:29:55Z",
+   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/data/macro40/us_long.csv",
+   "asset": "1d49dfff3435d5df649fa1ec60d2d53b"
   }
  }
 }
