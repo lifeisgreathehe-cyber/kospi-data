@@ -569,4 +569,61 @@
     document.querySelectorAll('.kd-range[data-l40] button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     ['c40LeeSpx', 'c40LeeKospi', 'c40Spx', 'c40Kospi', 'c40Cpi', 'c40Rate', 'c40Cli', 'c40Kr', 'c40Dram'].forEach((n) => dash.draw(n));
   }));
+  // ---------- 물가 경고 칸 아래: 물가가 레벨 위에 있던 과거 구간 (2026-12-25 사용자 요청)
+  dash.calc('cpi_ep', {
+    title: '물가가 레벨 위에 있던 과거 구간과 주가',
+    description: '한국 물가 3% 이상, 미국 물가 4% 이상이 3개월 넘게 이어진 구간(진행 중 포함). 구간 중 = 넘기 직전 달 말부터 레벨 위 마지막 달 말까지, 이후 12개월 = 그 마지막 달 말부터 1년. 물가는 한국은행·FRED 장기 표(macro40), 주가는 월말 KOSPI(1981~)·S&P 500.',
+    inputs: ['m40'],
+    fn: (m40) => {
+      const R = m40, idx = {}; R.forEach((r, i) => { idx[r.month] = i; });
+      const ret = (a, b, k) => (a != null && b != null && R[a] && R[b] && R[a][k] && R[b][k] ? (R[b][k] / R[a][k] - 1) * 100 : null);
+      const lastPx = (() => { for (let i = R.length - 1; i >= 0; i--) if (R[i].kospi) return i; return R.length - 1; })();
+      const out = [];
+      [['kr', 'kr_cpi', 3, '한국 물가 3% 이상'], ['us', 'cpi', 4, '미국 물가 4% 이상']].forEach(([c, k, th, nm]) => {
+        let s = null, prev = null;
+        const push = (si, ei) => {
+          const open = ei == null, e = open ? lastPx : ei, n = (open ? R.length - 1 : ei) - si + 1;
+          if (!open && n < 3 && R[si].month < addM(R[R.length - 1].month, -24)) return;
+          const a12 = open ? null : (e + 12 < R.length ? e + 12 : null);
+          out.push({ id: `${c}-${R[si].month}`, ctry: c, name: nm, th, start: R[si].month, end: open ? null : R[ei].month, n, open,
+            k_in: ret(si - 1, e, 'kospi'), s_in: ret(si - 1, e, 'spx'), k_af: ret(e, a12, 'kospi'), s_af: ret(e, a12, 'spx'),
+            peak: Math.max(...R.slice(si, (open ? R.length - 1 : ei) + 1).map((r) => r[k]).filter((v) => v != null)) });
+        };
+        R.forEach((r, i) => {
+          const v = r[k]; if (v == null) return;
+          if (v >= th && s == null) s = i;
+          if (v < th && s != null) { push(s, prev); s = null; }
+          prev = i;
+        });
+        if (s != null) push(s, null);
+      });
+      return out;
+    },
+  });
+  (() => {
+    const box = document.getElementById('cpi-alert'); if (!box || document.getElementById('cpi-ep')) return;
+    const card = document.createElement('div'); card.className = 'kd-card'; card.id = 'cpi-ep';
+    const tbl = (c, cap) => `<div class="kd-label" style="margin-top:var(--cds-gap-sm)">${cap}</div><div class="kd-tablewrap"><table data-source="cpi_ep m40" data-row-key="id"><thead><tr><th>구간</th><th>개월</th><th>최고 물가(%)</th><th>KOSPI 구간 중(%)</th><th>KOSPI 이후 12개월(%)</th><th>S&amp;P 500 구간 중(%)</th><th>S&amp;P 500 이후 12개월(%)</th></tr></thead><tbody data-draw="t40CpiEp" data-key="${c}" data-source="cpi_ep"></tbody></table></div>`;
+    card.innerHTML = '<div class="kd-label">과거 구간: 물가가 레벨 위에 있던 기간과 주가</div>'
+      + '<p class="kd-rule"><b>구간 중</b>은 물가가 레벨을 넘기 직전 달 말부터 레벨 위에 있던 마지막 달 말까지의 주가 변화, <b>이후 12개월</b>은 물가가 레벨 아래로 내려온 뒤 1년 동안의 변화입니다. 최근 2년은 짧은 구간도, 그 이전은 3개월 이상 이어진 구간만 넣었고 KOSPI는 1981년부터 있습니다. 위 경고 칸의 "다음 12개월 평균"은 레벨 위에 있던 모든 달의 평균이라, 이미 크게 빠진 지금 상황을 따로 반영하지 않습니다.</p>'
+      + tbl('kr', '한국 소비자물가 3% 이상') + tbl('us', '미국 소비자물가 4% 이상')
+      + '<p class="kd-note" data-draw="t40CpiEpNote" data-source="cpi_ep m40"></p>';
+    box.after(card);
+  })();
+  const pc = (v) => (v == null ? '—' : f1s(v));
+  dash.draw('t40CpiEp', (el) => {
+    const d = dash.data('cpi_ep'); el.replaceChildren(); if (d.status !== 'ok') return;
+    d.data.filter((r) => r.ctry === el.dataset.key).slice().reverse().forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.id;
+      cell(tr, `${fm(r.start)}~${r.open ? ' (진행 중)' : fm(r.end)}`, 'n'); cell(tr, f0(r.n), 'n'); cell(tr, f1(r.peak), 'n');
+      [r.k_in, r.k_af, r.s_in, r.s_af].forEach((v) => cell(tr, pc(v), 'n' + (v == null ? '' : v >= 0 ? ' buy' : ' sell')));
+      el.append(tr);
+    });
+  });
+  dash.draw('t40CpiEpNote', (el) => {
+    const m = dash.data('m40'); if (m.status !== 'ok') return;
+    const R = m.data, lk = [...R].reverse().find((r) => r.kr_cpi != null), lu = [...R].reverse().find((r) => r.cpi != null), lp = [...R].reverse().find((r) => r.kospi);
+    el.textContent = `자료 기준: 한국 물가 ${fm(lk && lk.month)} · 미국 물가 ${fm(lu && lu.month)} · 주가 ${fm(lp && lp.month)} 월말(진행 중 구간은 이 달까지). 물가는 장기 표라 위 경고 칸(KOSIS·OECD) 값과 0.1%p쯤 다를 수 있습니다. 새 물가·주가가 들어오면 자동으로 다시 계산합니다.`;
+  });
+
 })();
