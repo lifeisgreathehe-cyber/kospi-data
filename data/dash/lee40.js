@@ -740,4 +740,40 @@
     const v = L[k]; el.textContent = v == null ? '—' : d3.format(',.2f')(v);
   });
 
+  // ---------- 그 밖의 모든 차트: 범례 항목을 눌러 해당 색의 선을 숨기기/보이기 (2026-12-25 사용자 요청)
+  (() => {
+    const norm = (() => { const t = document.createElement('i'); t.style.display = 'none'; document.body.append(t); return (c) => { t.style.color = ''; t.style.color = c; return getComputedStyle(t).color; }; })();
+    const apply = (ch) => {
+      const hid = (ch.dataset.hidec || '').split(',').filter((v) => v !== '');
+      const cols = new Set(hid.map((c) => norm(dash.colors[+c])));
+      ch.querySelectorAll('svg path, svg circle, svg line, svg rect, svg polyline').forEach((n) => {
+        const cs = getComputedStyle(n), hit = (cs.stroke !== 'none' && cols.has(cs.stroke)) || (n.tagName !== 'rect' && cs.fill !== 'none' && cols.has(cs.fill));
+        if (hit) n.style.visibility = 'hidden'; else if (n.style.visibility === 'hidden') n.style.visibility = '';
+      });
+    };
+    document.querySelectorAll('.kd-legend').forEach((lg) => {
+      if (lg.querySelector('[data-tog]')) return;
+      let ch = lg.nextElementSibling; while (ch && !ch.matches('.kd-chart') && !ch.matches('.kd-legend') && !ch.matches('h3,h2')) ch = ch.nextElementSibling;
+      if (!ch || !ch.matches('.kd-chart') || /^c40/.test(ch.dataset.draw || '')) return;
+      const items = [...lg.querySelectorAll(':scope > span')].filter((sp) => sp.querySelector('i.kd-sw[data-c]') && !sp.querySelector('.box,.dashed'));
+      if (items.length < 2) return;
+      let busy = false;
+      new MutationObserver(() => { if (busy || !ch.dataset.hidec) return; busy = true; requestAnimationFrame(() => { apply(ch); busy = false; }); }).observe(ch, { childList: true, subtree: true });
+      items.forEach((sp) => {
+        const c = sp.querySelector('i.kd-sw').dataset.c;
+        sp.dataset.tog = c; sp.setAttribute('role', 'button'); sp.tabIndex = 0; sp.setAttribute('aria-pressed', 'true'); sp.title = '눌러서 이 선을 끄거나 켜기';
+        const flip = () => {
+          const hid = new Set((ch.dataset.hidec || '').split(',').filter((v) => v !== ''));
+          if (hid.has(c)) hid.delete(c); else { if (hid.size >= items.length - 1) return; hid.add(c); }
+          ch.dataset.hidec = [...hid].join(',');
+          items.forEach((q) => q.setAttribute('aria-pressed', String(!hid.has(q.dataset.tog))));
+          apply(ch);
+        };
+        sp.addEventListener('click', flip);
+        sp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+      });
+      const hint = document.createElement('span'); hint.className = 'kd-legend-hint'; hint.textContent = '(이름을 누르면 선을 끄고 켭니다)'; lg.append(hint);
+    });
+  })();
+
 })();
