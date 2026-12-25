@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T09:29:24Z",
+ "built": "2026-12-25T23:52:20Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -91,10 +91,10 @@
   "macro_daily": {
    "file": "macro_daily.csv",
    "title": "원자재·환율 일간 종가",
-   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance에서 받는 원자재 근월물 선물(WTI·브렌트·천연가스·금·은·구리·알루미늄)과 환율 종가(2005.01~2026.12.24). 원화 교차환율은 달러 환율로 계산, 2020년 이전 알루미늄은 IMF 월평균.",
-   "updated": "2026-12-25T04:45:00Z",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance에서 받는 원자재 근월물 선물(WTI·브렌트·천연가스·금·은·구리·알루미늄)과 환율 종가(2005.01~2026.12.25, 12.25는 성탄절이라 환율만). 원화 교차환율은 달러 환율로 계산, 2020년 이전 알루미늄은 IMF 월평균.",
+   "updated": "2026-12-25T23:55:00Z",
    "link": null,
-   "asset": "7f881d075852d0487dfa644ed2c96548"
+   "asset": "b5007ff1de4273f8a29ccf4f172d5cc1"
   },
   "vkospi_news": {
    "file": "vkospi_news.csv",
@@ -124,9 +124,9 @@
    "file": "data_status.csv",
    "title": "자료별 점검 상태",
    "description": "각 데이터셋의 마지막 점검 시각, 잠정 여부, 다음 발표 예정.",
-   "updated": "2026-12-25T09:32:00Z",
+   "updated": "2026-12-25T23:58:00Z",
    "link": null,
-   "asset": "685b01c92020072499ced28a3f02b9e4"
+   "asset": "7b19c065018fa15c1ed205ae1fa2af73"
   },
   "us_long": {
    "file": "us_long.csv",
