@@ -30,6 +30,9 @@
   .kd-chart.tall { min-height: 320px; }
   .kd-chart.xtall { min-height: 500px; }
   .kd-chart.mini { min-height: 0; margin-top: 8px; }
+  .kd-asof { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 2px 0 0; line-height: 1.4; }
+  .kd-asof-chart { position: absolute; right: 0; top: -16px; margin: 0; pointer-events: none; }
+  .kd-asof.late { color: var(--color-bad); }
   .kd-mini-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 6px; }
   .kd-details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-sm); }
   .kd-ev { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; height: 1.4em; padding: 0 0.25em; border-radius: 0.7em; font-size: var(--cds-font-size-caption); font-weight: 600; color: var(--color-panel); }
@@ -91,11 +94,11 @@
     <div class="kd-card" id="live-mkt">
       <div class="kd-label">오늘 시장 (<b data-draw="text" data-source="live_mkt" data-field="month" data-row="0">—</b> 종가 기준)</div>
       <div class="kd-stance">
-        <div><div class="kd-label">KOSPI</div><div class="kd-val" data-draw="num2" data-source="live_mkt" data-field="kospi" data-row="0">—</div></div>
-        <div><div class="kd-label">시가총액 (추정, 조원)</div><div class="kd-val" data-draw="num0" data-source="live_mkt" data-field="mcap" data-row="0">—</div></div>
-        <div><div class="kd-label">시총 / GDP</div><div class="kd-val"><span data-draw="num0" data-source="live_mkt" data-field="buffett" data-row="0">—</span>%</div></div>
-        <div><div class="kd-label">PBR (추정)</div><div class="kd-val"><span data-draw="num2" data-source="live_mkt" data-field="pbr" data-row="0">—</span>배</div></div>
-        <div><div class="kd-label">적정 KOSPI 대비</div><div class="kd-val"><span data-draw="num1s" data-source="live_mkt" data-field="gap" data-row="0">—</span>%</div></div>
+        <div><div class="kd-label">KOSPI</div><div class="kd-val" data-draw="num2" data-source="live_mkt" data-field="kospi" data-row="0" data-asof-ds="kospi_daily">—</div></div>
+        <div><div class="kd-label">시가총액 (추정, 조원)</div><div class="kd-val" data-draw="num0" data-source="live_mkt" data-field="mcap" data-row="0" data-asof-ds="kospi_daily">—</div></div>
+        <div><div class="kd-label">시총 / GDP</div><div class="kd-val"><span data-draw="num0" data-source="live_mkt" data-field="buffett" data-row="0" data-asof-ds="kospi_daily">—</span>%</div></div>
+        <div><div class="kd-label">PBR (추정)</div><div class="kd-val"><span data-draw="num2" data-source="live_mkt" data-field="pbr" data-row="0" data-asof-ds="kospi_daily">—</span>배</div></div>
+        <div><div class="kd-label">적정 KOSPI 대비</div><div class="kd-val"><span data-draw="num1s" data-source="live_mkt" data-field="gap" data-row="0" data-asof-ds="kospi_daily">—</span>%</div></div>
       </div>
       <p class="kd-rule">KOSPI는 매 거래일 종가입니다. 시가총액·PBR·시총/GDP는 거래소가 월말에만 공표해서, 마지막 공식 월말 값(<b data-draw="text" data-source="live_mkt" data-field="base_month" data-row="0">—</b>)에 그 뒤 KOSPI 등락률(<b data-draw="num1s" data-source="live_mkt" data-field="chg" data-row="0">—</b>%)을 곱해 오늘 날짜로 환산했습니다. 아래 차트들의 마지막 점(KOSPI·PBR 밴드·시총/GDP·적정 KOSPI)도 이 일간 값입니다. 종합 점수와 전략 신호는 월말 기준 그대로입니다.</p>
     </div>
@@ -120,7 +123,7 @@
     <div class="kd-tiles">
       <div class="kd-card" id="t-exp">
         <div class="kd-label">① 수출 증가율 (전년동월비, 3개월 평균)</div>
-        <div class="kd-val"><span data-draw="num1" data-source="latest" data-field="exp_yoy3" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <div class="kd-val"><span data-draw="num1" data-source="latest" data-field="exp_yoy3" data-row="0" data-asof-key="exp">—</span><span class="kd-unit">%</span></div>
         <span class="kd-pill" data-draw="pill" data-source="latest" data-field="exp_label" data-row="0" data-sig="exp_sig">—</span>
         <div class="kd-chart mini" data-draw="chMini" data-source="signals" data-k="exp_yoy3" data-name="수출 3개월 평균 증가율" aria-label="수출 3개월 평균 증가율 최근 5년"></div>
         <div class="kd-mini-cap">최근 5년, 월말 기준</div>
@@ -128,7 +131,7 @@
       </div>
       <div class="kd-card" id="t-lead">
         <div class="kd-label">② 통계청 선행지수 순환변동치</div>
-        <div class="kd-val" data-draw="num1" data-source="latest" data-field="lead" data-row="0">—</div>
+        <div class="kd-val" data-draw="num1" data-source="latest" data-field="lead" data-row="0" data-asof-key="lead">—</div>
         <span class="kd-pill" data-draw="pill" data-source="latest" data-field="lead_label" data-row="0" data-sig="lead_sig">—</span>
         <div class="kd-chart mini" data-draw="chMini" data-source="signals" data-k="lead" data-name="선행지수 순환변동치" aria-label="선행지수 순환변동치 최근 5년"></div>
         <div class="kd-mini-cap">최근 5년, 월말 기준</div>
@@ -144,7 +147,7 @@
       </div>
       <div class="kd-card" id="t-buf">
         <div class="kd-label">④ 시가총액 / 명목GDP (KRX 전체)</div>
-        <div class="kd-val"><span data-draw="num0" data-source="latest" data-field="buffett" data-row="0">—</span><span class="kd-unit">%</span></div>
+        <div class="kd-val"><span data-draw="num0" data-source="latest" data-field="buffett" data-row="0" data-asof-key="mcap">—</span><span class="kd-unit">%</span></div>
         <span class="kd-pill" data-draw="pill" data-source="latest" data-field="buf_label" data-row="0" data-sig="buf_sig">—</span>
         <div class="kd-chart mini" data-draw="chMini" data-source="signals" data-k="buffett" data-name="시총/GDP" aria-label="시총/GDP 최근 5년"></div>
         <div class="kd-mini-cap">최근 5년, 월말 기준</div>
@@ -237,9 +240,9 @@
     </div>
     <div class="kd-card" id="c-score">
       <h3>KOSPI와 종합 점수 국면</h3>
-      <p class="kd-note">KOSPI 월말 지수(로그 눈금) 뒤에 그 달의 판단을 색으로 깔았습니다. 녹색은 비중 확대, 빨강은 비중 축소 구간입니다.</p>
+      <p class="kd-note">KOSPI 일간 종가(로그 눈금) 뒤에, 그날 이미 알 수 있던 직전 월말 판단을 색으로 깔았습니다. 점수와 판단 자체는 월말 자료로 계산합니다. 녹색은 비중 확대, 빨강은 비중 축소 구간입니다.</p>
       <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw box" data-tone="ok"></i>비중 확대</span><span><i class="kd-sw box" data-tone="bad"></i>비중 축소</span></div>
-      <div class="kd-chart tall" data-draw="chScore" data-source="signals"></div>
+      <div class="kd-chart tall" data-draw="chScore" data-source="kim_daily"></div>
     </div>
     <div class="kd-grid">
       <div class="kd-card" id="c-exp">
@@ -256,35 +259,35 @@
       </div>
       <div class="kd-card" id="c-buf">
         <h3>④ 시가총액 / 명목GDP</h3>
-        <p class="kd-note">KRX 상장주식 전체 시가총액을 직전 4개 분기 명목GDP 합으로 나눴습니다. 점선은 전체 기간 평균, 음영은 ±1 표준편차입니다.</p>
+        <p class="kd-note">KRX 상장주식 전체 시가총액을 직전 4개 분기 명목GDP 합으로 나눴습니다. 시가총액은 월말에만 공표되어, 일간 값은 그 달 월말 비율에 KOSPI 등락률을 곱한 추정입니다. 점선은 전체 기간 평균, 음영은 ±1 표준편차입니다.</p>
         <div class="kd-legend"><span><i class="kd-sw" data-c="4"></i>시총/GDP</span><span><i class="kd-sw dashed"></i>평균</span></div>
-        <div class="kd-chart" data-draw="chBuf" data-source="signals"></div>
+        <div class="kd-chart" data-draw="chBuf" data-source="kim_daily"></div>
       </div>
       <div class="kd-card" id="c-gap">
         <h3>⑤ KOSPI와 수출 기반 적정 KOSPI</h3>
-        <p class="kd-note">일평균 수출(평일 기준, 3개월 평균)에 로그 회귀한 적정치입니다. 로그 눈금입니다.</p>
+        <p class="kd-note">일평균 수출(평일 기준, 3개월 평균)에 로그 회귀한 적정치(월간)와 KOSPI 일간 종가입니다. 로그 눈금입니다.</p>
         <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="1"></i>수출 기반 적정 KOSPI</span></div>
-        <div class="kd-chart" data-draw="chGap" data-source="signals"></div>
+        <div class="kd-chart" data-draw="chGap" data-source="kim_daily"></div>
       </div>
     </div>
     <div class="kd-card" id="c-ma">
-      <h3>KOSPI와 50일·200일 이동평균선 (월말 기준 근사)</h3>
-      <p class="kd-note">일별 지수를 받을 수 없어 월말 지수로 근사했습니다. 200일선은 10개월 이동평균(약 210거래일), 50일선은 2.5개월 가중 이동평균(최근 2개월 + 그 전 달 절반, 약 52거래일)입니다. <b data-draw="text" data-source="latest" data-field="month" data-row="0">—</b> 말 KOSPI는 200일선보다 <b data-draw="num1s" data-source="latest" data-field="ma_l_gap" data-row="0">—</b>%, 50일선보다 <b data-draw="num1s" data-source="latest" data-field="ma_s_gap" data-row="0">—</b>% 위치에 있습니다.</p>
-      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="1"></i>50일선 근사</span><span><i class="kd-sw" data-c="6"></i>200일선 근사</span></div>
-      <div class="kd-chart tall" data-draw="chMa" data-source="signals"></div>
+      <h3>KOSPI와 50일·200일 이동평균선 (일간)</h3>
+      <p class="kd-note">KOSPI 일간 종가로 계산한 50일·200일 단순이동평균입니다(일간 추세 섹션과 같은 자료). 아래 "보유를 이긴 이동평균 전략"은 월말 종가로 검증한 규칙이라 월말 기준을 그대로 씁니다.</p>
+      <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="1"></i>50일선</span><span><i class="kd-sw" data-c="6"></i>200일선</span></div>
+      <div class="kd-chart tall" data-draw="chMa" data-source="kim_daily"></div>
     </div>
     <div class="kd-grid">
       <div class="kd-card" id="c-pbr-band">
         <h3>KOSPI PBR 밴드</h3>
-        <p class="kd-note">KOSPI 월말 지수와, 그 달의 주당순자산(BPS = KOSPI ÷ PBR)에 일정 배수를 곱한 선입니다. 지수가 어느 배수 선 근처에 있는지로 순자산 대비 비싸고 싼 정도를 봅니다. 로그 눈금입니다.</p>
+        <p class="kd-note">KOSPI 일간 종가와, 그 달 월말 기준 주당순자산(BPS = KOSPI ÷ PBR, 거래소가 월말에만 공표)에 일정 배수를 곱한 선입니다. 당월 BPS가 아직 없으면 직전 월말 값을 씁니다. 지수가 어느 배수 선 근처에 있는지로 순자산 대비 비싸고 싼 정도를 봅니다. 로그 눈금입니다.</p>
         <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-tone="muted"></i>PBR <b data-draw="pbrBands">—</b>배 선</span></div>
-        <div class="kd-chart tall" data-draw="chPbrBand" data-source="signals"></div>
+        <div class="kd-chart tall" data-draw="chPbrBand" data-source="kim_daily"></div>
       </div>
       <div class="kd-card" id="c-pbr">
         <h3>KOSPI PBR 추이</h3>
-        <p class="kd-note">점선은 전체 기간 평균, 음영은 ±1 표준편차입니다. 현재 PBR <b data-draw="num2" data-source="latest" data-field="pbr" data-row="0">—</b>배, 평균 <b data-draw="num2" data-source="latest" data-field="pbr_mean" data-row="0">—</b>배, z값 <b data-draw="num1" data-source="latest" data-field="pbr_z" data-row="0">—</b>입니다.</p>
+        <p class="kd-note">일간 PBR = KOSPI 종가 ÷ 그 달 월말 BPS입니다. 점선은 전체 기간 평균, 음영은 ±1 표준편차입니다. 월말 PBR <b data-draw="num2" data-source="latest" data-field="pbr" data-row="0">—</b>배, 평균 <b data-draw="num2" data-source="latest" data-field="pbr_mean" data-row="0">—</b>배, z값 <b data-draw="num1" data-source="latest" data-field="pbr_z" data-row="0">—</b>입니다.</p>
         <div class="kd-legend"><span><i class="kd-sw" data-c="5"></i>PBR</span><span><i class="kd-sw dashed"></i>평균</span></div>
-        <div class="kd-chart tall" data-draw="chPbr" data-source="signals"></div>
+        <div class="kd-chart tall" data-draw="chPbr" data-source="kim_daily"></div>
       </div>
     </div>
     <div class="kd-grid">
@@ -1190,6 +1193,7 @@ window.KD = (() => {
 
   function line(el, rows, opt) {
     el.replaceChildren();
+    if (rows.length) { const lp = rows[rows.length - 1]; const cap = document.createElement('div'); cap.className = 'kd-asof kd-asof-chart'; cap.textContent = '마지막 점 ' + String(lp.month).replace(/-/g, '.') + (lp.live ? ' (일간)' : ''); el.append(cap); }
     const W = Math.max(280, el.clientWidth || 600); let H = opt.height || 240;
     const pts = rows.map((r) => ({ ...r, _d: parseM(r.month) }));
     const vals = [];
@@ -2348,85 +2352,6 @@ dash.calc('macro_latest', {
   });
 })();
 </script>
-<script>
-(() => {
-  /* 차트·표마다 자료 기준일, 점검 시각, 최신 여부를 붙인다. DEP는 calc → 입력, SPEC은 데이터셋별 주기·발표 지연(일). */
-  const DEP = {"daily": ["kospi_daily"], "daily_latest": ["daily"], "signals": ["kr_monthly", "kr_gdp_q"], "latest": ["signals"], "leadlag": ["signals"], "lee_check": ["kr_monthly"], "lee_tests": ["kr_monthly"], "lee_latest": ["lee_check"], "strategies": ["kr_monthly"], "strat_summary": ["strategies"], "strat_signals": ["strategies"], "cta_latest": ["cta_ndx"], "cftc_latest": ["cftc_ndx"], "leadlag_best": ["leadlag"], "cpi_rows": ["cpi_monthly"], "cpi_events": ["cpi_rows"], "cpi_base": ["cpi_rows"], "cpi_levels": ["cpi_rows"], "cpi_latest": ["cpi_rows", "cpi_events"], "macro": ["macro_daily"], "macro_meta": ["macro"], "macro_latest": ["macro"], "ism": ["ism_monthly"], "ism_latest": ["ism"], "ism_table": ["ism"], "m40": ["macro40"], "m40_eps": ["m40"], "m40_pivot": ["m40"], "m40_sum": ["m40_pivot", "m40_eps"], "lee_v2": ["lee_check", "m40"], "m40_bt": ["m40", "lee_v2"], "m40_latest": ["m40", "lee_v2", "m40_sig"], "m40_sig": ["m40"], "lee_long": ["m40", "kr_monthly", "kr_inv_hist"], "lee_long_sig": ["lee_long"], "vol_latest": ["vol_daily"], "vol_buckets": ["vol_daily"], "vkospi_cmp": ["vkospi_news", "vol_daily"], "kvix_rules": ["vol_daily"]};
-  DEP.live_mkt = ['signals', 'kospi_daily', 'kr_monthly'];
-  const SPEC = {
-    kospi_daily: { f: 'd', lag: 5, cols: [['close', 'KOSPI 일간']] },
-    macro_daily: { f: 'd', lag: 5, cols: [['wti', '원자재·환율 일간']] },
-    vol_daily: { f: 'd', lag: 5, cols: [['vix', 'VIX'], ['kvix', '코리아 VIX']] },
-    cta_ndx: { f: 'd', lag: 5, cols: [['close', '나스닥100 일간']] },
-    cftc_ndx: { f: 'w', lag: 13, cols: [['lev_net', 'CFTC 주간']] },
-    kr_monthly: { f: 'm', lag: 35, cols: [['kospi', '월간 지표']] },
-    cpi_monthly: { f: 'm', lag: 45, cols: [['kr_cpi_yoy', '한국 물가'], ['us_cpi_yoy', '미국 물가']] },
-    ism_monthly: { f: 'm', lag: 6, cols: [['m_pmi', 'ISM']] },
-    macro40: { f: 'm', lag: 20, cols: [['cpi', '美 물가(40년)']] },
-    kr_gdp_q: { f: 'q', lag: 65, cols: [['gdp_tn_krw', '분기 GDP']] },
-    kr_inv_hist: { f: 'x', cols: [['inv_ratio', '재고율 옛 자료']] },
-    kim_views: { f: 'x', cols: [['view', '발언 정리']] },
-    vkospi_news: { f: 'x', cols: [['vkospi', '보도 기록']] },
-    vol_fit: { f: 'x', key: 'fit_to', cols: [['r2', '모형 추정(학습 끝)']] },
-  };
-  const raw = (ids, out = new Set()) => { ids.forEach((n) => (DEP[n] ? raw(DEP[n], out) : out.add(n))); return out; };
-  const keyOf = (r) => r.date || r.month || r.quarter || '';
-  const lastOf = (rows, col, kc) => { let best = ''; rows.forEach((r) => { const v = r[col]; const k = kc ? r[kc] : keyOf(r); if (v !== '' && v != null && k && k > best) best = k; }); return best; };
-  const endDate = (k) => { // 그 자료 기간이 끝나는 날
-    if (/^\d{4}-\d{2}-\d{2}$/.test(k)) return new Date(k + 'T00:00:00Z');
-    if (/^\d{4}-\d{2}$/.test(k)) { const [y, m] = k.split('-').map(Number); return new Date(Date.UTC(y, m, 0)); }
-    const q = k.match(/^(\d{4})-Q(\d)$/); if (q) return new Date(Date.UTC(+q[1], +q[2] * 3, 0));
-    return null;
-  };
-  const nextEnd = (k, f) => { const e = endDate(k); if (!e) return null;
-    if (f === 'd') return e; if (f === 'w') return new Date(+e + 7 * 864e5);
-    if (f === 'm') return new Date(Date.UTC(e.getUTCFullYear(), e.getUTCMonth() + 2, 0));
-    if (f === 'q') return new Date(Date.UTC(e.getUTCFullYear(), e.getUTCMonth() + 4, 0)); return null; };
-  const today = () => { const n = new Date(Date.now() + 9 * 36e5); return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate())); };
-  const fmtK = (k) => k.replace(/-/g, '.');
-  const statusMap = () => { const d = dash.data('data_status'); const m = {}; if (d.status === 'ok') d.data.forEach((r) => { m[r.id] = r; }); return m; };
-  const info = (id, ST) => {
-    const sp = SPEC[id]; const d = dash.data(id); if (!sp || d.status !== 'ok' || !d.data.length) return null;
-    const ends = sp.cols.map(([c, lab]) => [lab, lastOf(d.data, c, sp.key)]).filter((x) => x[1]);
-    let state = 'fix', due = null;
-    if (sp.f !== 'x' && ends.length) {
-      const oldest = ends.map((x) => x[1]).sort()[0];
-      const ne = nextEnd(oldest, sp.f); due = ne ? new Date(+ne + sp.lag * 864e5) : null;
-      state = due && today() > due ? 'late' : 'ok';
-    }
-    const st = ST[id];
-    return { id, ends, state, due, checked: st && st.updated_at ? st.updated_at : null, note: (st && st.note) || '' };
-  };
-  const ICON = { ok: '✅ 최신', late: '⚠️ 새 자료가 나왔을 시점인데 아직 미반영', fix: '📌 고정 자료(정기 갱신 없음)' };
-  const fmtT = (iso) => { const d = new Date(iso); if (isNaN(d)) return iso; const k = new Date(+d + 9 * 36e5); return `${k.getUTCMonth() + 1}.${k.getUTCDate()} ${String(k.getUTCHours()).padStart(2, '0')}:${String(k.getUTCMinutes()).padStart(2, '0')}`; };
-  const line = (x) => `${x.ends.map(([l, k]) => `${l} ${fmtK(k)}`).join(', ')}${x.note ? ` (${x.note.split(':')[0]})` : ''} · ${ICON[x.state]}${x.checked ? ` · 점검 ${fmtT(x.checked)}` : ''}`;
-  const paint = () => {
-    const ST = statusMap();
-    document.querySelectorAll('.kd-fresh').forEach((e) => e.remove());
-    const groups = new Map();
-    document.querySelectorAll('[data-source]').forEach((el) => {
-      const box = el.closest('.kd-card') || el.closest('.kd-sec'); if (!box || box.id === 'fresh-all') return;
-      const set = groups.get(box) || new Set(); raw(el.dataset.source.split(/\s+/)).forEach((n) => set.add(n)); groups.set(box, set);
-    });
-    groups.forEach((set, box) => {
-      const xs = [...set].map((id) => info(id, ST)).filter(Boolean); if (!xs.length) return;
-      const p = document.createElement('p'); p.className = 'kd-fresh';
-      p.style.cssText = 'margin:8px 0 0;font-size:var(--cds-font-size-caption,12px);color:var(--color-fg-muted);';
-      p.textContent = '🕒 자료 기준: ' + xs.map(line).join(' | ');
-      box.append(p);
-    });
-    const all = document.getElementById('fresh-all-rows'); if (all) {
-      all.replaceChildren();
-      Object.keys(SPEC).map((id) => info(id, ST)).filter(Boolean).forEach((x) => {
-        const tr = document.createElement('tr');
-        [x.ends.map(([l, k]) => `${l} ${fmtK(k)}`).join(', ') + (x.note ? ` (${x.note})` : ''), ICON[x.state], x.checked ? fmtT(x.checked) : '—', ST[x.id] && ST[x.id].next ? ST[x.id].next : '—'].forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.append(td); });
-        all.append(tr);
-      });
-      const late = Object.keys(SPEC).map((id) => info(id, ST)).filter((x) => x && x.state === 'late').length;
-      const sum = document.getElementById('fresh-all-sum'); if (sum) sum.textContent = late ? `${late}개 자료가 미반영 상태입니다.` : '모든 정기 자료가 최신입니다.';
-    }
-  };
-  dash.onData(() => setTimeout(paint, 0));
-})();
-</script>
+<script src="fresh.js"></script>
+<script src="kim_daily.js"></script>
 <script src="lee40.js"></script>

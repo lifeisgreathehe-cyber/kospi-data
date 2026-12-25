@@ -1,9 +1,11 @@
 {
- "built": "2026-12-25T05:29:55Z",
+ "built": "2026-12-25T06:32:19Z",
  "files": [
   "index.html",
   "lee40.js",
-  "vol.js"
+  "vol.js",
+  "fresh.js",
+  "kim_daily.js"
  ],
  "datasets": {
   "cftc_ndx": {
@@ -122,9 +124,9 @@
    "file": "data_status.csv",
    "title": "자료별 점검 상태",
    "description": "각 데이터셋의 마지막 점검 시각, 잠정 여부, 다음 발표 예정.",
-   "updated": "2026-12-25T05:10:00Z",
+   "updated": "2026-12-25T06:35:00Z",
    "link": null,
-   "asset": "f36a282fe2d030f557f6a33fffe63795"
+   "asset": "0fff05612d41bfb301b9a54bf95aa103"
   },
   "us_long": {
    "file": "us_long.csv",
