@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T09:27:39Z",
+ "built": "2026-12-25T09:29:24Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -124,9 +124,9 @@
    "file": "data_status.csv",
    "title": "자료별 점검 상태",
    "description": "각 데이터셋의 마지막 점검 시각, 잠정 여부, 다음 발표 예정.",
-   "updated": "2026-12-25T06:35:00Z",
+   "updated": "2026-12-25T09:32:00Z",
    "link": null,
-   "asset": "0fff05612d41bfb301b9a54bf95aa103"
+   "asset": "685b01c92020072499ced28a3f02b9e4"
   },
   "us_long": {
    "file": "us_long.csv",

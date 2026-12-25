@@ -13,7 +13,7 @@
     kr_monthly: { f: 'm', lag: 35, cols: [['kospi', '월간 지표']] },
     cpi_monthly: { f: 'm', lag: 45, cols: [['kr_cpi_yoy', '한국 물가'], ['us_cpi_yoy', '미국 물가']] },
     ism_monthly: { f: 'm', lag: 6, cols: [['m_pmi', 'ISM']] },
-    macro40: { f: 'm', lag: 20, cols: [['cpi', '美 물가(40년)']] },
+    macro40: { f: 'm', lag: 20, cols: [['cpi', '美·한국 장기 거시(월간)']] },
     kr_gdp_q: { f: 'q', lag: 65, cols: [['gdp_tn_krw', '분기 GDP']] },
     kr_inv_hist: { f: 'x', cols: [['inv_ratio', '재고율 옛 자료']] },
     kim_views: { f: 'x', cols: [['view', '발언 정리']] },
