@@ -6,5 +6,6 @@
  "vol_daily": "data/vol/vol_daily.csv",
  "vol_fit": "data/vol/vol_fit.csv",
  "macro40": "data/macro40/macro40.csv",
- "ism_monthly": "data/pmi/ism_monthly.csv"
+ "ism_monthly": "data/pmi/ism_monthly.csv",
+ "us_long": "data/macro40/us_long.csv"
 }
