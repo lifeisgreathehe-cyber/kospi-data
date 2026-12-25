@@ -331,6 +331,8 @@ def main():
             ks = pd.concat([early, ks]).sort_index()
             LOG["kospi_splice"] = f"OECD share index x {ratio:.3f} before {ks.index.min():%Y-%m}"
     cols["kospi"] = ks if ks is not None else keep("kospi")
+    # 삼성전자 월말 주가(수정주가, 2018 액면분할 반영): 반도체 수출가격 차트에 겹쳐 그림
+    cols["sec"] = first_ok("sec", [("Yahoo 005930.KS", lambda: yahoo("005930.KS"))], keep("sec"))
 
     # ---- Korea prices
     kcpi = first_ok("kr_cpi_idx", [("ECOS 901Y009 0", lambda: ecos("901Y009", "0", start="196501",
