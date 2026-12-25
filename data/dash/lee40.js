@@ -390,7 +390,7 @@
     }
     yt.forEach((t) => { g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
       g.append('text').attr('x', m.l - 6).attr('y', y(t)).attr('dy', '0.32em').attr('text-anchor', 'end').style('fill', 'var(--cds-text-secondary)').attr('font-size', 'var(--cds-font-size-caption)').text(o.yFmt(t)); });
-    x.ticks(Math.max(2, Math.min(10, Math.floor((W - m.l) / 70)))).forEach((t) => g.append('text').attr('x', x(t)).attr('y', H - m.b + 18).attr('text-anchor', 'middle').style('fill', 'var(--cds-text-secondary)').attr('font-size', 'var(--cds-font-size-caption)').text(d3.utcFormat('%Y')(t)));
+    x.ticks(Math.max(2, Math.min(10, Math.floor((W - m.l) / 70)))).forEach((t) => g.append('text').attr('x', x(t)).attr('y', H - m.b + 18).attr('text-anchor', 'middle').style('fill', 'var(--cds-text-secondary)').attr('font-size', 'var(--cds-font-size-caption)').text(d3.utcFormat(pts[pts.length - 1]._d - pts[0]._d < 4.5 * 365.25 * 864e5 ? '%y.%m' : '%Y')(t)));
     g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
     (o.refs || []).forEach((r) => { g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(r.y)).attr('y2', y(r.y)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
       if (r.label) g.append('text').attr('x', W - m.r).attr('y', y(r.y) - 4).attr('text-anchor', 'end').style('fill', 'var(--cds-text-secondary)').attr('font-size', 'var(--cds-font-size-caption)').text(r.label); });
@@ -473,7 +473,7 @@
     const yr = (m) => m.slice(2, 4) + '.' + m.slice(5, 7);
     const r0 = rows.find((r) => !r.pre) || rows[0]; const span = (+rows[rows.length - 1].month.slice(0, 4)) - (+r0.month.slice(0, 4));
     const compact = span > 30;
-    const flags = SG.filter((g) => g.key === key && g.month >= st.from).map((g) => ({ month: g.month, key, side: g.side,
+    const flags = SG.filter((g) => g.key === key && g.month >= st.from && (key !== 'spx' || g.side === 'sell')).map((g) => ({ month: g.month, key, side: g.side,
       l1: compact ? (g.side === 'sell' ? '▼' : '▲') + yr(g.month) : `${g.side_label} ${fm(g.month)}`, l2: f0(g.px),
       tip: `${g.side_label} 시그널 ${fm(g.month)} · ${f0(g.px)} · ${g.why}` + ` · ${g.open ? '지금까지' : '다음 신호까지'} ${f1s(g.chg)}%` }));
     const marks = epMarks(E, key).filter((mk) => mk.month >= st.from);
@@ -601,7 +601,11 @@
     document.querySelectorAll('.kd-range[data-l40] button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.from === st.view)));
     C40.forEach((n) => { const el = document.querySelector(`.kd-chart[data-draw="${n}"]`); if (el) { delete el.dataset.zf; delete el.dataset.zt; } dash.draw(n); });
   }));
-  const ZB = [['전체', null], ['50년', 50], ['20년', 20], ['10년', 10], ['5년', 5]];
+  const ZB = [['전체', null], ['50년', 50], ['30년', 30], ['10년', 10], ['5년', 5], ['3년', 3], ['1년', 1]];
+  // S&P 500 이은택 관점 차트는 매도 시그널만 (2026-12-25 사용자 요청)
+  { const ch = document.querySelector('.kd-chart[data-draw="c40LeeSpx"]'); const card = ch && ch.closest('.kd-card');
+    if (card) { card.querySelectorAll('.kd-legend > span').forEach((sp) => { if (/매수 시그널/.test(sp.textContent)) sp.remove(); });
+      card.querySelectorAll('p').forEach((p) => { if (p.innerHTML.includes('아래쪽 초록 ▲는')) p.innerHTML = p.innerHTML.replace(/, 아래쪽 초록 ▲는 <b>매수<\/b>\(그 뒤 처음 100%로 돌아온 달\)이고/, '이고') + ' 이 차트는 매도 시그널만 표시합니다(매수 시점은 아래 일지 표에 있습니다).'; }); } }
   C40.forEach((n) => {
     const el = document.querySelector(`.kd-chart[data-draw="${n}"]`); if (!el || el.nextElementSibling?.matches('.kd-zoom')) return;
     const bar = document.createElement('div'); bar.className = 'kd-range kd-zoom'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '이 차트의 기간');
