@@ -678,18 +678,111 @@
     el.textContent = `자료 기준: 한국 물가 ${fm(lk && lk.month)} · 미국 물가 ${fm(lu && lu.month)} · 주가 ${fm(lp && lp.month)} 월말(진행 중 구간은 이 달까지). 물가는 장기 표라 위 경고 칸(KOSIS·OECD) 값과 0.1%p쯤 다를 수 있습니다. 새 물가·주가가 들어오면 자동으로 다시 계산합니다.`;
   });
 
+  // ---------- 일간 지표: KOSPI 고점 대비, 美 금리 (2026-12-25 사용자 요청 "하락률·10년물은 일간으로")
+  const isoBack = (iso, mo) => { const d = new Date(iso + 'T00:00:00Z'); const day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - mo); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return d.toISOString().slice(0, 10); };
+  dash.calc('day_k', {
+    title: 'KOSPI 일간 12개월 고점 대비 (최근 6년)',
+    description: '일간 종가와 직전 250거래일(약 12개월) 일간 최고 종가를 비교한 하락률입니다. 이은택 관점 판정(③ 10% 조정 재진입)은 검증한 대로 월말 값을 쓰고, 이 값은 오늘 위치를 보여 주는 용도입니다.',
+    inputs: ['kospi_daily'],
+    fn: (kd) => {
+      const R = kd.map((r) => ({ date: r.date, k: num(r.close) })).filter((r) => r.k != null);
+      const out = []; const W = 250; const dq = [];
+      R.forEach((r, i) => {
+        while (dq.length && dq[0] <= i - W) dq.shift();
+        while (dq.length && R[dq[dq.length - 1]].k <= r.k) dq.pop();
+        dq.push(i);
+        if (r.date < '2020-01-01') return;
+        const h = R[dq[0]];
+        out.push({ date: r.date, month: r.date, k: r.k, k_hi: h.k, k_hi_date: h.date, dd: (r.k / h.k - 1) * 100 });
+      });
+      return out;
+    },
+  });
+  dash.calc('day_r', {
+    title: '美 금리 일간 (최근 6년)',
+    description: 'FRED 일간 금리(10년물 DGS10, 1년물 DGS1, 실효 기준금리 DFF)로 계산한 10년물 6개월 변화(6개월 전 같은 날 대비), 1년물 3개월 변화, 10년물의 직전 6개월 일간 고점 대비입니다. 판정은 검증한 대로 월평균 값을 쓰고, 이 값은 오늘 위치를 보여 주는 용도입니다.',
+    inputs: ['rates_daily'],
+    fn: (rd) => {
+      const R = rd.map((r) => ({ date: r.date, y10: num(r.us10y), y1: num(r.us1y), ff: num(r.ff) })).filter((r) => r.y10 != null);
+      const at = (iso, k) => { let lo = 0, hi = R.length - 1, a = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (R[m].date <= iso) { a = m; lo = m + 1; } else hi = m - 1; } for (let j = a; j >= 0 && j > a - 10; j--) if (R[j][k] != null) return R[j][k]; return null; };
+      const out = []; let j0 = 0;
+      R.forEach((r, i) => {
+        if (r.date < '2020-01-01') return;
+        const b6 = isoBack(r.date, 6), b3 = isoBack(r.date, 3);
+        while (R[j0].date <= b6) j0++;
+        let mx = -Infinity; for (let j = j0; j <= i; j++) if (R[j].y10 > mx) mx = R[j].y10;
+        const y6a = at(b6, 'y10'), y1a = at(b3, 'y1');
+        out.push({ date: r.date, month: r.date, y10: r.y10, y1: r.y1, ff: r.ff, y10_6: y6a == null ? null : r.y10 - y6a, y1_3: y1a == null || r.y1 == null ? null : r.y1 - y1a, y10off: r.y10 - mx });
+      });
+      return out;
+    },
+  });
+  function dayMini(el, k) {
+    const KD = window.KD; const id = k === 'dd' ? 'day_k' : 'day_r'; const d = dash.data(id); if (!KD || d.status !== 'ok') { if (KD) KD.fail(el, d.status); return; }
+    const last = d.data[d.data.length - 1]; if (!last) return; const from = isoBack(last.date, 60);
+    const R = d.data.filter((r) => r.date >= from);
+    const o = {
+      dd: { series: [{ key: 'dd', name: '12개월 고점 대비', c: 0 }], refs: [{ y: -10 }], y: (v) => f0(v) + '%', t: (v) => f1s(v) + '%' },
+      nw: { series: [{ key: 'y10', name: '美 10년물', c: 0 }, { key: 'y10_6', name: '6개월 변화', c: 1 }], refs: [{ y: 5 }, { y: 0 }], y: (v) => f1(v), t: (v) => f2(v) },
+      rate: { series: [{ key: 'ff', name: '기준금리', c: 0 }, { key: 'y10', name: '美 10년물', c: 1 }], refs: [], y: (v) => f1(v), t: (v) => f2(v) + '%' },
+      sir: { series: [{ key: 'y1_3', name: '1년물 3개월', c: 0 }, { key: 'y10off', name: '10년물 6개월 고점 대비', c: 1 }], refs: [{ y: 0.15 }, { y: -0.15 }], y: (v) => f1(v), t: (v) => f2s(v) + '%p' },
+    }[k];
+    KD.line(el, R, { height: 150, series: o.series, refs: o.refs, yFmt: o.y, tipFmt: o.t });
+  }
+  const dK = (s) => `${s.slice(0, 4)}.${s.slice(5, 7)}.${s.slice(8, 10)}`;
+  dash.draw('dayVal', (el) => {
+    const d = dash.data(el.dataset.source); if (d.status !== 'ok' || !d.data.length) return;
+    const L = d.data[d.data.length - 1], f = el.dataset.f, v = L[f];
+    const fmt = { s1: f1s, s2: f2s, n2: f2, c2: d3.format(',.2f'), n0: f0, d: dK }[el.dataset.fmt] || f2;
+    el.textContent = v == null ? '—' : fmt(v);
+  });
+  dash.draw('l40MonTxt', (el) => { const d = dash.data(el.dataset.source); if (d.status !== 'ok' || !d.data.length) return; const v = d.data[0][el.dataset.field]; el.textContent = v ? String(v).slice(0, 4) + '.' + String(v).slice(5, 7) : '—'; });
+  // 카드의 큰 숫자를 일간 값으로 바꾸고, 판정에 쓰는 월간 값은 아래 줄로 옮긴다
+  (() => {
+    const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const val = (src, f, fmt, asofField) => { const e = mk('span'); e.dataset.draw = 'dayVal'; e.dataset.source = src; e.dataset.f = f; e.dataset.fmt = fmt; e.dataset.asofField = asofField || 'date'; e.dataset.asofDs = src === 'day_k' ? 'kospi_daily' : 'rates_daily'; e.textContent = '—'; return e; };
+    const unit = (u) => mk('span', 'kd-unit', u);
+    const spec = {
+      't-lee-re': { label: '③ 10% 조정 재진입: KOSPI 12개월 고점 대비 (일간)', parts: [val('day_k', 'dd', 's1'), unit('%')],
+        extra: (p) => { p.append('일간 고점 ', val('day_k', 'k_hi', 'n0'), ' (', val('day_k', 'k_hi_date', 'd'), ') 대비 종가 ', val('day_k', 'k', 'c2'), '. '); }, mon: '판정에 쓰는 월말 기준(12개월 월말 고점 대비): ' },
+      't-lee-nw': { label: '④ 외통수 방향: 美 10년물과 6개월 변화 (일간)', parts: [val('day_r', 'y10', 'n2'), unit('%'), ' · ', val('day_r', 'y10_6', 's2'), unit('%p')], mon: '판정에 쓰는 월평균 기준: ' },
+      't-l40-rate': { label: '② 추세적 긴축: 기준금리 · 美 10년물 (일간)', parts: [val('day_r', 'ff', 'n2'), unit('%'), ' · ', val('day_r', 'y10', 'n2'), unit('%')], mon: '판정에 쓰는 월평균 기준: ' },
+      't-l40-sir': { label: '③ 사이렌: 1년물 3개월 변화 · 10년물 6개월 고점 대비 (일간)', parts: [val('day_r', 'y1_3', 's2'), unit('%p'), ' · ', val('day_r', 'y10off', 's2'), unit('%p')], mon: '판정에 쓰는 월평균 기준: ' },
+    };
+    Object.entries(spec).forEach(([id, s]) => {
+      const card = document.getElementById(id); if (!card || card.querySelector('[data-draw="dayVal"]')) return;
+      const lab = card.querySelector('.kd-label'), old = card.querySelector('.kd-val'); if (!lab || !old) return;
+      lab.textContent = s.label;
+      const nv = mk('div', 'kd-val'); nv.append(...s.parts); old.before(nv);
+      const p = mk('p', 'kd-monthly');
+      if (s.extra) s.extra(p);
+      p.append(s.mon); old.className = 'kd-monthly-val'; p.append(old);
+      const lee = id.startsWith('t-lee'), re = id === 't-lee-re';
+      p.append(' (', (() => { const e = mk('span'); e.dataset.draw = 'l40MonTxt'; e.dataset.source = lee ? 'lee_latest' : 'm40_latest'; e.dataset.field = lee && !re ? 'data_month' : 'month'; e.textContent = '—'; return e; })(), re ? ' 말)' : lee ? ' 지표)' : ' 월평균)');
+      nv.after(p);
+    });
+    const css = mk('style'); css.textContent = '.kd-monthly{font-size:var(--cds-font-size-caption);color:var(--cds-text-secondary);margin:.2rem 0 .35rem}.kd-monthly-val{display:inline;font-weight:600;color:var(--color-fg)}.kd-monthly-val .kd-unit{font-size:inherit}'; document.head.append(css);
+  })();
+
+  // 수치별 자료 날짜(files/fresh.js가 붙임): 값마다 어느 달 자료인지 지정
+  (() => {
+    const M = { lee_latest: { inv3y: 'data_month', rate6: 'data_month', cpi: 'data_month', y: 'data_month', y6: 'data_month', dd: 'month' },
+      m40_latest: { cpi: 'cpi_m', core: 'core_m', cli: 'cli_m', cli6: 'cli_m', xp: 'xp_m', dram: 'dram_m' } };
+    Object.entries(M).forEach(([src, m]) => Object.entries(m).forEach(([f, af]) => document.querySelectorAll(`[data-source="${src}"][data-field="${f}"]`).forEach((e) => { if (!e.dataset.asofField) e.dataset.asofField = af; })));
+  })();
+
   // ---------- 이은택 관점 카드마다 최근 5년 미니 차트 (2026-12-25 사용자 요청)
   (() => {
     const spec = {
       't-lee': { k: 'pos_pct', cap: '주식 비중(%) 최근 5년, 판정 반영 달 기준' },
       't-lee-inv': { k: 'inv3y', cap: '재고율 3개월 평균의 전년 대비(p) 최근 5년, 0 위면 재고 쌓임' },
       't-lee-ri': { k: 'ri', cap: '美 물가(%)와 대출금리 6개월 변화(%p) 최근 5년, 점선 3%·+0.25%p' },
-      't-lee-re': { k: 'dd', cap: 'KOSPI 12개월 고점 대비(%) 최근 5년, 점선 −10%' },
-      't-lee-nw': { k: 'nw', cap: '美 10년물(%)과 6개월 변화(%p) 최근 5년, 점선 5%·0' },
+      't-lee-re': { k: 'dd', cap: 'KOSPI 12개월(250거래일) 일간 고점 대비(%) 최근 5년 일간, 점선 −10%' },
+      't-lee-nw': { k: 'nw', cap: '美 10년물(%)과 6개월 전 같은 날 대비 변화(%p) 최근 5년 일간, 점선 5%·0' },
     };
     Object.entries(spec).forEach(([id, s]) => {
       const card = document.getElementById(id); if (!card || card.querySelector('[data-draw="leeMini"]')) return;
-      const ch = document.createElement('div'); ch.className = 'kd-chart mini'; ch.dataset.draw = 'leeMini'; ch.dataset.source = 'lee_check'; ch.dataset.k = s.k;
+      const ch = document.createElement('div'); ch.className = 'kd-chart mini'; ch.dataset.draw = 'leeMini'; ch.dataset.source = s.k === 'dd' ? 'day_k' : s.k === 'nw' ? 'day_r' : 'lee_check'; ch.dataset.k = s.k;
       ch.setAttribute('aria-label', s.cap);
       const cap = document.createElement('div'); cap.className = 'kd-mini-cap'; cap.textContent = s.cap;
       const after = card.querySelector('.kd-since') || card.querySelector('.kd-pill') || card.querySelector('.kd-val');
@@ -697,6 +790,7 @@
     });
   })();
   dash.draw('leeMini', (el) => {
+    if (el.dataset.k === 'dd' || el.dataset.k === 'nw') { dayMini(el, el.dataset.k); return; }
     const KD = window.KD; const d = dash.data('lee_check'); if (!KD || d.status !== 'ok') { if (KD) KD.fail(el, d.status); return; }
     const k = el.dataset.k, R = d.data.slice(-60);
     const o = {
@@ -715,14 +809,14 @@
     const spec = {
       't-l40-state': { k: 'v2', cap: '외통수 경보 주식 비중(%) 최근 5년' },
       't-l40-room': { k: 'cpiL', cap: '美 소비자물가(%) 최근 5년, 점선 2.5%·3.5%' },
-      't-l40-rate': { k: 'rate', cap: '기준금리·美 10년물(%) 최근 5년' },
-      't-l40-sir': { k: 'sir', cap: '1년물 3개월 변화·10년물 6개월 고점 대비(%p) 최근 5년, 점선 +0.15·−0.15' },
+      't-l40-rate': { k: 'rate', cap: '기준금리·美 10년물(%) 최근 5년 일간' },
+      't-l40-sir': { k: 'sir', cap: '1년물 3개월 변화·10년물 6개월 고점 대비(%p) 최근 5년 일간, 점선 +0.15·−0.15' },
       't-l40-cli': { k: 'cli_us', cap: '美 경기선행지수 최근 5년, 점선 100' },
       't-l40-xp': { k: 'xp', cap: '한국 수출물가·DRAM 수출물가 전년비(%) 최근 5년' },
     };
     Object.entries(spec).forEach(([id, s]) => {
       const card = document.getElementById(id); if (!card || card.querySelector('[data-draw="l40Mini"]')) return;
-      const ch = document.createElement('div'); ch.className = 'kd-chart mini'; ch.dataset.draw = 'l40Mini'; ch.dataset.source = 'm40'; ch.dataset.k = s.k;
+      const ch = document.createElement('div'); ch.className = 'kd-chart mini'; ch.dataset.draw = 'l40Mini'; ch.dataset.source = s.k === 'rate' || s.k === 'sir' ? 'day_r' : 'm40'; ch.dataset.k = s.k;
       ch.setAttribute('aria-label', s.cap);
       const cap = document.createElement('div'); cap.className = 'kd-mini-cap'; cap.textContent = s.cap;
       const pills = card.querySelectorAll('.kd-pill'), since = card.querySelector('.kd-since');
@@ -731,6 +825,7 @@
     });
   })();
   dash.draw('l40Mini', (el) => {
+    if (el.dataset.k === 'rate' || el.dataset.k === 'sir') { dayMini(el, el.dataset.k); return; }
     const KD = window.KD; const d = dash.data('m40'); if (!KD || d.status !== 'ok') { if (KD) KD.fail(el, d.status); return; }
     const k = el.dataset.k;
     const R = d.data.filter((r) => r.month <= (d.data.filter((q) => q.ff != null).slice(-1)[0] || {}).month).slice(-60).map((r) => ({ ...r, v2p: r.v2 == null ? null : r.v2 * 100 }));

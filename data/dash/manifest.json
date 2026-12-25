@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T06:32:19Z",
+ "built": "2026-12-25T06:34:46Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -135,6 +135,15 @@
    "updated": "2026-12-25T05:29:55Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/data/macro40/us_long.csv",
    "asset": "1d49dfff3435d5df649fa1ec60d2d53b"
+  },
+  "rates_daily": {
+   "file": "rates_daily.csv",
+   "title": "美 금리 일간 (1962~)",
+   "description": "FRED DGS10·DGS2·DGS1·DFF 일간.",
+   "updated": "2026-12-25T06:34:46Z",
+   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/data/macro40/rates_daily.csv",
+   "asset": "bc5acb7a54a4b28126a521af0055f146",
+   "staleAfterHours": 120
   }
  }
 }
