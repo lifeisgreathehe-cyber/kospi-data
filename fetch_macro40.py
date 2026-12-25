@@ -48,8 +48,8 @@ def monthly(s):
 
 
 # ---------------------------------------------------------------- sources
-def fred(sid):
-    txt = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={START}", timeout=90)
+def fred(sid, start=None):
+    txt = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={start or START}", timeout=90)
     df = pd.read_csv(io.StringIO(txt))
     df.columns = ["date", "v"]
     df["v"] = pd.to_numeric(df["v"], errors="coerce")
@@ -171,8 +171,51 @@ def discover_fred(query):
         return []
 
 
+SHILLER = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv"
+
+
+def write_us_long():
+    """Pre-1960 history for the long charts (data/macro40/us_long.csv, 1854~1959).
+
+    spx  S&P composite, monthly average of daily closes (Shiller; Cowles before 1926)
+    cpi  US CPI YoY % (Shiller's CPI: BLS CPI-U from 1913, Warren-Pearson before)
+    lr   long-term US government bond yield (Shiller's GS10 proxy)
+    cp   New York commercial paper rate (NBER macrohistory via FRED, 1857~1971)
+    rec  NBER recession flag (FRED USREC, 1854~)
+    """
+    path = f"{OUT}/us_long.csv"
+    prev = pd.read_csv(path, index_col=0, parse_dates=True) if os.path.exists(path) else pd.DataFrame()
+    keep = lambda c: prev[c].dropna() if c in prev else None  # noqa: E731
+    cols = {}
+    try:
+        sh = pd.read_csv(io.StringIO(get(SHILLER, timeout=60)), parse_dates=["Date"]).set_index("Date")
+        cols["spx"] = monthly(sh["SP500"])
+        cols["cpi"] = yoy(monthly(sh["Consumer Price Index"]))
+        cols["lr"] = monthly(sh["Long Interest Rate"])
+        LOG["us_long_shiller"] = f"Shiller via datasets/s-and-p-500 ({sh.index.min():%Y-%m}~)"
+    except Exception as e:  # noqa
+        print("  shiller x", str(e)[:160], flush=True)
+        LOG["us_long_shiller"] = "FAILED (kept previous)"
+        for c in ("spx", "cpi", "lr"):
+            cols[c] = keep(c)
+    cols["cp"] = pick(first_ok("us_long_cp", [("FRED M13002USM156NNBR", lambda: fred("M13002USM156NNBR", "1854-01-01"))]), keep("cp"))
+    cols["rec"] = pick(first_ok("us_long_rec", [("FRED USREC", lambda: fred("USREC", "1854-01-01"))]), keep("rec"))
+    df = pd.DataFrame({k: v for k, v in cols.items() if v is not None})
+    if df.empty:
+        return
+    df = df[df.index < "1960-01-01"].sort_index().dropna(how="all").round(4)
+    df.index.name = "month"
+    df.index = df.index.strftime("%Y-%m")
+    df.to_csv(path)
+    print(f"  us_long: {len(df)} rows {df.index.min()}~{df.index.max()}", flush=True)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    try:
+        write_us_long()
+    except Exception as e:  # noqa
+        print("  us_long failed:", str(e)[:200], flush=True)
     path = f"{OUT}/macro40.csv"
     prev = pd.read_csv(path, index_col=0, parse_dates=True) if os.path.exists(path) else pd.DataFrame()
 
