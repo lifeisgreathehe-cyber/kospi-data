@@ -198,7 +198,8 @@ def write_us_long():
         LOG["us_long_shiller"] = "FAILED (kept previous)"
         for c in ("spx", "cpi", "lr"):
             cols[c] = keep(c)
-    cols["cp"] = pick(first_ok("us_long_cp", [("FRED M13002USM156NNBR", lambda: fred("M13002USM156NNBR", "1854-01-01"))]), keep("cp"))
+    cp_ids = ["M13002US35620M156NNBR", "M13002USM156NNBR", "M13001US35620M156NNBR", "M13001USM156NNBR"]
+    cols["cp"] = pick(first_ok("us_long_cp", [(f"FRED {i}", lambda i=i: fred(i, "1854-01-01")) for i in cp_ids]), keep("cp"))
     cols["rec"] = pick(first_ok("us_long_rec", [("FRED USREC", lambda: fred("USREC", "1854-01-01"))]), keep("rec"))
     df = pd.DataFrame({k: v for k, v in cols.items() if v is not None})
     if df.empty:
