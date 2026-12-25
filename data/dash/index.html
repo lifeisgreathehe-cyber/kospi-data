@@ -85,7 +85,7 @@
   </header>
 
   <section class="kd-sec" aria-labelledby="h-signal">
-    <h2 class="kd-h2" id="h-signal">현재 신호</h2>
+    <h2 class="kd-h2" id="h-signal">현재 신호 (<span data-draw="text" data-source="latest" data-field="month" data-row="0">—</span> 월말 기준)</h2>
     <div class="kd-card">
       <div class="kd-stance">
         <div>
@@ -244,7 +244,7 @@
     </div>
     <div class="kd-card" id="c-ma">
       <h3>KOSPI와 50일·200일 이동평균선 (월말 기준 근사)</h3>
-      <p class="kd-note">일별 지수를 받을 수 없어 월말 지수로 근사했습니다. 200일선은 10개월 이동평균(약 210거래일), 50일선은 2.5개월 가중 이동평균(최근 2개월 + 그 전 달 절반, 약 52거래일)입니다. 9월 말 KOSPI는 200일선보다 <b data-draw="num1s" data-source="latest" data-field="ma_l_gap" data-row="0">—</b>%, 50일선보다 <b data-draw="num1s" data-source="latest" data-field="ma_s_gap" data-row="0">—</b>% 위치에 있습니다.</p>
+      <p class="kd-note">일별 지수를 받을 수 없어 월말 지수로 근사했습니다. 200일선은 10개월 이동평균(약 210거래일), 50일선은 2.5개월 가중 이동평균(최근 2개월 + 그 전 달 절반, 약 52거래일)입니다. <b data-draw="text" data-source="latest" data-field="month" data-row="0">—</b> 말 KOSPI는 200일선보다 <b data-draw="num1s" data-source="latest" data-field="ma_l_gap" data-row="0">—</b>%, 50일선보다 <b data-draw="num1s" data-source="latest" data-field="ma_s_gap" data-row="0">—</b>% 위치에 있습니다.</p>
       <div class="kd-legend"><span><i class="kd-sw" data-c="0"></i>KOSPI</span><span><i class="kd-sw" data-c="1"></i>50일선 근사</span><span><i class="kd-sw" data-c="6"></i>200일선 근사</span></div>
       <div class="kd-chart tall" data-draw="chMa" data-source="signals"></div>
     </div>
@@ -287,7 +287,7 @@
     <div class="kd-card">
       <div class="kd-tablewrap">
         <table data-source="strat_summary" data-row-key="id">
-          <thead><tr><th data-field="name">전략</th><th data-field="total">누적 배수</th><th data-field="cagr">연평균(%)</th><th data-field="mdd">최대낙폭(%)</th><th data-field="trades">매매 횟수</th><th data-field="now">9월 말 상태</th></tr></thead>
+          <thead><tr><th data-field="name">전략</th><th data-field="total">누적 배수</th><th data-field="cagr">연평균(%)</th><th data-field="mdd">최대낙폭(%)</th><th data-field="trades">매매 횟수</th><th data-field="now">최근 월말 상태</th></tr></thead>
           <tbody data-draw="stratRows" data-source="strat_summary"></tbody>
         </table>
       </div>
