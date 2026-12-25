@@ -1,4 +1,7 @@
 {
+ "us_long_shiller": "Shiller via datasets/s-and-p-500 (1871-01~)",
+ "us_long_cp": "FAILED",
+ "us_long_rec": "FRED USREC (1854-12~2026-11, 2064)",
  "cpi_idx": "FRED CPIAUCSL (1955-01~2026-11, 862)",
  "core_idx": "FRED CPILFESL (1957-01~2026-11, 838)",
  "sticky_core": "FRED CORESTICKM159SFRBATL (1968-01~2026-11, 707)",
@@ -23,5 +26,5 @@
  "kr_xp": "ECOS 402Y014 *AA/D (1971-01~2026-11, 671)",
  "kr_xp_dram": "ECOS 402Y016 30911201AA/D (1990-01~2026-11, 443)",
  "kr_xp_it": "ECOS 402Y014 309AA/D (1971-01~2026-11, 671)",
- "_updated": "2026-12-25T01:14Z"
+ "_updated": "2026-12-25T05:26Z"
 }
