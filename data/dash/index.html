@@ -29,6 +29,8 @@
   .kd-chart { position: relative; min-height: 260px; width: 100%; }
   .kd-chart.tall { min-height: 320px; }
   .kd-chart.xtall { min-height: 500px; }
+  .kd-chart.mini { min-height: 0; margin-top: 8px; }
+  .kd-mini-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 6px; }
   .kd-details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-sm); }
   .kd-ev { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4em; height: 1.4em; padding: 0 0.25em; border-radius: 0.7em; font-size: var(--cds-font-size-caption); font-weight: 600; color: var(--color-panel); }
   .kd-chart svg { display: block; overflow: visible; }
@@ -120,36 +122,48 @@
         <div class="kd-label">① 수출 증가율 (전년동월비, 3개월 평균)</div>
         <div class="kd-val"><span data-draw="num1" data-source="latest" data-field="exp_yoy3" data-row="0">—</span><span class="kd-unit">%</span></div>
         <span class="kd-pill" data-draw="pill" data-source="latest" data-field="exp_label" data-row="0" data-sig="exp_sig">—</span>
+        <div class="kd-chart mini" data-draw="chMini" data-source="signals" data-k="exp_yoy3" data-name="수출 3개월 평균 증가율" aria-label="수출 3개월 평균 증가율 최근 5년"></div>
+        <div class="kd-mini-cap">최근 5년, 월말 기준</div>
         <p class="kd-rule">플러스이면서 3개월 전보다 높으면 +1, 마이너스이면서 낮아지면 −1. 정점에서 꺾이는 순간이 경고입니다.</p>
       </div>
       <div class="kd-card" id="t-lead">
         <div class="kd-label">② 통계청 선행지수 순환변동치</div>
         <div class="kd-val" data-draw="num1" data-source="latest" data-field="lead" data-row="0">—</div>
         <span class="kd-pill" data-draw="pill" data-source="latest" data-field="lead_label" data-row="0" data-sig="lead_sig">—</span>
+        <div class="kd-chart mini" data-draw="chMini" data-source="signals" data-k="lead" data-name="선행지수 순환변동치" aria-label="선행지수 순환변동치 최근 5년"></div>
+        <div class="kd-mini-cap">최근 5년, 월말 기준</div>
         <p class="kd-rule">2개월 전보다 오르면 +1, 내리면 −1. 김영익 교수가 주식 비중을 바꾸는 핵심 기준입니다. 최근 12개월 고점은 <b data-draw="text" data-source="latest" data-field="lead_peak_month" data-row="0">—</b>.</p>
       </div>
       <div class="kd-card" id="t-cli">
         <div class="kd-label">③ OECD 경기선행지수 (한국)</div>
         <div class="kd-val" data-draw="num2" data-source="latest" data-field="cli" data-row="0">—</div>
         <span class="kd-pill" data-draw="pill" data-source="latest" data-field="cli_phase" data-row="0" data-sig="cli_sig">—</span>
+        <div class="kd-chart mini" data-draw="chMini" data-source="signals" data-k="cli" data-name="OECD CLI" aria-label="OECD CLI 최근 5년"></div>
+        <div class="kd-mini-cap">최근 5년, 월말 기준</div>
         <p class="kd-rule">OECD 4국면: 100 위·상승 확장(+1), 100 위·하락 둔화(−1), 100 아래·하락 수축(−1), 100 아래·상승 회복(+1).</p>
       </div>
       <div class="kd-card" id="t-buf">
         <div class="kd-label">④ 시가총액 / 명목GDP (KRX 전체)</div>
         <div class="kd-val"><span data-draw="num0" data-source="latest" data-field="buffett" data-row="0">—</span><span class="kd-unit">%</span></div>
         <span class="kd-pill" data-draw="pill" data-source="latest" data-field="buf_label" data-row="0" data-sig="buf_sig">—</span>
+        <div class="kd-chart mini" data-draw="chMini" data-source="signals" data-k="buffett" data-name="시총/GDP" aria-label="시총/GDP 최근 5년"></div>
+        <div class="kd-mini-cap">최근 5년, 월말 기준</div>
         <p class="kd-rule">당시까지의 장기 평균 대비 표준편차(z) <b data-draw="num1" data-source="latest" data-field="buf_z" data-row="0">—</b>. z가 +<b data-draw="const" data-k="z">—</b> 넘으면 고평가(−1), −<b data-draw="const" data-k="z">—</b> 밑이면 저평가(+1).</p>
       </div>
       <div class="kd-card" id="t-trend">
         <div class="kd-label">⑥ 이동평균 추세 (전략 A~D)</div>
         <div class="kd-val" data-draw="num1s" data-source="latest" data-field="trend_sig" data-row="0">—</div>
         <span class="kd-pill" data-draw="pill" data-source="latest" data-field="trend_label" data-row="0" data-sig="trend_sig">—</span>
+        <div class="kd-chart mini" data-draw="chMini" data-source="signals" data-k="trend_sig" data-name="추세 점수" aria-label="추세 점수 최근 5년"></div>
+        <div class="kd-mini-cap">최근 5년, 월말 기준</div>
         <p class="kd-rule">아래 "보유를 이긴 이동평균 전략" 네 개가 각각 보유면 +1, 현금이면 −1. 그 평균(−1 ~ +1)을 점수에 더합니다. 넷 다 보유 +1, 둘씩 갈리면 0, 넷 다 현금 −1.</p>
       </div>
       <div class="kd-card" id="t-gap">
         <div class="kd-label">⑤ 수출 대비 KOSPI 괴리</div>
         <div class="kd-val"><span data-draw="num1s" data-source="latest" data-field="gap" data-row="0">—</span><span class="kd-unit">%</span></div>
         <span class="kd-pill" data-draw="pill" data-source="latest" data-field="gap_label" data-row="0" data-sig="gap_sig">—</span>
+        <div class="kd-chart mini" data-draw="chMini" data-source="signals" data-k="gap" data-name="적정 대비 괴리" aria-label="적정 대비 괴리 최근 5년"></div>
+        <div class="kd-mini-cap">최근 5년, 월말 기준</div>
         <p class="kd-rule">일평균 수출로 추정한 적정 KOSPI <b data-draw="num0" data-source="latest" data-field="fair" data-row="0">—</b>. 괴리 +<b data-draw="const" data-k="gapHi">—</b>% 초과 고평가(−1), <b data-draw="const" data-k="gapLo">—</b>% 미만 저평가(+1).</p>
       </div>
     </div>
@@ -1809,6 +1823,16 @@ dash.calc('leadlag_best', {
     const series = CONST.pbrBands.map((b, i) => ({ key: 'band' + i, name: b.toFixed(1) + '배', muted: true, endLabel: b.toFixed(1) + 'x' })).reverse();
     series.push({ key: 'kospi', name: 'KOSPI', c: 0 });
     line(el, R, { height: 320, log: true, series, yFmt: fmt0, tipFmt: fmt0, tipExtra: (p) => `PBR ${fmt2(p.pbr)}배` });
+  });
+  dash.draw('chMini', (el) => {
+    const rows = rowsOr(el, 'signals'); if (!rows) return;
+    const k = el.dataset.k, L = rows[rows.length - 1];
+    const R = rows.filter((r) => r[k] != null && isFinite(r[k])).slice(-60);
+    const isPct = ['exp_yoy3', 'buffett', 'gap'].includes(k);
+    const refs = { exp_yoy3: [{ y: 0 }], lead: [{ y: 100 }], cli: [{ y: 100 }], buffett: L.buf_mean ? [{ y: L.buf_mean }] : [], trend_sig: [{ y: 0 }], gap: [{ y: CONST.gapHi }, { y: CONST.gapLo }] }[k] || [];
+    line(el, R, { height: 150, series: [{ key: k, name: el.dataset.name, c: 0 }], refs,
+      band: k === 'buffett' && L.buf_mean ? () => [L.buf_mean - L.buf_sd, L.buf_mean + L.buf_sd] : null,
+      yFmt: (v) => (k === 'trend_sig' ? d3.format('+.1~f')(v) : fmt0(v) + (isPct ? '%' : '')), tipFmt: (v) => (k === 'trend_sig' ? d3.format('+.2~f')(v) : fmt1(v) + (isPct ? '%' : '')) });
   });
   dash.draw('chPbr', (el) => {
     const rows = rowsOr(el, 'signals'); if (!rows) return;
