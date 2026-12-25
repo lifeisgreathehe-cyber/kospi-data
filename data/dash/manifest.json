@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T04:49:24Z",
+ "built": "2026-12-25T04:55:19Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -117,6 +117,14 @@
    "updated": "2026-12-17T16:03:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_vol.py",
    "asset": "a39d09a47bca0fde599fc2d84aecbafb"
+  },
+  "data_status": {
+   "file": "data_status.csv",
+   "title": "자료별 점검 상태",
+   "description": "각 데이터셋의 마지막 점검 시각, 잠정 여부, 다음 발표 예정.",
+   "updated": "2026-12-25T05:10:00Z",
+   "link": null,
+   "asset": "f36a282fe2d030f557f6a33fffe63795"
   }
  }
 }
