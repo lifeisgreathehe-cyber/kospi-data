@@ -722,4 +722,22 @@
     });
   })();
 
+  // ---------- 일간 KOSPI·50일·200일선 범례 옆에 최신 수치 (2026-12-25 사용자 요청)
+  (() => {
+    const ch = document.querySelector('[data-draw="chDaily"]'); if (!ch) return;
+    const card = ch.closest('.kd-card'); const lg = card && [...card.querySelectorAll('.kd-legend')].find((l) => /50일선/.test(l.textContent) && !/근사/.test(l.textContent));
+    if (!lg || lg.querySelector('[data-draw="dlyLegVal"]')) return;
+    const keys = ['close', 'm50', 'm200'];
+    [...lg.querySelectorAll(':scope > span')].slice(0, 3).forEach((sp, i) => {
+      const b = document.createElement('b'); b.dataset.draw = 'dlyLegVal'; b.dataset.source = 'daily'; b.dataset.k = keys[i]; b.style.marginLeft = '.3em'; b.style.color = 'var(--color-fg)'; b.textContent = '—'; sp.append(b);
+    });
+    const d = document.createElement('span'); d.dataset.draw = 'dlyLegVal'; d.dataset.source = 'daily'; d.dataset.k = 'date'; d.textContent = ''; lg.append(d);
+  })();
+  dash.draw('dlyLegVal', (el) => {
+    const d = dash.data('daily'); if (d.status !== 'ok' || !d.data.length) return;
+    const L = d.data[d.data.length - 1], k = el.dataset.k;
+    if (k === 'date') { el.textContent = `(${L.date.slice(0, 4)}.${L.date.slice(5, 7)}.${L.date.slice(8, 10)} 종가 기준)`; return; }
+    const v = L[k]; el.textContent = v == null ? '—' : d3.format(',.2f')(v);
+  });
+
 })();
