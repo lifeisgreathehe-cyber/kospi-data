@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25T23:52:20Z",
+ "built": "2026-12-26T00:20:07Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -27,10 +27,18 @@
   "cta_ndx": {
    "file": "cta_ndx.csv",
    "title": "나스닥100 CTA 포지션 추정",
-   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance ^NDX 종가로 계산하는 추세추종 모델: 1·3·6개월 신호, 변동성 15% 목표, 골드만 차트 눈금(10억 달러) 환산치 est_bn, 신호 전환 가격(2010.01~2026.12.23).",
-   "updated": "2026-12-24T23:30:00Z",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance ^NDX 종가로 계산하는 추세추종 모델: 1·3·6개월 신호, 변동성 15% 목표, 골드만 차트 눈금(10억 달러) 환산치 est_bn, 신호 전환 가격(2010.01~2026.12.24).",
+   "updated": "2026-12-25T23:30:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_cta.py",
-   "asset": "da20d058d70426a618461c2c12b30451"
+   "asset": "f37f7ef69ce48062b247824a3b8f3777"
+  },
+  "data_status": {
+   "file": "data_status.csv",
+   "title": "자료별 점검 상태",
+   "description": "대시보드 각 데이터셋의 마지막 점검 시각, 잠정 여부, 다음 발표 예정. 매일 아침 정기 작업이 다시 만듭니다. 화면의 \"자료 기준\" 표시와 \"자료별 최신 여부\" 표가 이 표와 각 데이터의 마지막 날짜를 씁니다.",
+   "updated": "2026-12-25T23:58:00Z",
+   "link": null,
+   "asset": "7b19c065018fa15c1ed205ae1fa2af73"
   },
   "ism_monthly": {
    "file": "ism_monthly.csv",
@@ -52,9 +60,9 @@
    "file": "kospi_daily.csv",
    "title": "KOSPI 일간 종가",
    "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 장 마감 뒤 받는 KOSPI 일간 종가(1995.05.02~2026.12.24). 2000년 이후는 Yahoo Finance(^KS11)에 빠진 날을 FinanceDataReader로 채운 값, 1995~1999년은 FinanceDataReader(KRX) 값입니다.",
-   "updated": "2026-12-24T23:40:00Z",
+   "updated": "2026-12-25T23:55:00Z",
    "link": null,
-   "asset": "d6287b3937ea79da2c990fb3b76a4c39"
+   "asset": "5334c14726ff56397b5252837db818ce"
   },
   "kr_gdp_q": {
    "file": "kr_gdp_q.csv",
@@ -83,10 +91,10 @@
   "macro40": {
    "file": "macro40.csv",
    "title": "美·한국 장기 거시 지표 (월별, 1960~)",
-   "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체·실질 제조·유통 재고/매출 비율), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
-   "updated": "2026-12-24T11:20:00Z",
+   "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체·실질 제조·유통 재고/매출 비율), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI·삼성전자 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
+   "updated": "2026-12-25T09:35:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_macro40.py",
-   "asset": "d18769e9a9867496a6e60ed151447760"
+   "asset": "67ae5bb9ebdbad1ad81b0d289fd76add"
   },
   "macro_daily": {
    "file": "macro_daily.csv",
@@ -95,6 +103,22 @@
    "updated": "2026-12-25T23:55:00Z",
    "link": null,
    "asset": "b5007ff1de4273f8a29ccf4f172d5cc1"
+  },
+  "rates_daily": {
+   "file": "rates_daily.csv",
+   "title": "美 금리 일간 (1962~)",
+   "description": "FRED 일간 금리: 美 국채 10년물(DGS10), 2년물(DGS2), 1년물(DGS1), 실효 연방기금금리(DFF). 저장소 kospi-data의 GitHub Actions(fetch-macro40)가 매일 06:10 KST에 받아 data/macro40/rates_daily.csv로 저장합니다. FRED 일간 값은 하루 이틀 늦게 나옵니다.",
+   "updated": "2026-12-25T06:40:00Z",
+   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/data/macro40/rates_daily.csv",
+   "asset": "bc5acb7a54a4b28126a521af0055f146"
+  },
+  "us_long": {
+   "file": "us_long.csv",
+   "title": "美 1960년 이전 장기 자료 (월별, 1854~1959)",
+   "description": "Shiller 자료(datasets/s-and-p-500): S&P 종합지수 월평균(1926년 전 Cowles), 소비자물가 전년비(1913년부터 BLS CPI, 그 전 Warren-Pearson), 장기 국채금리. FRED: 뉴욕 상업어음 금리(NBER, 1857~1971), NBER 경기침체(1854~). 저장소 kospi-data의 GitHub Actions(fetch-macro40)가 매일 받아 data/macro40/us_long.csv로 저장합니다.",
+   "updated": "2026-12-25T05:40:00Z",
+   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/data/macro40/us_long.csv",
+   "asset": "1d49dfff3435d5df649fa1ec60d2d53b"
   },
   "vkospi_news": {
    "file": "vkospi_news.csv",
@@ -108,42 +132,17 @@
    "file": "vol_daily.csv",
    "title": "VIX·S&P 500·코리아 VIX·KOSPI 일간",
    "description": "GitHub Actions(저장소 kospi-data)가 매일 받는 VIX 종가(CBOE), S&P 500(Yahoo Finance), KOSPI(네이버 차트·Yahoo)와, VIX의 반응을 배운 공식으로 계산한 코리아 VIX(kvix)·미국 재현값(vix_model) (1990.01~2026.12.24).",
-   "updated": "2026-12-24T11:03:00Z",
+   "updated": "2026-12-25T23:55:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_vol.py",
-   "asset": "f44acfc5e63ad11de8c13d64909e2eaa"
+   "asset": "27a173f959c4a1074ea724e604d7a793"
   },
   "vol_fit": {
    "file": "vol_fit.csv",
    "title": "코리아 VIX 공식의 계수와 검증",
    "description": "S&P 500 변동으로 VIX를 설명한 회귀의 계수, 설명력(r2), 2009년까지 맞춘 식의 2010년 이후 상관계수(oos_corr)·평균 오차(oos_mae), 급등 충격 가중치(lam).",
-   "updated": "2026-12-17T16:03:00Z",
+   "updated": "2026-12-25T23:55:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_vol.py",
-   "asset": "a39d09a47bca0fde599fc2d84aecbafb"
-  },
-  "data_status": {
-   "file": "data_status.csv",
-   "title": "자료별 점검 상태",
-   "description": "각 데이터셋의 마지막 점검 시각, 잠정 여부, 다음 발표 예정.",
-   "updated": "2026-12-25T23:58:00Z",
-   "link": null,
-   "asset": "7b19c065018fa15c1ed205ae1fa2af73"
-  },
-  "us_long": {
-   "file": "us_long.csv",
-   "title": "美 1960년 이전 장기 자료 (월별, 1854~1959)",
-   "description": "Shiller(S&P 월평균·CPI·장기금리), FRED(뉴욕 상업어음 금리, NBER 경기침체).",
-   "updated": "2026-12-25T05:29:55Z",
-   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/data/macro40/us_long.csv",
-   "asset": "1d49dfff3435d5df649fa1ec60d2d53b"
-  },
-  "rates_daily": {
-   "file": "rates_daily.csv",
-   "title": "美 금리 일간 (1962~)",
-   "description": "FRED DGS10·DGS2·DGS1·DFF 일간.",
-   "updated": "2026-12-25T06:34:46Z",
-   "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/data/macro40/rates_daily.csv",
-   "asset": "bc5acb7a54a4b28126a521af0055f146",
-   "staleAfterHours": 120
+   "asset": "b040a19683647ec507e457a50902b0ca"
   }
  }
 }
