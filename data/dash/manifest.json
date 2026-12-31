@@ -1,5 +1,5 @@
 {
- "built": "2026-12-26T00:20:07Z",
+ "built": "2026-12-31T16:03:06Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -11,10 +11,10 @@
   "cftc_ndx": {
    "file": "cftc_ndx.csv",
    "title": "CFTC 나스닥100 선물 포지션",
-   "description": "CFTC Traders in Financial Futures(나스닥100 통합, E-mini 환산) 레버리지 펀드·자산운용사 순포지션을 계약당 20달러×NDX로 환산한 주간 값(2010.06~2026.12.21).",
-   "updated": "2026-12-24T23:30:00Z",
+   "description": "CFTC Traders in Financial Futures(나스닥100 통합, E-mini 환산) 레버리지 펀드·자산운용사 순포지션을 계약당 20달러×NDX로 환산한 주간 값(2010.06~2026.12.28).",
+   "updated": "2026-12-31T11:10:00Z",
    "link": "https://publicreporting.cftc.gov/Commitment-of-Traders/TFF-Futures-Only/gpe5-46if",
-   "asset": "5a38b6e9b75c0e59e198866c56936026"
+   "asset": "2e8515ff35df51b776e071c932f84fa4"
   },
   "cpi_monthly": {
    "file": "cpi_monthly.csv",
@@ -27,10 +27,10 @@
   "cta_ndx": {
    "file": "cta_ndx.csv",
    "title": "나스닥100 CTA 포지션 추정",
-   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance ^NDX 종가로 계산하는 추세추종 모델: 1·3·6개월 신호, 변동성 15% 목표, 골드만 차트 눈금(10억 달러) 환산치 est_bn, 신호 전환 가격(2010.01~2026.12.24).",
-   "updated": "2026-12-25T23:30:00Z",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance ^NDX 종가로 계산하는 추세추종 모델: 1·3·6개월 신호, 변동성 15% 목표, 골드만 차트 눈금(10억 달러) 환산치 est_bn, 신호 전환 가격(2010.01~2026.12.30).",
+   "updated": "2026-12-31T11:10:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_cta.py",
-   "asset": "f37f7ef69ce48062b247824a3b8f3777"
+   "asset": "0e697d096adc1ee937890022efa7fd15"
   },
   "data_status": {
    "file": "data_status.csv",
@@ -92,9 +92,9 @@
    "file": "macro40.csv",
    "title": "美·한국 장기 거시 지표 (월별, 1960~)",
    "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체·실질 제조·유통 재고/매출 비율), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI·삼성전자 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
-   "updated": "2026-12-25T09:35:00Z",
+   "updated": "2026-12-31T16:05:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_macro40.py",
-   "asset": "67ae5bb9ebdbad1ad81b0d289fd76add"
+   "asset": "3e5765efe59a913315f34ffb6e6bf76c"
   },
   "macro_daily": {
    "file": "macro_daily.csv",
@@ -108,9 +108,9 @@
    "file": "rates_daily.csv",
    "title": "美 금리 일간 (1962~)",
    "description": "FRED 일간 금리: 美 국채 10년물(DGS10), 2년물(DGS2), 1년물(DGS1), 실효 연방기금금리(DFF). 저장소 kospi-data의 GitHub Actions(fetch-macro40)가 매일 06:10 KST에 받아 data/macro40/rates_daily.csv로 저장합니다. FRED 일간 값은 하루 이틀 늦게 나옵니다.",
-   "updated": "2026-12-25T06:40:00Z",
+   "updated": "2026-12-31T16:05:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/data/macro40/rates_daily.csv",
-   "asset": "bc5acb7a54a4b28126a521af0055f146"
+   "asset": "a24162ccdca5f2194660cc694efc6f85"
   },
   "us_long": {
    "file": "us_long.csv",
@@ -131,18 +131,18 @@
   "vol_daily": {
    "file": "vol_daily.csv",
    "title": "VIX·S&P 500·코리아 VIX·KOSPI 일간",
-   "description": "GitHub Actions(저장소 kospi-data)가 매일 받는 VIX 종가(CBOE), S&P 500(Yahoo Finance), KOSPI(네이버 차트·Yahoo)와, VIX의 반응을 배운 공식으로 계산한 코리아 VIX(kvix)·미국 재현값(vix_model) (1990.01~2026.12.24).",
-   "updated": "2026-12-25T23:55:00Z",
+   "description": "GitHub Actions(저장소 kospi-data)가 매일 받는 VIX 종가(CBOE), S&P 500(Yahoo Finance), KOSPI(네이버 차트·Yahoo)와, VIX의 반응을 배운 공식으로 계산한 코리아 VIX(kvix)·미국 재현값(vix_model) (1990.01~2026.12.30).",
+   "updated": "2026-12-31T11:02:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_vol.py",
-   "asset": "27a173f959c4a1074ea724e604d7a793"
+   "asset": "f494189576e7c6182f47dfd827f0b119"
   },
   "vol_fit": {
    "file": "vol_fit.csv",
    "title": "코리아 VIX 공식의 계수와 검증",
    "description": "S&P 500 변동으로 VIX를 설명한 회귀의 계수, 설명력(r2), 2009년까지 맞춘 식의 2010년 이후 상관계수(oos_corr)·평균 오차(oos_mae), 급등 충격 가중치(lam).",
-   "updated": "2026-12-25T23:55:00Z",
+   "updated": "2026-12-31T11:02:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_vol.py",
-   "asset": "b040a19683647ec507e457a50902b0ca"
+   "asset": "81718f966d13e0a75d6c17d3d30d1d9b"
   }
  }
 }
