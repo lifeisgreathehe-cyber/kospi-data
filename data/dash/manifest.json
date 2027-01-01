@@ -1,5 +1,5 @@
 {
- "built": "2026-12-31T21:31:04Z",
+ "built": "2027-01-01T02:01:56Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -92,9 +92,9 @@
    "file": "macro40.csv",
    "title": "美·한국 장기 거시 지표 (월별, 1960~)",
    "description": "FRED(美 물가·근원·애틀랜타 연은 끈적한 물가·기준금리·국채 1·2·10년물·경기침체·실질 제조·유통 재고/매출 비율), OECD(경기선행지수·한국 주가지수), 한국은행 ECOS(소비자물가·수출물가·DRAM 수출물가), Yahoo Finance(S&P 500·나스닥·KOSPI·삼성전자 월말)를 저장소 kospi-data의 GitHub Actions가 매일 받아 합친 월별 표(1960.01~).",
-   "updated": "2026-12-31T16:05:00Z",
+   "updated": "2027-01-01T02:05:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/fetch_macro40.py",
-   "asset": "3e5765efe59a913315f34ffb6e6bf76c"
+   "asset": "0b7918dc76dcd85e9d619c79a8d2d3b4"
   },
   "macro_daily": {
    "file": "macro_daily.csv",
@@ -108,9 +108,9 @@
    "file": "rates_daily.csv",
    "title": "美 금리 일간 (1962~)",
    "description": "FRED 일간 금리: 美 국채 10년물(DGS10), 2년물(DGS2), 1년물(DGS1), 실효 연방기금금리(DFF). 저장소 kospi-data의 GitHub Actions(fetch-macro40)가 매일 06:10 KST에 받아 data/macro40/rates_daily.csv로 저장합니다. FRED 일간 값은 하루 이틀 늦게 나옵니다.",
-   "updated": "2026-12-31T16:05:00Z",
+   "updated": "2027-01-01T02:05:00Z",
    "link": "https://github.com/lifeisgreathehe-cyber/kospi-data/blob/main/data/macro40/rates_daily.csv",
-   "asset": "a24162ccdca5f2194660cc694efc6f85"
+   "asset": "9f89be6c8939ec025a401bf2d2150b22"
   },
   "us_long": {
    "file": "us_long.csv",
