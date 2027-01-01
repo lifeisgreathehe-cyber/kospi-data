@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01T02:01:56Z",
+ "built": "2027-01-01T23:50:51Z",
  "files": [
   "index.html",
   "lee40.js",
@@ -36,9 +36,9 @@
    "file": "data_status.csv",
    "title": "자료별 점검 상태",
    "description": "대시보드 각 데이터셋의 마지막 점검 시각, 잠정 여부, 다음 발표 예정. 매일 아침 정기 작업이 다시 만듭니다. 화면의 \"자료 기준\" 표시와 \"자료별 최신 여부\" 표가 이 표와 각 데이터의 마지막 날짜를 씁니다.",
-   "updated": "2026-12-31T21:47:00Z",
+   "updated": "2027-01-01T23:56:00Z",
    "link": null,
-   "asset": "5ec34bc8945f8a51427149bee8b4943a"
+   "asset": "8f7c86a85b68209970578bd2ceb1a7ac"
   },
   "ism_monthly": {
    "file": "ism_monthly.csv",
@@ -99,10 +99,10 @@
   "macro_daily": {
    "file": "macro_daily.csv",
    "title": "원자재·환율 일간 종가",
-   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance에서 받는 원자재 근월물 선물(WTI·브렌트·천연가스·금·은·구리·알루미늄)과 환율 종가(2005.01~2026.12.31). 원화 교차환율은 달러 환율로 계산, 2020년 이전 알루미늄은 IMF 월평균.",
-   "updated": "2026-12-31T21:40:00Z",
+   "description": "GitHub Actions(저장소 kospi-data)가 매 거래일 Yahoo Finance에서 받는 원자재 근월물 선물(WTI·브렌트·천연가스·금·은·구리·알루미늄)과 환율 종가(2005.01~2027.01.01, 1.1은 신정이라 환율만). 원화 교차환율은 달러 환율로 계산, 2020년 이전 알루미늄은 IMF 월평균.",
+   "updated": "2027-01-01T23:55:00Z",
    "link": null,
-   "asset": "16768fb262def871e4cf061586318934"
+   "asset": "0aabb3d3b3c0baf34661f1c24358e35d"
   },
   "rates_daily": {
    "file": "rates_daily.csv",
