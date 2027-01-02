@@ -5,7 +5,7 @@
  "daily_ff": "FRED DFF (1962-01~2026-12, 23740)",
  "us_long_shiller": "Shiller via datasets/s-and-p-500 (1871-01~)",
  "us_long_cp": "FRED M13002US35620M156NNBR (1857-01~1971-12, 1380)",
- "us_long_rec": "FRED USREC (1854-12~2026-11, 2064)",
+ "us_long_rec": "FRED USREC (1854-12~2026-12, 2065)",
  "cpi_idx": "FRED CPIAUCSL (1955-01~2026-11, 862)",
  "core_idx": "FRED CPILFESL (1957-01~2026-11, 838)",
  "sticky_core": "FRED CORESTICKM159SFRBATL (1968-01~2026-11, 707)",
@@ -16,7 +16,7 @@
  "us1y": "FRED GS1 (1955-01~2026-11, 863)",
  "us2y": "FRED GS2 (1976-06~2026-11, 606)",
  "us10y": "FRED GS10 (1955-01~2026-11, 863)",
- "rec": "FRED USREC (1955-01~2026-11, 863)",
+ "rec": "FRED USREC (1955-01~2026-12, 864)",
  "us_isr": "FRED INVCMRMTSPL/CMRMTSPL (1967-01~2026-10, 718)",
  "cli_us": "OECD SDMX USA (1955-01~2026-11, 863)",
  "cli_kr": "OECD SDMX KOR (1990-01~2026-11, 443)",
@@ -31,5 +31,5 @@
  "kr_xp": "ECOS 402Y014 *AA/D (1971-01~2026-11, 671)",
  "kr_xp_dram": "ECOS 402Y016 30911201AA/D (1990-01~2026-11, 443)",
  "kr_xp_it": "ECOS 402Y014 309AA/D (1971-01~2026-11, 671)",
- "_updated": "2027-01-01T01:52Z"
+ "_updated": "2027-01-02T01:56Z"
 }
